@@ -13,6 +13,10 @@
         <option value="$PROJECT_DIR$/pom.xml" />
         <option value="$PROJECT_DIR$/common-bom/pom.xml" />
         <option value="$PROJECT_DIR$/redis-bom/pom.xml" />
+        <option value="$PROJECT_DIR$/elasticsearch-common/pom.xml" />
+        <option value="$PROJECT_DIR$/all-bom/pom.xml" />
+        <option value="$PROJECT_DIR$/all-bom/elasticsearch-bom/pom.xml" />
+        <option value="$PROJECT_DIR$/all-bom/redis-bom/pom.xml" />
       </list>
     </option>
     <option name="ignoredFiles">

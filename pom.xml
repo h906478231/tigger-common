@@ -5,12 +5,15 @@
     <modelVersion>4.0.0</modelVersion>
 
     <groupId>cn.tigger</groupId>
-    <artifactId>common-dependencies</artifactId>
+    <artifactId>tigger-dependencies</artifactId>
     <version>1.0.0</version>
+    <modules>
+        <module>base-common</module>
+    </modules>
     <packaging>pom</packaging>
 
-    <name>common-dependencies</name>
-    <description>Common Dependencies</description>
+    <name>tigger-dependencies</name>
+    <description>Tigger Dependencies</description>
 
 
     <properties>
@@ -22,10 +25,8 @@
         <dependencies>
             <dependency>
                 <groupId>cn.tigger</groupId>
-                <artifactId>common-bom</artifactId>
+                <artifactId>elasticsearch-common</artifactId>
                 <version>1.0.0</version>
-                <scope>import</scope>
-                <type>pom</type>
             </dependency>
         </dependencies>
     </dependencyManagement>

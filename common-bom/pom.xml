@@ -28,8 +28,6 @@
         <mybatis-plus.version>3.4.0</mybatis-plus.version>
         <druid.version>1.2.8</druid.version>
         <pagehelper.boot.version>1.4.0</pagehelper.boot.version>
-        <knife4j.version>3.0.2</knife4j.version>
-        <knife4j.annotations.version>1.5.22</knife4j.annotations.version>
         <poi.version>4.1.2</poi.version>
         <hutool.version>5.4.1</hutool.version>
     </properties>
@@ -128,29 +126,6 @@
                 <groupId>com.github.pagehelper</groupId>
                 <artifactId>pagehelper-spring-boot-starter</artifactId>
                 <version>${pagehelper.boot.version}</version>
-            </dependency>
-            <!-- knife4j -> swagger-->
-            <dependency>
-                <groupId>com.github.xiaoymin</groupId>
-                <artifactId>knife4j-spring-boot-starter</artifactId>
-                <version>${knife4j.version}</version>
-                <exclusions>
-                    <!-- 排除版本冲突的guava -->
-                    <exclusion>
-                        <artifactId>guava</artifactId>
-                        <groupId>com.google.guava</groupId>
-                    </exclusion>
-                    <!-- 排除版本冲突的swagger-annotations -->
-                    <exclusion>
-                        <artifactId>swagger-annotations</artifactId>
-                        <groupId>io.swagger</groupId>
-                    </exclusion>
-                </exclusions>
-            </dependency>
-            <dependency>
-                <groupId>io.swagger</groupId>
-                <artifactId>swagger-annotations</artifactId>
-                <version>${knife4j.annotations.version}</version>
             </dependency>
             <!-- excel工具 -->
             <dependency>

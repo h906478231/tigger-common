@@ -3,11 +3,16 @@
   <component name="CompilerConfiguration">
     <option name="USE_RELEASE_OPTION" value="false" />
     <annotationProcessing>
+      <profile default="true" name="Default" enabled="true" />
       <profile name="Maven default annotation processors profile" enabled="true">
         <sourceOutputDir name="target/generated-sources/annotations" />
         <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
         <outputRelativeToContentRoot value="true" />
         <module name="redis-bom" />
+        <module name="elasticsearch-common" />
+        <module name="all-bom" />
+        <module name="base-common" />
+        <module name="elasticsearch-bom" />
       </profile>
     </annotationProcessing>
     <bytecodeTargetLevel target="8">
