@@ -18,6 +18,11 @@
         <option value="$PROJECT_DIR$/all-bom/elasticsearch-bom/pom.xml" />
         <option value="$PROJECT_DIR$/all-bom/redis-bom/pom.xml" />
         <option value="$PROJECT_DIR$/base-bom/pom.xml" />
+        <option value="$PROJECT_DIR$/redis-common/pom.xml" />
+        <option value="$PROJECT_DIR$/bom-dependencies/pom.xml" />
+        <option value="$PROJECT_DIR$/tigger-redis-api/pom.xml" />
+        <option value="$PROJECT_DIR$/tigger-elasticsearch-api/pom.xml" />
+        <option value="$PROJECT_DIR$/tigger-base-api/pom.xml" />
       </list>
     </option>
     <option name="ignoredFiles">

@@ -8,11 +8,9 @@
         <sourceOutputDir name="target/generated-sources/annotations" />
         <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
         <outputRelativeToContentRoot value="true" />
-        <module name="redis-bom" />
-        <module name="elasticsearch-common" />
-        <module name="all-bom" />
-        <module name="base-common" />
-        <module name="elasticsearch-bom" />
+        <module name="tigger-base-api" />
+        <module name="tigger-redis-api" />
+        <module name="tigger-elasticsearch-api" />
       </profile>
     </annotationProcessing>
     <bytecodeTargetLevel target="8">

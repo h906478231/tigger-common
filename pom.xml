@@ -7,9 +7,6 @@
     <groupId>cn.tigger</groupId>
     <artifactId>tigger-dependencies</artifactId>
     <version>1.0.0</version>
-    <modules>
-        <module>base-common</module>
-    </modules>
     <packaging>pom</packaging>
 
     <name>tigger-dependencies</name>
@@ -20,16 +17,6 @@
         <maven.compiler.source>8</maven.compiler.source>
         <maven.compiler.target>8</maven.compiler.target>
     </properties>
-
-    <dependencyManagement>
-        <dependencies>
-            <dependency>
-                <groupId>cn.tigger</groupId>
-                <artifactId>elasticsearch-common</artifactId>
-                <version>1.0.0</version>
-            </dependency>
-        </dependencies>
-    </dependencyManagement>
 
 
     <!-- 分发deploy上传配置-->
@@ -46,5 +33,11 @@
             <url>http://43.139.45.205:8081/repository/custom_snapshot/</url>
         </snapshotRepository>
     </distributionManagement>
+
+    <modules>
+        <module>tigger-base-api</module>
+        <module>tigger-elasticsearch-api</module>
+        <module>tigger-redis-api</module>
+    </modules>
 
 </project>
