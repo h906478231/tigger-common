@@ -1,13 +1,16 @@
 package cn.tigger.elasticsearch.domain;
 
+import cn.tigger.elasticsearch.common.AbstractIndexEntity;
 import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
-import org.junit.jupiter.params.provider.CsvFileSource;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.elasticsearch.annotations.Document;
 import org.springframework.data.elasticsearch.annotations.Field;
 import org.springframework.data.elasticsearch.annotations.FieldType;
+
+import java.util.Date;
 
 /**
  * 同步响应请求体
@@ -15,28 +18,34 @@ import org.springframework.data.elasticsearch.annotations.FieldType;
  * @author tigger
  * 2022/8/5 15:45
  **/
+@EqualsAndHashCode(callSuper = true)
 @Data
 @NoArgsConstructor
-@AllArgsConstructor
 @Document(
         indexName = "test"
 )
-public class SyncResponse {
-
+public class SyncResponse extends AbstractIndexEntity {
 
     @Id
     @Field(
             type = FieldType.Keyword
     )
     private String id;
+
     @Field(
             type = FieldType.Long
     )
-    private Integer code;
+    private Long code;
 
     @Field(
             type = FieldType.Text
     )
     private String description;
 
+    public SyncResponse(String id, Long code, String description) {
+        super("createBy", new Date().getTime(), "lastModifiedBy", new Date().getTime());
+        this.id = id;
+        this.code = code;
+        this.description = description;
+    }
 }

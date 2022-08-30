@@ -5,7 +5,7 @@
     <modelVersion>4.0.0</modelVersion>
 
     <groupId>cn.tigger</groupId>
-    <artifactId>common-bom</artifactId>
+    <artifactId>base-bom</artifactId>
     <version>1.0.0</version>
     <packaging>pom</packaging>
 
@@ -30,6 +30,7 @@
         <pagehelper.boot.version>1.4.0</pagehelper.boot.version>
         <poi.version>4.1.2</poi.version>
         <hutool.version>5.4.1</hutool.version>
+        <base.common.version>1.0.0</base.common.version>
     </properties>
 
     <!--
@@ -137,6 +138,12 @@
                 <groupId>cn.hutool</groupId>
                 <artifactId>hutool-all</artifactId>
                 <version>${hutool.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>cn.tigger</groupId>
+                <artifactId>base-common</artifactId>
+                <version>${base.common.version}</version>
             </dependency>
         </dependencies>
     </dependencyManagement>

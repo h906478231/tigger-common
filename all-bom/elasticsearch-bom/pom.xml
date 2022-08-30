@@ -27,7 +27,7 @@
             </dependency>
             <dependency>
                 <groupId>cn.tigger</groupId>
-                <artifactId>common-bom</artifactId>
+                <artifactId>base-bom</artifactId>
                 <version>1.0.0</version>
                 <scope>import</scope>
                 <type>pom</type>

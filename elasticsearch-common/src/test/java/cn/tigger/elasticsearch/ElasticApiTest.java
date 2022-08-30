@@ -1,0 +1,144 @@
+package cn.tigger.elasticsearch;
+
+import cn.tigger.elasticsearch.api.ElasticSearchApi;
+import cn.tigger.elasticsearch.domain.SyncResponse;
+import cn.tigger.elasticsearch.domin.ElasticsearchPageResponse;
+import cn.tigger.elasticsearch.domin.ElasticsearchResponse;
+import com.google.common.collect.Maps;
+import lombok.extern.slf4j.Slf4j;
+import org.elasticsearch.index.query.BoolQueryBuilder;
+import org.elasticsearch.index.query.QueryBuilders;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.data.elasticsearch.core.ElasticsearchRestTemplate;
+import org.springframework.data.elasticsearch.core.IndexOperations;
+import org.springframework.data.elasticsearch.core.query.UpdateResponse;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Random;
+import java.util.UUID;
+
+/**
+ * @author tigger
+ * 2022/8/29 19:59
+ **/
+@Slf4j
+@SpringBootTest(classes = ElasticsearchApplication.class)
+public class ElasticApiTest {
+
+
+    @Autowired
+    private ElasticSearchApi elasticSearchApi;
+    @Autowired
+    public ElasticsearchRestTemplate restTemplate;
+
+
+    @Test
+    void indexOps() {
+        IndexOperations indexOperations = restTemplate.indexOps(SyncResponse.class);
+//        System.out.println("indexOperations.delete() = " + indexOperations.delete());
+        for (int i = 20; i < 21; i++) {
+
+            save(String.valueOf(i));
+        }
+//        System.out.println("indexOperations.create() = " + indexOperations.create());
+//        System.out.println("indexOperations.createMapping() = " + indexOperations.createMapping());
+//        System.out.println("indexOperations.getMapping().toString() = " + indexOperations.getMapping().toString());
+//        System.out.println("indexOperations.getSettings().toString() = " + indexOperations.getSettings().toString());
+    }
+
+    @Test
+    void save(String id) {
+//        String id = "1";
+        Long code = (long) new Random().nextInt(100);
+        String description = UUID.randomUUID().toString();
+        Assertions.assertDoesNotThrow(() -> {
+            SyncResponse syncResponse = elasticSearchApi.save("test", new SyncResponse(id, code, description));
+            log.info("save: {}", syncResponse);
+        });
+
+    }
+
+    @Test
+    void get(String id) {
+
+        SyncResponse syncResponse = restTemplate.get(id, SyncResponse.class);
+        log.info("get: {}", syncResponse);
+
+
+    }
+
+    @Test
+    void update() {
+        HashMap<String, Object> map = Maps.newHashMap();
+        map.put("description", "updatedescription2");
+        map.put("createBy", "createBy2");
+        UpdateResponse update = elasticSearchApi.update("test", "2", map);
+        log.info("update: {}", update.getResult());
+    }
+
+
+    @Test
+    void list() {
+        BoolQueryBuilder boolQueryBuilder = QueryBuilders.boolQuery();
+        ElasticsearchResponse<SyncResponse> response = elasticSearchApi.list("test", boolQueryBuilder, SyncResponse.class);
+        List<SyncResponse> data = response.getData();
+        for (SyncResponse d : data) {
+            log.info("data: {}", d.toString());
+        }
+        long size = response.getSize();
+        log.info("size: {}", size);
+
+    }
+
+    @Test
+    void defaultPageParamsPage() {
+        BoolQueryBuilder boolQueryBuilder = QueryBuilders.boolQuery();
+        ElasticsearchPageResponse<SyncResponse> pageResponse = elasticSearchApi.page("test",
+                boolQueryBuilder,
+                SyncResponse.class);
+
+        long total = pageResponse.getTotal();
+        log.info("total: {}", total);
+        long size = pageResponse.getSize();
+        log.info("size: {}", size);
+        for (SyncResponse d : pageResponse.getData()) {
+            log.info("data: {}", d);
+        }
+    }
+
+    @Test
+    void page() {
+        BoolQueryBuilder boolQueryBuilder = QueryBuilders.boolQuery();
+        ElasticsearchPageResponse<SyncResponse> pageResponse = elasticSearchApi.page("test",
+                boolQueryBuilder,
+                1,
+                20,
+                SyncResponse.class);
+
+        long total = pageResponse.getTotal();
+        log.info("total: {}", total);
+        long size = pageResponse.getSize();
+        log.info("size: {}", size);
+        for (SyncResponse d : pageResponse.getData()) {
+            log.info("data: {}", d);
+        }
+    }
+
+    @Test
+    void scrollSearchAndHandle() {
+        BoolQueryBuilder boolQueryBuilder = QueryBuilders.boolQuery();
+        elasticSearchApi.scrollSearchAndHandle("test", boolQueryBuilder, SyncResponse.class, list -> {
+
+            log.info("deal data szie: {}", list.size());
+            for (SyncResponse data : list) {
+                log.info("data: {}", data.toString());
+            }
+        }, 10);
+    }
+
+
+}
