@@ -10,47 +10,48 @@ import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Component;
 
+import java.util.concurrent.TimeUnit;
+
 /**
  * redis api
- *
+ * <p>
  * String 序列化 -》
- *
+ * <p>
  * 对象序列化   -》
- *      1）注意事项：
- *          1.对对象序列化会在redis中额外保存一个class类型的字段
- *          2.每个对象都是一个json字符串的数组形式
- *      example:
- *      [
- *          "cn.tigger.redis.domain.UserInfo",
- *          {
- *              "name": "userInfo",
- *              "age": 3,
- *              "outUser": [
- *                  "cn.tigger.redis.domain.OutUser",
- *                  {
- *                 "outAge": 1
- *                  }
- *              ],
- *              "innerUser": [
- *                  "cn.tigger.redis.domain.UserInfo$InnerUser",
- *                  {
- *                      "innerAge": 2,
- *                      "innerName": "innerName"
- *                  }
- *              ]
- *          }
- *      ]
- *   [使用手册]
- *      1.忽略序列化字段 ->
- *                      使用 {@link JsonIgnore} 注解
- *                      example:
- *                          {@code example @JsonIgnore}
- *      2.data格式日期格式化为String存储,同时需要指定时区, 否则存储的时间会相差8小时  ->
- *                      使用 {@link JsonFormat} 注解, 如果不指定格式化 pattern, 则以long型数字存储, 但是clazz还是"java.util.Date"
- *                      example:
- *                          {@code example @JsonFormat(pattern = "yyyy-MM-dd",timezone = "GMT+8")}
- *      3.
- *
+ * 1）注意事项：
+ * 1.对对象序列化会在redis中额外保存一个class类型的字段
+ * 2.每个对象都是一个json字符串的数组形式
+ * example:
+ * [
+ * "cn.tigger.redis.domain.UserInfo",
+ * {
+ * "name": "userInfo",
+ * "age": 3,
+ * "outUser": [
+ * "cn.tigger.redis.domain.OutUser",
+ * {
+ * "outAge": 1
+ * }
+ * ],
+ * "innerUser": [
+ * "cn.tigger.redis.domain.UserInfo$InnerUser",
+ * {
+ * "innerAge": 2,
+ * "innerName": "innerName"
+ * }
+ * ]
+ * }
+ * ]
+ * [使用手册]
+ * 1.忽略序列化字段 ->
+ * 使用 {@link JsonIgnore} 注解
+ * example:
+ * {@code example @JsonIgnore}
+ * 2.data格式日期格式化为String存储,同时需要指定时区, 否则存储的时间会相差8小时  ->
+ * 使用 {@link JsonFormat} 注解, 如果不指定格式化 pattern, 则以long型数字存储, 但是clazz还是"java.util.Date"
+ * example:
+ * {@code example @JsonFormat(pattern = "yyyy-MM-dd",timezone = "GMT+8")}
+ * 3.
  *
  * @author tigger
  * 2022/8/30 20:33
@@ -105,6 +106,18 @@ public class RedisApi implements ApplicationContextAware {
     public <T> T getObj(String key, Class<T> clazz) {
         Object o = redisTemplate.opsForValue().get(key);
         return clazz.cast(o);
+    }
+
+    public Boolean hasKey(String key) {
+        return redisTemplate.hasKey(key);
+    }
+
+    public Boolean expire(String key, Long timeout, TimeUnit unit) {
+        return redisTemplate.expire(key, timeout, unit);
+    }
+
+    public Long getExpire(String key) {
+        return redisTemplate.getExpire(key, TimeUnit.SECONDS);
     }
 
 
