@@ -75,7 +75,7 @@
         </dependency>
         <dependency>
             <groupId>cn.tigger</groupId>
-            <artifactId>base-common</artifactId>
+            <artifactId>tiger-base-api</artifactId>
         </dependency>
     </dependencies>
 

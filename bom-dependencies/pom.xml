@@ -20,6 +20,7 @@
         <module>elasticsearch-bom</module>
         <module>redis-bom</module>
         <module>base-bom</module>
+        <module>activemq-bom</module>
     </modules>
 
     <!-- 分发deploy上传配置-->

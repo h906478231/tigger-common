@@ -27,6 +27,7 @@
     </option>
     <option name="ignoredFiles">
       <set>
+        <option value="$PROJECT_DIR$/activemq-bom/pom.xml" />
         <option value="$PROJECT_DIR$/common-base/pom.xml" />
         <option value="$PROJECT_DIR$/test/pom.xml" />
       </set>
