@@ -66,7 +66,7 @@
         </dependency>
         <dependency>
             <groupId>cn.tigger</groupId>
-            <artifactId>tiger-base-api</artifactId>
+            <artifactId>tigger-base-api</artifactId>
             <version>1.0.0</version>
         </dependency>
     </dependencies>

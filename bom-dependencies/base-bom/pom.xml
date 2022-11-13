@@ -35,6 +35,7 @@
         <pagehelper.boot.version>1.4.0</pagehelper.boot.version>
         <poi.version>4.1.2</poi.version>
         <hutool.version>5.4.1</hutool.version>
+        <vavr.version>0.10.4</vavr.version>
         <base.common.version>1.0.0</base.common.version>
     </properties>
 
@@ -128,12 +129,18 @@
                 <artifactId>hutool-all</artifactId>
                 <version>${hutool.version}</version>
             </dependency>
+            <dependency>
+                <groupId>io.vavr</groupId>
+                <artifactId>vavr</artifactId>
+                <version>${vavr.version}</version>
+            </dependency>
 
             <dependency>
                 <groupId>cn.tigger</groupId>
-                <artifactId>tiger-base-api</artifactId>
+                <artifactId>tigger-base-api</artifactId>
                 <version>${base.common.version}</version>
             </dependency>
+
         </dependencies>
     </dependencyManagement>
 
