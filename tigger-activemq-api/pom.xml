@@ -19,11 +19,6 @@
 
     <dependencies>
         <dependency>
-            <groupId>com.eim.openapi</groupId>
-            <artifactId>openapi-eim-java</artifactId>
-            <version>1.0.0-RELEASE</version>
-        </dependency>
-        <dependency>
             <groupId>cn.tigger</groupId>
             <artifactId>tigger-base-api</artifactId>
             <version>1.0.0</version>

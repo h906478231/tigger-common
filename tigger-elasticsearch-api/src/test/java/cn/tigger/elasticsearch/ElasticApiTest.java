@@ -4,21 +4,29 @@ import cn.tigger.elasticsearch.api.ElasticSearchApi;
 import cn.tigger.elasticsearch.domain.SyncResponse;
 import cn.tigger.elasticsearch.domin.ElasticsearchPageResponse;
 import cn.tigger.elasticsearch.domin.ElasticsearchResponse;
+import com.alibaba.fastjson.JSONObject;
 import com.google.common.collect.Maps;
 import lombok.extern.slf4j.Slf4j;
 import org.elasticsearch.index.query.BoolQueryBuilder;
 import org.elasticsearch.index.query.QueryBuilders;
+import org.elasticsearch.search.aggregations.AggregationBuilders;
+import org.elasticsearch.search.aggregations.Aggregations;
+import org.elasticsearch.search.aggregations.bucket.terms.TermsAggregationBuilder;
+import org.elasticsearch.search.aggregations.metrics.TopHitsAggregationBuilder;
+import org.elasticsearch.search.fetch.subphase.FetchSourceContext;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.data.elasticsearch.core.ElasticsearchRestTemplate;
 import org.springframework.data.elasticsearch.core.IndexOperations;
+import org.springframework.data.elasticsearch.core.SearchHits;
+import org.springframework.data.elasticsearch.core.mapping.IndexCoordinates;
+import org.springframework.data.elasticsearch.core.query.NativeSearchQueryBuilder;
 import org.springframework.data.elasticsearch.core.query.UpdateResponse;
 
 import java.util.HashMap;
 import java.util.List;
-import java.util.Random;
 import java.util.UUID;
 
 /**
@@ -42,7 +50,7 @@ public class ElasticApiTest {
 //        System.out.println("indexOperations.delete() = " + indexOperations.delete());
         for (int i = 20; i < 21; i++) {
 
-            save(String.valueOf(i));
+//            save(String.valueOf(i));
         }
 //        System.out.println("indexOperations.create() = " + indexOperations.create());
 //        System.out.println("indexOperations.createMapping() = " + indexOperations.createMapping());
@@ -51,12 +59,12 @@ public class ElasticApiTest {
     }
 
     @Test
-    void save(String id) {
+    void save() {
 //        String id = "1";
-        Long code = (long) new Random().nextInt(100);
+        Long code = /*(long) new Random().nextInt(100)*/55L;
         String description = UUID.randomUUID().toString();
         Assertions.assertDoesNotThrow(() -> {
-            SyncResponse syncResponse = elasticSearchApi.save("test", new SyncResponse(id, code, description));
+            SyncResponse syncResponse = elasticSearchApi.save("test", new SyncResponse("21", code, description));
             log.info("save: {}", syncResponse);
         });
 
@@ -138,6 +146,31 @@ public class ElasticApiTest {
                 log.info("data: {}", data.toString());
             }
         }, 10);
+    }
+
+
+    /**
+     * 聚合去重
+     */
+    @Test
+    void aggregation() {
+        NativeSearchQueryBuilder nativeSearchQueryBuilder = new NativeSearchQueryBuilder();
+        TermsAggregationBuilder groupByCodeAggres = AggregationBuilders.terms("my_aggres").field("code");
+
+        TopHitsAggregationBuilder topHitsAggregationBuilder = new TopHitsAggregationBuilder("my_top_hit_aggres");
+        topHitsAggregationBuilder.docValueField("code");
+        topHitsAggregationBuilder.fetchSource(FetchSourceContext.FETCH_SOURCE);
+        topHitsAggregationBuilder.size(1);
+
+        // 查询数量限制,看看聚合的数据是否会根据查询的数量而变化
+//        nativeSearchQueryBuilder.withQuery(QueryBuilders.termQuery("code",53));
+        groupByCodeAggres.subAggregation(topHitsAggregationBuilder);
+        nativeSearchQueryBuilder.addAggregation(groupByCodeAggres);
+        SearchHits<SyncResponse> result = restTemplate.search(nativeSearchQueryBuilder.build(), SyncResponse.class, IndexCoordinates.of("test"));
+        Aggregations aggregations = result.getAggregations();
+        log.info("aggregations: {}", JSONObject.toJSONString(aggregations));
+//
+
     }
 
 

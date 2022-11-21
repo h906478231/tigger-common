@@ -19,16 +19,15 @@ import javax.jms.Message;
 public class QueueGroupMessageReceiver {
 
 
-//    @JmsListener(destination = "queue.qq.groupMessage", containerFactory = "jmsQueueListener")
-//    public void onMessage(final Message message) {
-//        try {
-//            String body = (String) ((MapMessage) message).getObject("msg");
-//
-//        } catch (
-//                Exception e) {
-//            log.error("[QQ消息] 群消息回调处理异常, e: {}", ExceptionUtils.getStackTrace(e));
-//        }
-//
-//    }
+    @JmsListener(destination = "queue.qq.groupMessage_hs_hs", containerFactory = "jmsQueueListener")
+    public void onMessage(final Message message) {
+        try {
+            String body = (String) ((MapMessage) message).getObject("msg");
+
+        } catch (Exception e) {
+            log.error("[QQ消息] 群消息回调处理异常, e: {}", ExceptionUtils.getStackTrace(e));
+        }
+
+    }
 
 }
