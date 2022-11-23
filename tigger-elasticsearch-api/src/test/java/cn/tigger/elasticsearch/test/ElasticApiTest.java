@@ -1,7 +1,8 @@
-package cn.tigger.elasticsearch;
+package cn.tigger.elasticsearch.test;
 
+import cn.tigger.elasticsearch.ElasticsearchApplication;
 import cn.tigger.elasticsearch.api.ElasticSearchApi;
-import cn.tigger.elasticsearch.domain.SyncResponse;
+import cn.tigger.elasticsearch.test.domain.SyncResponse;
 import cn.tigger.elasticsearch.domin.ElasticsearchPageResponse;
 import cn.tigger.elasticsearch.domin.ElasticsearchResponse;
 import com.alibaba.fastjson.JSONObject;
@@ -61,7 +62,7 @@ public class ElasticApiTest {
     @Test
     void save() {
 //        String id = "1";
-        Long code = /*(long) new Random().nextInt(100)*/55L;
+        Long code = /*(long) new Random().nextInt(100)*/56L;
         String description = UUID.randomUUID().toString();
         Assertions.assertDoesNotThrow(() -> {
             SyncResponse syncResponse = elasticSearchApi.save("test", new SyncResponse("21", code, description));

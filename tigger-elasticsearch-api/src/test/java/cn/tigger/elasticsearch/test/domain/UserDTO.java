@@ -1,4 +1,4 @@
-package cn.tigger.elasticsearch.domain;
+package cn.tigger.elasticsearch.test.domain;
 
 import cn.tigger.elasticsearch.common.IndexEntity;
 import lombok.Data;

@@ -1,7 +1,6 @@
-package cn.tigger.elasticsearch.domain;
+package cn.tigger.elasticsearch.test.domain;
 
 import cn.tigger.elasticsearch.common.AbstractIndexEntity;
-import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
