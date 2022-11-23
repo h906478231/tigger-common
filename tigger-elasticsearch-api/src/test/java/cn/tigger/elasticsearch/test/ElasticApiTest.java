@@ -2,9 +2,9 @@ package cn.tigger.elasticsearch.test;
 
 import cn.tigger.elasticsearch.ElasticsearchApplication;
 import cn.tigger.elasticsearch.api.ElasticSearchApi;
-import cn.tigger.elasticsearch.test.domain.SyncResponse;
 import cn.tigger.elasticsearch.domin.ElasticsearchPageResponse;
 import cn.tigger.elasticsearch.domin.ElasticsearchResponse;
+import cn.tigger.elasticsearch.test.domain.SyncResponse;
 import com.alibaba.fastjson.JSONObject;
 import com.google.common.collect.Maps;
 import lombok.extern.slf4j.Slf4j;
@@ -19,16 +19,25 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.data.elasticsearch.annotations.Highlight;
+import org.springframework.data.elasticsearch.annotations.HighlightField;
 import org.springframework.data.elasticsearch.core.ElasticsearchRestTemplate;
 import org.springframework.data.elasticsearch.core.IndexOperations;
 import org.springframework.data.elasticsearch.core.SearchHits;
 import org.springframework.data.elasticsearch.core.mapping.IndexCoordinates;
+import org.springframework.data.elasticsearch.core.mapping.SimpleElasticsearchMappingContext;
+import org.springframework.data.elasticsearch.core.query.HighlightQuery;
+import org.springframework.data.elasticsearch.core.query.HighlightQueryBuilder;
 import org.springframework.data.elasticsearch.core.query.NativeSearchQueryBuilder;
 import org.springframework.data.elasticsearch.core.query.UpdateResponse;
+import org.springframework.data.mapping.context.MappingContext;
 
+import java.lang.reflect.AnnotatedType;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 /**
  * @author tigger
@@ -149,7 +158,6 @@ public class ElasticApiTest {
         }, 10);
     }
 
-
     /**
      * 聚合去重
      */
@@ -167,7 +175,9 @@ public class ElasticApiTest {
 //        nativeSearchQueryBuilder.withQuery(QueryBuilders.termQuery("code",53));
         groupByCodeAggres.subAggregation(topHitsAggregationBuilder);
         nativeSearchQueryBuilder.addAggregation(groupByCodeAggres);
-        SearchHits<SyncResponse> result = restTemplate.search(nativeSearchQueryBuilder.build(), SyncResponse.class, IndexCoordinates.of("test"));
+
+        SearchHits<SyncResponse> result = elasticSearchApi.aggregation("test", nativeSearchQueryBuilder, SyncResponse.class);
+
         Aggregations aggregations = result.getAggregations();
         log.info("aggregations: {}", JSONObject.toJSONString(aggregations));
 //

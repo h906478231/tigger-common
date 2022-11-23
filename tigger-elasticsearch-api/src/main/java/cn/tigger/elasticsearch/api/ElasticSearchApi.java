@@ -14,6 +14,7 @@ import org.springframework.data.elasticsearch.core.*;
 import org.springframework.data.elasticsearch.core.document.Document;
 import org.springframework.data.elasticsearch.core.mapping.IndexCoordinates;
 import org.springframework.data.elasticsearch.core.query.NativeSearchQuery;
+import org.springframework.data.elasticsearch.core.query.NativeSearchQueryBuilder;
 import org.springframework.data.elasticsearch.core.query.UpdateQuery;
 import org.springframework.data.elasticsearch.core.query.UpdateResponse;
 import org.springframework.stereotype.Component;
@@ -244,8 +245,21 @@ public class ElasticSearchApi implements ApplicationContextAware {
     }
 
 
+    /**
+     * 聚合查询
+     *
+     * @param indexName    索引名
+     * @param queryBuilder 查群builder
+     * @param clazz        实体类型
+     * @param <T>          泛型返回实体类型
+     */
+    public <T> SearchHits<T> aggregation(String indexName, NativeSearchQueryBuilder queryBuilder, Class<T> clazz) {
+        return restTemplate.search(queryBuilder.build(), clazz, IndexCoordinates.of(indexName));
+    }
+
     @Override
     public void setApplicationContext(ApplicationContext applicationContext) throws BeansException {
         this.restTemplate = applicationContext.getBean(ElasticsearchRestTemplate.class);
     }
+
 }
