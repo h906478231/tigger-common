@@ -38,6 +38,7 @@
         <vavr.version>0.10.4</vavr.version>
         <base.common.version>1.0.0</base.common.version>
         <eclipse-collections.version>11.1.0</eclipse-collections.version>
+        <byte-buddy.version>1.12.19</byte-buddy.version>
     </properties>
 
     <!--
@@ -150,6 +151,11 @@
                 <groupId>org.eclipse.collections</groupId>
                 <artifactId>eclipse-collections</artifactId>
                 <version>${eclipse-collections.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>net.bytebuddy</groupId>
+                <artifactId>byte-buddy</artifactId>
+                <version>${byte-buddy.version}</version>
             </dependency>
         </dependencies>
     </dependencyManagement>

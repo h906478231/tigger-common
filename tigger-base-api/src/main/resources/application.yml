@@ -1,0 +1,6 @@
+#LOGGING SETTINGS
+logging:
+  level:
+    cn.tigger.base: ${LOGGING_LEVEL:info}
+  file:
+    name: ${LOGGING_FILE_NAME:logs/tigger.log}
