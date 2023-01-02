@@ -34,6 +34,8 @@
                 <groupId>cn.tigger</groupId>
                 <artifactId>websocket-bom</artifactId>
                 <version>1.0.0</version>
+                <scope>import</scope>
+                <type>pom</type>
             </dependency>
         </dependencies>
     </dependencyManagement>

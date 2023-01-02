@@ -28,6 +28,7 @@
         <commons-lang3.version>3.3.2</commons-lang3.version>
         <commons-io.version>2.2</commons-io.version>
         <commons.collections.version>3.2.2</commons.collections.version>
+        <commons.collections4.version>4.2</commons.collections4.version>
         <guava.version>21.0</guava.version>
         <fastjson.version>1.2.78</fastjson.version>
         <mybatis-plus.version>3.4.0</mybatis-plus.version>
@@ -39,6 +40,7 @@
         <base.common.version>1.0.0</base.common.version>
         <eclipse-collections.version>11.1.0</eclipse-collections.version>
         <byte-buddy.version>1.12.19</byte-buddy.version>
+        <netty.version>4.1.73.Final</netty.version>
     </properties>
 
     <!--
@@ -91,6 +93,11 @@
                 <groupId>commons-collections</groupId>
                 <artifactId>commons-collections</artifactId>
                 <version>${commons.collections.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.commons</groupId>
+                <artifactId>commons-collections4</artifactId>
+                <version>${commons.collections4.version}</version>
             </dependency>
             <dependency>
                 <groupId>com.google.guava</groupId>
@@ -157,7 +164,13 @@
                 <artifactId>byte-buddy</artifactId>
                 <version>${byte-buddy.version}</version>
             </dependency>
+            <dependency>
+                <groupId>io.netty</groupId>
+                <artifactId>netty-all</artifactId>
+                <version>${netty.version}</version>
+            </dependency>
         </dependencies>
+
     </dependencyManagement>
 
     <!-- 分发deploy上传配置-->
