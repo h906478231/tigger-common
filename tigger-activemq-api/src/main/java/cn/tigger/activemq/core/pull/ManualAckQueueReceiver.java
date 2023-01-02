@@ -20,19 +20,18 @@ public class ManualAckQueueReceiver {
 
     @SneakyThrows({Exception.class})
     @JmsListener(destination = "queue.qq.groupMessage", containerFactory = "jmsQueueAckListener")
-    public void onMessage(final Message message , Session session) {
+    public void onMessage(final Message message, Session session) {
         try {
             String body = (String) ((MapMessage) message).getObject("msg");
             log.info("[receiver] data: {}", body);
 
-            if (body.contains("error")){
+            if (body.contains("error")) {
                 throw new JMSException("故意抛出的异常");
             }
             message.acknowledge();
-        } catch (
-                Exception e) {
+        } catch (Exception e) {
             log.error("回调处理异常, e: {}", ExceptionUtils.getStackTrace(e));
-        }finally {
+        } finally {
             session.recover();
         }
 

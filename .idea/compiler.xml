@@ -13,6 +13,8 @@
         <module name="tigger-activemq-api" />
         <module name="activemq-bom" />
         <module name="tigger-elasticsearch-api" />
+        <module name="tigger-websocket-api" />
+        <module name="websocket-bom" />
       </profile>
     </annotationProcessing>
     <bytecodeTargetLevel target="8">

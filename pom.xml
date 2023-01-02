@@ -39,6 +39,7 @@
         <module>tigger-elasticsearch-api</module>
         <module>tigger-redis-api</module>
         <module>tigger-activemq-api</module>
+        <module>tigger-websocket-api</module>
     </modules>
 
 </project>
