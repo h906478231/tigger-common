@@ -1,0 +1,24 @@
+mybatis-plus:
+  config-location:
+  type-aliases-package: cn.tigger.boot.domin.entity
+#  configuration:
+#    log-impl:
+#      org.apache.ibatis.logging.stdout.StdOutImpl
+#      org.apache.ibatis.logging.slf4j.Slf4jImpl
+
+
+spring:
+  application:
+    name: tigger-boot
+  datasource:
+    username: root
+    password: hs19981211
+    url: jdbc:mysql://43.139.45.205:3306/tigger?useSSl=false
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+logging:
+  level:
+    cn.tigger: INFO
+    com.zaxxer.hikari: debug
+  file:
+    name: bootyml.log

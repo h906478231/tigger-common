@@ -12,6 +12,8 @@
     <file url="file://$PROJECT_DIR$/tigger-elasticsearch-api/src/main/resources" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/tigger-redis-api/src/main/java" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/tigger-redis-api/src/main/resources" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/tigger-springboot/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/tigger-springboot/src/main/resources" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/tigger-websocket-api/src/main/java" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/tigger-websocket-api/src/main/resources" charset="UTF-8" />
   </component>
