@@ -12,7 +12,11 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 @SpringBootApplication
 public class BootApplication {
     public static void main(String[] args) {
-        SpringApplication.run(BootApplication.class, args);
-        log.info("BootApplication run success !!!");
+        try {
+            SpringApplication.run(BootApplication.class, args);
+            log.info("BootApplication run success !!!");
+        } catch (Exception e) {
+            log.error("BootApplication run failure, e: {}", e.getMessage());
+        }
     }
 }
