@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <included>
     <appender name="GenFileLog" class="ch.qos.logback.core.rolling.RollingFileAppender">
-        <File>boot.log</File>
+        <File>./log/boot.log</File>
         <encoder class="net.logstash.logback.encoder.LoggingEventCompositeJsonEncoder">
             <jsonGeneratorDecorator
                     class="net.logstash.logback.decorate.FeatureJsonGeneratorDecorator"/>

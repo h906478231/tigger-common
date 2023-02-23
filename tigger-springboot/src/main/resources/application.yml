@@ -1,3 +1,6 @@
+server:
+  port: 8080
+
 mybatis-plus:
   config-location:
   type-aliases-package: cn.tigger.boot.domin.entity
@@ -20,5 +23,7 @@ logging:
   level:
     cn.tigger: INFO
     com.zaxxer.hikari: debug
+    org.springframework: DEBUG
   file:
-    name: bootyml.log
+    name: /boot.log
+    path: ./log
