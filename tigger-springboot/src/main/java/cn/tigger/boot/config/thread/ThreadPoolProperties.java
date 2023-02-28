@@ -1,4 +1,4 @@
-package cn.tigger.boot.core.config.thread;
+package cn.tigger.boot.config.thread;
 
 import lombok.Data;
 import org.springframework.boot.context.properties.ConfigurationProperties;

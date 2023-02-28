@@ -1,4 +1,4 @@
-package cn.tigger.boot.core.config.thread;
+package cn.tigger.boot.config.thread;
 
 import com.google.common.util.concurrent.ThreadFactoryBuilder;
 import lombok.extern.slf4j.Slf4j;
