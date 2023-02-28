@@ -43,9 +43,9 @@ custom:
 # 日志配置
 logging:
   level:
-    cn.tigger: INFO
-    com.zaxxer.hikari: debug
-    org.springframework: DEBUG
+    cn.tigger: ${SYS_LOG_LEVEL:INFO}
+    org.springframework: ${ORG_SPRING_FRAMEWORK_LOG_LEVEL:WARN}
+    com.zaxxer.hikari: ${SYS_LOG_LEVEL:INFO}
   file:
     name: /boot.log
     path: ./log
