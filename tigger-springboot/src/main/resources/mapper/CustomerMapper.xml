@@ -4,20 +4,20 @@
 
 <mapper namespace="cn.tigger.boot.dao.CustomerMapper">
     <resultMap type="cn.tigger.boot.domin.entity.Customer" id="usermap">
-        <id column="id" property="id"/>
-        <result column="name" property="name"/>
-        <result column="funkyNumber" property="funkyNumber"/>
-        <result column="roundingMode" property="roundingMode"/>
+        <id column="cust_id" property="custId"/>
+        <result column="cust_name" property="custName"/>
+        <result column="cust_address" property="custAddress"/>
+        <result column="cust_city" property="custCity"/>
+        <result column="cust_state" property="custState"/>
+        <result column="cust_country" property="custCountry"/>
+        <result column="cust_contact" property="custContact"/>
+        <result column="cust_email" property="custEmail"/>
     </resultMap>
 
     <select id="getUser" resultMap="usermap">
         select * from users
     </select>
-    <insert id="insert">
-        insert into users (id, name, funkyNumber, roundingMode) values (
-        #{id}, #{name}, #{funkyNumber}, #{roundingMode}
-        )
-    </insert>
+
 
 
 </mapper>
