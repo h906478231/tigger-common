@@ -20,7 +20,7 @@ import java.sql.SQLException;
  */
 @Slf4j
 @Component
-public class StartupListener implements ApplicationListener<ContextRefreshedEvent>, ApplicationContextAware {
+public class StartCheckListener implements ApplicationListener<ContextRefreshedEvent>, ApplicationContextAware {
 
     private ApplicationContext applicationContext;
 
@@ -45,6 +45,7 @@ public class StartupListener implements ApplicationListener<ContextRefreshedEven
                 throw new RuntimeException(e.getMessage());
             }
         }
+        log.info("校验mysql成功!!!");
     }
 
     @Override

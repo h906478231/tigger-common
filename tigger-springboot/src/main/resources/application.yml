@@ -1,14 +1,6 @@
 server:
   port: 8080
 
-mybatis-plus:
-  config-location:
-  type-aliases-package: cn.tigger.boot.domin.entity
-#  configuration:
-#    log-impl:
-#      org.apache.ibatis.logging.stdout.StdOutImpl
-#      org.apache.ibatis.logging.slf4j.Slf4jImpl
-
 
 spring:
   application:
@@ -18,7 +10,37 @@ spring:
     password: hs19981211
     url: jdbc:mysql://43.139.45.205:3306/tigger?useSSl=false
     driver-class-name: com.mysql.cj.jdbc.Driver
+# mybatis-plus
+mybatis-plus:
+  config-location:
+  type-aliases-package: cn.tigger.boot.domin.entity
+    # 打开日志调试
+    #  configuration:
+    #    log-impl:
+    #      org.apache.ibatis.logging.stdout.StdOutImpl
 
+
+
+# 线程池配置
+custom:
+  thread:
+    common:
+      corePoolSize: ${THREAD_COMMON_CORE_POOL_SIZE:50}
+      maxPoolSize: ${THREAD_COMMON_MAX_POOL_SIZE:100}
+      queueCapacity: ${THREAD_COMMON_QUEUE_CAPACITY:100}
+      keepAliveSecond: ${THREAD_COMMON_KEEP_ALIVE_SECOND:600}
+    eim:
+      corePoolSize: ${THREAD_EIM_CORE_POOL_SIZE:50}
+      maxPoolSize: ${THREAD_EIM_MAX_POOL_SIZE:100}
+      queueCapacity: ${THREAD_EIM_QUEUE_CAPACITY:100}
+      keepAliveSecond: ${THREAD_EIM_KEEP_ALIVE_SECOND:600}
+    order:
+      corePoolSize: ${THREAD_ORDER_CORE_POOL_SIZE:50}
+      maxPoolSize: ${THREAD_ORDER_MAX_POOL_SIZE:100}
+      queueCapacity: ${THREAD_ORDER_QUEUE_CAPACITY:100}
+      keepAliveSecond: ${THREAD_ORDER_KEEP_ALIVE_SECOND:600}
+
+# 日志配置
 logging:
   level:
     cn.tigger: INFO
@@ -27,3 +49,5 @@ logging:
   file:
     name: /boot.log
     path: ./log
+
+
