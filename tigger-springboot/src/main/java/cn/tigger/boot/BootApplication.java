@@ -9,7 +9,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
  * 2023/2/22 22:22
  **/
 @Slf4j
-@SpringBootApplication
+@SpringBootApplication(scanBasePackages = {"cn.tigger","cn.hutool"})
 public class BootApplication {
     public static void main(String[] args) {
         try {

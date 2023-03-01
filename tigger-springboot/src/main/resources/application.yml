@@ -10,6 +10,50 @@ spring:
     password: hs19981211
     url: jdbc:mysql://43.139.45.205:3306/tigger?useSSl=false
     driver-class-name: com.mysql.cj.jdbc.Driver
+    druid:
+      # 初始连接数
+      initialSize: ${MYSQL_SERVICE_INITIAL_SIZE:5}
+      # 最小连接池数量
+      minIdle: ${MYSQL_SERVICE_MIN_IDLE:10}
+      # 最大连接池数量
+      maxActive: ${MYSQL_SERVICE_MAX_ACTIVE:20}
+      # 配置获取连接等待超时的时间
+      maxWait: ${MYSQL_SERVICE_MAX_WAIT:60000}
+      # 配置间隔多久才进行一次检测，检测需要关闭的空闲连接，单位是毫秒
+      timeBetweenEvictionRunsMillis: ${MYSQL_SERVICE_TIME_BETWEEN_EVICTION_RUNS_MILLIS:60000}
+      # 配置一个连接在池中最小生存的时间，单位是毫秒
+      minEvictableIdleTimeMillis: ${MYSQL_SERVICE_MIN_EVICTABLE_IDLE_TIME_MILLIS:300000}
+      # 配置一个连接在池中最大生存的时间，单位是毫秒
+      maxEvictableIdleTimeMillis: ${MYSQL_SERVICE_MAX_EVICTABLE_IDLE_TIME_MILLIS:900000}
+      # 配置检测连接是否有效
+      validationQuery: SELECT 1 FROM DUAL
+      testWhileIdle: ${MYSQL_SERVICE_TEST_WHILE_IDLE:true}
+      testOnBorrow: ${MYSQL_SERVICE_TEST_ON_BORROW:false}
+      testOnReturn: ${MYSQL_SERVICE_TEST_ON_RETURN:false}
+      webStatFilter:
+        enabled: ${MYSQL_SERVICE_WEB_STAT_FILTER_ENABLED:true}
+      statViewServlet:
+        enabled: ${MYSQL_SERVICE_STAT_VIEW_SERVLET_ENABLED:true}
+        # 设置白名单，不填则允许所有访问
+        allow:
+        url-pattern: ${MYSQL_SERVICE_STAT_VIEW_SERVLET_URL_PATTERN:/druid/*}
+        # 控制台管理用户名和密码
+        login-username: ${MYSQL_SERVICE_STAT_VIEW_SERVLET_LOGIN_USERNAME:}
+        login-password: ${MYSQL_SERVICE_STAT_VIEW_SERVLET_LOGIN_PASSWORD:}
+      filter:
+        stat:
+          enabled: ${MYSQL_SERVICE_FILTER_STAT_ENABLED:true}
+          # 慢SQL记录
+          log-slow-sql: ${MYSQL_SERVICE_FILTER_STAT_LOG_SLOW_SQL:true}
+          # 指定多久算慢查询默认3s -> 3000 ms
+          slow-sql-millis: ${MYSQL_SERVICE_FILTER_STAT_SLOW_SQL_MILLIS:1000}
+          merge-sql: ${MYSQL_SERVICE_FILTER_STAT_MERGE_SQL:true}
+        wall:
+          enabled: ${MYSQL_SERVICE_FILTER_WALL_ENABLED:true}
+          config:
+            multi-statement-allow: ${MYSQL_SERVICE_WALL_CONFIG_MULTI_STATEMENT_ALLOW:true}
+        slf4j:
+          enabled: ${MYSQL_SERVICE_FILTER_SLF4J_ENABLED:true}
 # mybatis-plus
 mybatis-plus:
   config-location:
