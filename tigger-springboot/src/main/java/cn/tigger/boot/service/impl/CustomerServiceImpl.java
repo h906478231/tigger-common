@@ -7,6 +7,7 @@ import cn.tigger.boot.domin.entity.Customer;
 import cn.tigger.boot.service.CustomerService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.aop.framework.AopContext;
 import org.springframework.stereotype.Service;
 
 import java.sql.SQLException;
@@ -54,12 +55,33 @@ public class CustomerServiceImpl extends ServiceImpl<CustomerMapper, Customer> i
         throw new RuntimeException("retryServiceWithCustomization");
     }
 
-    @DataSource(value = DynamicDataSouceType.HOT)
+
     @Override
     public Customer getCustomerById(Integer id) {
         if (id == null) {
             throw new RuntimeException("id is null");
         }
+        Customer customer = this.baseMapper.selectById(id);
+        log.info("default: {}", customer.toString());
+        CustomerService customerService = (CustomerService) AopContext.currentProxy();
+        customerService.getCustomerByIdWithHotSource(id);
         return this.baseMapper.selectById(id);
+    }
+
+    @DataSource(value = DynamicDataSouceType.HOT)
+    @Override
+    public Customer getCustomerByIdWithHotSource(Integer id) {
+        Customer customer = this.baseMapper.selectById(id);
+        log.info("hot: {}", customer.toString());
+        CustomerService customerService = (CustomerService) AopContext.currentProxy();
+        return customerService.getCustomerByIdWithColdSource(id);
+    }
+
+    @DataSource(value = DynamicDataSouceType.CODE)
+    @Override
+    public Customer getCustomerByIdWithColdSource(Integer id) {
+        Customer customer = this.baseMapper.selectById(id);
+        log.info("hot: {}", customer.toString());
+        return customer;
     }
 }

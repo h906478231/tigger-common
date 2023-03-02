@@ -41,4 +41,8 @@ public interface CustomerService extends IService<Customer> {
      * @return Customer
      */
     Customer getCustomerById(Integer id);
+
+    Customer getCustomerByIdWithHotSource(Integer id);
+
+    Customer getCustomerByIdWithColdSource(Integer id);
 }
