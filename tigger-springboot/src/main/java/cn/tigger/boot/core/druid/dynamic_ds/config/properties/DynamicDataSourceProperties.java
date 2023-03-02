@@ -1,4 +1,4 @@
-package cn.tigger.boot.core.retry.dynamic_ds.config.properties;
+package cn.tigger.boot.core.druid.dynamic_ds.config.properties;
 
 import com.alibaba.druid.pool.DruidDataSource;
 import lombok.Data;

@@ -1,6 +1,6 @@
-package cn.tigger.boot.core.retry.dynamic_ds.annotation;
+package cn.tigger.boot.core.druid.dynamic_ds.annotation;
 
-import cn.tigger.boot.core.retry.dynamic_ds.DynamicDataSouceType;
+import cn.tigger.boot.core.druid.dynamic_ds.DynamicDataSouceType;
 
 import java.lang.annotation.Documented;
 import java.lang.annotation.Retention;

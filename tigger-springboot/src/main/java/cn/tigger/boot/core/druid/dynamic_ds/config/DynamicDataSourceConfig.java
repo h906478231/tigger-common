@@ -1,8 +1,8 @@
-package cn.tigger.boot.core.retry.dynamic_ds.config;
+package cn.tigger.boot.core.druid.dynamic_ds.config;
 
-import cn.tigger.boot.core.retry.dynamic_ds.DynamicDataSourceFactory;
-import cn.tigger.boot.core.retry.dynamic_ds.DynamicDruidDataSource;
-import cn.tigger.boot.core.retry.dynamic_ds.config.properties.DynamicDataSourceProperties;
+import cn.tigger.boot.core.druid.dynamic_ds.DynamicDataSourceFactory;
+import cn.tigger.boot.core.druid.dynamic_ds.DynamicDruidDataSource;
+import cn.tigger.boot.core.druid.dynamic_ds.config.properties.DynamicDataSourceProperties;
 import com.alibaba.druid.pool.DruidDataSource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.autoconfigure.jdbc.DataSourceProperties;

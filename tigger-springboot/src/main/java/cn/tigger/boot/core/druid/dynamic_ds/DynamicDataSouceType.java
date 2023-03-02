@@ -1,4 +1,4 @@
-package cn.tigger.boot.core.retry.dynamic_ds;
+package cn.tigger.boot.core.druid.dynamic_ds;
 
 import lombok.Getter;
 

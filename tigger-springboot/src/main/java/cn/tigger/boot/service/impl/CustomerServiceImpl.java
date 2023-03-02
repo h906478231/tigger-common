@@ -1,7 +1,7 @@
 package cn.tigger.boot.service.impl;
 
-import cn.tigger.boot.core.retry.dynamic_ds.DynamicDataSouceType;
-import cn.tigger.boot.core.retry.dynamic_ds.annotation.DataSource;
+import cn.tigger.boot.core.druid.dynamic_ds.DynamicDataSouceType;
+import cn.tigger.boot.core.druid.dynamic_ds.annotation.DataSource;
 import cn.tigger.boot.dao.CustomerMapper;
 import cn.tigger.boot.domin.entity.Customer;
 import cn.tigger.boot.service.CustomerService;

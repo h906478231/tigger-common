@@ -1,6 +1,6 @@
-package cn.tigger.boot.core.retry.dynamic_ds;
+package cn.tigger.boot.core.druid.dynamic_ds;
 
-import cn.tigger.boot.core.retry.dynamic_ds.annotation.DataSource;
+import cn.tigger.boot.core.druid.dynamic_ds.annotation.DataSource;
 import lombok.extern.slf4j.Slf4j;
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.annotation.Around;
@@ -24,7 +24,7 @@ import java.util.Objects;
 public class DataSourceAop {
 
 
-    @Pointcut(value = "@annotation(cn.tigger.boot.core.retry.dynamic_ds.annotation.DataSource)")
+    @Pointcut(value = "@annotation(cn.tigger.boot.core.druid.dynamic_ds.annotation.DataSource)")
     public void dataSourcePointCut() {
     }
 

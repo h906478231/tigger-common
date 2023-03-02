@@ -1,7 +1,5 @@
 package cn.tigger.boot.service;
 
-import cn.tigger.boot.core.retry.dynamic_ds.DynamicDataSouceType;
-import cn.tigger.boot.core.retry.dynamic_ds.annotation.DataSource;
 import cn.tigger.boot.domin.entity.Customer;
 import com.baomidou.mybatisplus.extension.service.IService;
 import org.springframework.retry.annotation.Backoff;
