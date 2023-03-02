@@ -1,5 +1,7 @@
 package cn.tigger.boot.service.impl;
 
+import cn.tigger.boot.core.retry.dynamic_ds.DynamicDataSouceType;
+import cn.tigger.boot.core.retry.dynamic_ds.annotation.DataSource;
 import cn.tigger.boot.dao.CustomerMapper;
 import cn.tigger.boot.domin.entity.Customer;
 import cn.tigger.boot.service.CustomerService;
@@ -50,5 +52,14 @@ public class CustomerServiceImpl extends ServiceImpl<CustomerMapper, Customer> i
     public void retryServiceWithCustomization(String sql) throws SQLException {
         log.info("call retryServiceWithCustomization");
         throw new RuntimeException("retryServiceWithCustomization");
+    }
+
+    @DataSource(value = DynamicDataSouceType.HOT)
+    @Override
+    public Customer getCustomerById(Integer id) {
+        if (id == null) {
+            throw new RuntimeException("id is null");
+        }
+        return this.baseMapper.selectById(id);
     }
 }

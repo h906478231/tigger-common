@@ -1,5 +1,7 @@
 package cn.tigger.boot.service;
 
+import cn.tigger.boot.core.retry.dynamic_ds.DynamicDataSouceType;
+import cn.tigger.boot.core.retry.dynamic_ds.annotation.DataSource;
 import cn.tigger.boot.domin.entity.Customer;
 import com.baomidou.mybatisplus.extension.service.IService;
 import org.springframework.retry.annotation.Backoff;
@@ -33,4 +35,12 @@ public interface CustomerService extends IService<Customer> {
 
     @Retryable(value = SQLException.class, maxAttempts = 2, backoff = @Backoff(delay = 100))
     void retryServiceWithCustomization(String sql) throws SQLException;
+
+    /**
+     * 根据id获取客户
+     *
+     * @param id 客户id
+     * @return Customer
+     */
+    Customer getCustomerById(Integer id);
 }

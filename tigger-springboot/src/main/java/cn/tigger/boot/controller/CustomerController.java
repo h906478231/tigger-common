@@ -29,7 +29,8 @@ public class CustomerController {
     public ResponseEntity<Customer> listCustomer(@RequestParam("customerId") Integer id) {
         log.debug("listCustomer -- debug");
         log.info("listCustomer -- info");
-        return ResponseEntity.ok(customerMapper.selectById(id));
+        Customer customer = customerService.getCustomerById(id);
+        return ResponseEntity.ok(customer);
     }
 
     @PostMapping

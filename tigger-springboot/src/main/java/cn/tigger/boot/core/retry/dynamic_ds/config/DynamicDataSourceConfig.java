@@ -30,9 +30,12 @@ public class DynamicDataSourceConfig {
         Map<Object, Object> dataSourceMap = new HashMap<>();
         DynamicDruidDataSource dataSource = new DynamicDruidDataSource();
 
-        for (Map.Entry<String, DataSourceProperties> entry : dynamicDataSourceProperties.datasource.entrySet()) {
-            dataSourceMap.put(entry.getKey(), DynamicDataSourceFactory.build(entry.getValue()));
-            log.info("create dynamic datasource {} success !!!", entry.getKey());
+        // 多数据源配置
+        for (Map.Entry<String, DruidDataSource> entry : dynamicDataSourceProperties.datasource.entrySet()) {
+            DruidDataSource druidDataSource = entry.getValue();
+            druidDataSource.init();
+            dataSourceMap.put(entry.getKey(), druidDataSource);
+            log.info("create dynamic datasource [{}] success !!!", entry.getKey());
         }
 
         dataSource.setTargetDataSources(dataSourceMap);
