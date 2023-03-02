@@ -1,5 +1,8 @@
 package cn.tigger.boot.controller;
 
+import cn.hutool.extra.spring.SpringUtil;
+import cn.tigger.boot.core.env_listener.ChangeEnvParamDTO;
+import cn.tigger.boot.core.env_listener.EnvManager;
 import cn.tigger.boot.dao.CustomerMapper;
 import cn.tigger.boot.domin.entity.Customer;
 import cn.tigger.boot.service.CustomerService;
@@ -55,6 +58,14 @@ public class CustomerController {
                 break;
         }
 
+        return ResponseEntity.ok().build();
+    }
+
+
+    @PostMapping("/envListener")
+    public ResponseEntity<String> envListener(@RequestBody ChangeEnvParamDTO param) {
+
+        SpringUtil.getBean(EnvManager.class).notice(param.getThreadPoolParam());
         return ResponseEntity.ok().build();
     }
 }
