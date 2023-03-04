@@ -20,3 +20,7 @@ velocity.log
 logs
 .m2
 /.idea/
+*.log
+*.gz
+*.tmp
+*.ignore
