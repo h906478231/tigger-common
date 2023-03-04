@@ -32,105 +32,99 @@ import java.util.Map;
 public class BatchConfig {
 
 
-    @Bean
-    public Job dfJob(final DataSource ds,
-                     final JobBuilderFactory jbf,
-                     final StepBuilderFactory sbf
-    ) {
+    @Configuration
+    public static class MysqlBatchJobConfig {
+        @Bean
+        public Job dfJob(final DataSource ds,
+                         final JobBuilderFactory jbf,
+                         final StepBuilderFactory sbf
+        ) {
 
-        TaskletStep step = sbf.get("dfFile-db")
-                .<Customer, Customer>chunk(500)
-                .reader(dfFileReader())
-                .writer(dfJdbcWriter(ds))
-                .build();
-        return jbf
-                .get("df-job")
-                .incrementer(new RunIdIncrementer())
-                .start(step).build();
+            TaskletStep step = sbf.get("dfFile-db")
+                    .<Customer, Customer>chunk(500)
+                    .reader(dfFileReader())
+                    .writer(dfJdbcWriter(ds))
+                    .build();
+            return jbf
+                    .get("df-job")
+                    .incrementer(new RunIdIncrementer())
+                    .start(step).build();
 
-    }
+        }
 
-    @Bean
-    public Job hotJob(final DataSource ds,
-                      final JobBuilderFactory jbf,
-                      final StepBuilderFactory sbf
-    ) {
+        @Bean
+        public Job hotJob(final DataSource ds,
+                          final JobBuilderFactory jbf,
+                          final StepBuilderFactory sbf
+        ) {
 
-        TaskletStep step = sbf.get("hotFile-db")
-                .<Customer, Customer>chunk(1000)
-                .reader(hotFileReader())
-                .writer(hotJdbcWriter(ds))
-                .build();
-        return jbf
-                .get("hot-job")
-                .incrementer(new RunIdIncrementer())
-                .start(step).build();
+            TaskletStep step = sbf.get("hotFile-db")
+                    .<Customer, Customer>chunk(1000)
+                    .reader(hotFileReader())
+                    .writer(hotJdbcWriter(ds))
+                    .build();
+            return jbf
+                    .get("hot-job")
+                    .incrementer(new RunIdIncrementer())
+                    .start(step).build();
 
-    }
-
-
-    @Bean
-    public FlatFileItemReader<Customer> dfFileReader() {
-        Resource resource = new PathResource("D:\\ideaProject\\tigger-common\\tigger-springboot\\src\\main\\resources\\static\\df.cvs");
-        return new FlatFileItemReaderBuilder<Customer>()
-                .name("dfFile-reader")
-                .resource(resource)
-                .targetType(Customer.class)
-                .delimited().delimiter(",").names(new String[]{"custName", "custAddress", "custCity", "custState", "custCountry", "custContact", "custEmail"})
-                .build();
-    }
-
-    @Bean
-    public JdbcBatchItemWriter<Customer> dfJdbcWriter(final DataSource ds) {
-
-        return new JdbcBatchItemWriterBuilder<Customer>()
-                .dataSource(ds)
-                .sql("INSERT INTO customer(cust_name,cust_address,cust_city,cust_state,cust_country,cust_contact,cust_email) VALUES (:custName, :custAddress, :custCity, :custState, :custCountry, :custContact, :custEmail)")
-                .beanMapped()
-                .build();
-    }
+        }
 
 
-    @Bean
-    public FlatFileItemReader<Customer> hotFileReader() {
-        Resource resource = new PathResource("D:\\ideaProject\\tigger-common\\tigger-springboot\\src\\main\\resources\\static\\hot.cvs");
-        return new FlatFileItemReaderBuilder<Customer>()
-                .name("hotFile-reader")
-                .resource(resource)
-                .targetType(Customer.class)
-                .delimited().delimiter(",").names(new String[]{"custName", "custAddress", "custCity", "custState", "custCountry", "custContact", "custEmail"})
-                .build();
-    }
+        @Bean
+        public FlatFileItemReader<Customer> dfFileReader() {
+            Resource resource = new PathResource("D:\\ideaProject\\tigger-common\\tigger-springboot\\src\\main\\resources\\static\\df.cvs");
+            return new FlatFileItemReaderBuilder<Customer>()
+                    .name("dfFile-reader")
+                    .resource(resource)
+                    .targetType(Customer.class)
+                    .delimited().delimiter(",").names(new String[]{"custName", "custAddress", "custCity", "custState", "custCountry", "custContact", "custEmail"})
+                    .build();
+        }
+
+        @Bean
+        public JdbcBatchItemWriter<Customer> dfJdbcWriter(final DataSource ds) {
+
+            return new JdbcBatchItemWriterBuilder<Customer>()
+                    .dataSource(ds)
+                    .sql("INSERT INTO customer(cust_name,cust_address,cust_city,cust_state,cust_country,cust_contact,cust_email) VALUES (:custName, :custAddress, :custCity, :custState, :custCountry, :custContact, :custEmail)")
+                    .beanMapped()
+                    .build();
+        }
 
 
-    @Bean
-    public JdbcBatchItemWriter<Customer> hotJdbcWriter(final DataSource ds) {
-        DataSource target;
-        if (ds instanceof DynamicDruidDataSource) {
-            Map<Object, DataSource> resolvedDataSources = ((DynamicDruidDataSource) ds).getResolvedDataSources();
-            DataSource dataSource = resolvedDataSources.get(DynamicDataSouceType.HOT.getCode());
-            if (dataSource != null) {
-                target = dataSource;
+        @Bean
+        public FlatFileItemReader<Customer> hotFileReader() {
+            Resource resource = new PathResource("D:\\ideaProject\\tigger-common\\tigger-springboot\\src\\main\\resources\\static\\hot.cvs");
+            return new FlatFileItemReaderBuilder<Customer>()
+                    .name("hotFile-reader")
+                    .resource(resource)
+                    .targetType(Customer.class)
+                    .delimited().delimiter(",").names(new String[]{"custName", "custAddress", "custCity", "custState", "custCountry", "custContact", "custEmail"})
+                    .build();
+        }
+
+
+        @Bean
+        public JdbcBatchItemWriter<Customer> hotJdbcWriter(final DataSource ds) {
+            DataSource target;
+            if (ds instanceof DynamicDruidDataSource) {
+                Map<Object, DataSource> resolvedDataSources = ((DynamicDruidDataSource) ds).getResolvedDataSources();
+                DataSource dataSource = resolvedDataSources.get(DynamicDataSouceType.HOT.getCode());
+                if (dataSource != null) {
+                    target = dataSource;
+                } else {
+                    target = ds;
+                }
             } else {
                 target = ds;
             }
-        } else {
-            target = ds;
+            return new JdbcBatchItemWriterBuilder<Customer>()
+                    .dataSource(target)
+                    .sql("INSERT INTO customer(cust_name,cust_address,cust_city,cust_state,cust_country,cust_contact,cust_email) VALUES (:custName, :custAddress, :custCity, :custState, :custCountry, :custContact, :custEmail)")
+                    .beanMapped()
+                    .build();
         }
-        return new JdbcBatchItemWriterBuilder<Customer>()
-                .dataSource(target)
-                .sql("INSERT INTO customer(cust_name,cust_address,cust_city,cust_state,cust_country,cust_contact,cust_email) VALUES (:custName, :custAddress, :custCity, :custState, :custCountry, :custContact, :custEmail)")
-                .beanMapped()
-                .build();
-    }
-
-
-    public static void main(String[] args) {
-
-        new PathResource("D:\\ideaProject\\tigger-common\\tigger-springboot\\src\\main\\resources\\static\\df.cvs");
-        FileSystemResource resource = new FileSystemResource(new File("/tigger-common/tigger-springboot/df.cvs").getAbsolutePath());
-
-        System.out.println("resource = " + resource.getFilename());
     }
 
 }
