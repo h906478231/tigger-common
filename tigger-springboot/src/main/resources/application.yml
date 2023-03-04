@@ -1,5 +1,5 @@
 server:
-  port: 8080
+  port: ${SERVER_PORT:8080}
 
 
 spring:
@@ -54,6 +54,11 @@ spring:
             multi-statement-allow: ${MYSQL_SERVICE_WALL_CONFIG_MULTI_STATEMENT_ALLOW:true}
         slf4j:
           enabled: ${MYSQL_SERVICE_FILTER_SLF4J_ENABLED:true}
+  # spring batch
+  batch:
+    job:
+      # 是否启动自动开启任务标识, 详情查看 link org.springframework.boot.autoconfigure.batch.JobLauncherApplicationRunner
+      enabled: ${SPRING_BATCH_AUTO_FLAG:false}
 # mybatis-plus
 mybatis-plus:
   config-location:
@@ -94,6 +99,7 @@ logging:
     name: /boot.log
     path: ./log
 
+## 动态数据源配置
 dynamic:
   jdbc:
     datasource:
