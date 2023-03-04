@@ -8,7 +8,7 @@ spring:
   datasource:
     username: root
     password: hs19981211
-    url: jdbc:mysql://43.139.45.205:3306/tigger?useSSl=false
+    url: jdbc:mysql://43.139.45.205:3306/tigger?useUnicode=true&characterEncoding=utf8&autoReconnect=true&rewriteBatchedStatements=TRUE&useSSL=false&allowMultiQueries=true&zeroDateTimeBehavior=convertToNull
     driver-class-name: com.mysql.cj.jdbc.Driver
     druid:
       # 初始连接数
