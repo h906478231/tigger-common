@@ -14,18 +14,18 @@ public class CommonThreadParam {
     /**
      * 核心线程数
      */
-    private int corePoolSize = 50;
+    private Integer corePoolSize;
     /**
      * 最大线程数
      */
-    private int maxPoolSize = 200;
+    private Integer maxPoolSize;
     /**
      * 队列容量
      */
-    private int queueCapacity = 1000;
+    private Integer queueCapacity;
     /**
      * 活跃时间
      */
-    private int keepAliveSecond = 300;
+    private Integer keepAliveSecond;
 
 }
