@@ -38,5 +38,41 @@
         ```java
         1.jobLauncher.run(job, parameters)
         ```
-1. 如何做到续传(再上次的任务执行结果上再次进行)?
-2.
+1. 如何做到续传(再上次的任务执行结果上再次进行)
+
+
+# 执行流程
+steps.for{
+    1.stepHandle.handleStep()
+    2.AbstractStep.execute()
+    3.open() (如果需要的话)
+        1)doOpen()[1.初始化连接 2.查询sql的ResultSet,假设100条数据,chunk设置了每次10条]
+        2)jumpToItem(),查看是否需要跳到指定的item(如果设置了currentItemCount参数)
+    3.step对应的实现类的doExecute(), 如TaskletStep
+        1)RepeatTemplate.iterate().executeInternal(), 走的是**StepContextRepeatCallback**
+            1.(RepeatListener)listeners().forEach.open()
+            2.while(runing){ // 注意!! 这里处理的数据是step设置的chunk数量,如果sql查询的书100个,则这个循环执行10次
+                    // all happen in the same thread
+                    1.(RepeatListener)listeners().forEach.before()// 这里可以干扰是否继续运行
+                    2.getNextResult().callback.doInIteration(context).doInChunkContext()// 这是一个匿名内部类的实现
+                        1)checkInterrupted() // 校验中断
+                        // 这里对事物包装了一层提供事物开启和提交的功能,实际执行的是参数**ChunkTransactionCallback**的 doInTransaction()回调方法
+                        2)TransactionTemplate.execute(TransactionCallback<T> action) = action.doInTransaction()
+                            1.chunkListener.beforeChunk();
+                            2.(ChunkOrientedTasklet)tasklet.execute
+                                // ==重点模板方法流程==
+                                1.inputs = chunkProvider.provide(contribution); // reader读取数据,读取到chunk.isEnd()结束
+                                    // 这里又进入了RepeatTemplate.iterate().executeInternal(),走同样的while()循环,
+                                    // 走的是**RepeatCallback**
+                                    1.
+                                2.chunkProcessor.process(contribution, inputs); // process处理数据writer写入数据
+                                    1)转换数据transform(),包含监听器处理
+                                    2)写数据write(), 包含监听器处理
+                                3.chunkProvider.postProcess(contribution, inputs); // 
+                        3)ChunkListener.afterChunk()
+                        4)checkInterrupted()
+                    3.(RepeatListener)listeners().forEach.after()
+              }
+    
+    4.close()
+}
