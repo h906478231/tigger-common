@@ -196,7 +196,7 @@ public class BatchConfig {
          * 默认库job的writer
          */
         @Bean
-        public JdbcBatchItemWriter<Customer> mysqlToEs(final DataSource ds) {
+        public JdbcBatchItemWriter<Customer> mysqlToEsWriter(final DataSource ds) {
             DataSource target;
             if (ds instanceof DynamicDruidDataSource) {
                 Map<Object, DataSource> resolvedDataSources = ((DynamicDruidDataSource) ds).getResolvedDataSources();
