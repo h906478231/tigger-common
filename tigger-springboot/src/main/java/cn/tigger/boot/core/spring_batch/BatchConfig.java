@@ -2,6 +2,8 @@ package cn.tigger.boot.core.spring_batch;
 
 import cn.tigger.boot.core.druid.dynamic_ds.DynamicDataSouceType;
 import cn.tigger.boot.core.druid.dynamic_ds.DynamicDruidDataSource;
+import cn.tigger.boot.core.spring_batch.es.ElasticSearchBatchWriter;
+import cn.tigger.boot.core.spring_batch.es.ElasticSearchBatchWriterBuilder;
 import cn.tigger.boot.domin.entity.Customer;
 import org.springframework.batch.core.Job;
 import org.springframework.batch.core.configuration.annotation.EnableBatchProcessing;
@@ -19,11 +21,9 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.io.PathResource;
 import org.springframework.core.io.Resource;
-import org.springframework.jdbc.core.RowMapper;
+import org.springframework.data.elasticsearch.core.ElasticsearchOperations;
 
 import javax.sql.DataSource;
-import java.sql.ResultSet;
-import java.sql.SQLException;
 import java.util.Map;
 
 /**
@@ -160,14 +160,15 @@ public class BatchConfig {
          */
         @Bean
         public Job esJob(final DataSource ds,
+                         final ElasticsearchOperations operations,
                          final JobBuilderFactory jbf,
                          final StepBuilderFactory sbf
         ) {
 
             TaskletStep step = sbf.get("dfFile-db")
-                    .<Customer, Customer>chunk(10)
+                    .<Customer, Customer>chunk(2000)
                     .reader(mysqlToEsReader(ds))
-                    .writer(mysqlToEsWriter(ds))
+                    .writer(mysqlToEsWriter(operations))
                     .build();
             return jbf
                     .get("es-job")
@@ -185,7 +186,8 @@ public class BatchConfig {
             return new JdbcCursorItemReaderBuilder<Customer>()
                     .name("mysqlToEs-reader")
                     .dataSource(ds)
-                    .sql("SELECT * from customer WHERE cust_id < 10060")
+                    .sql("SELECT * from customer WHERE cust_id < ?")
+                    .queryArguments(100)
                     .beanRowMapper(Customer.class)
                     // 设置读取的最大实例条数
 //                    .maxItemCount(10)
@@ -196,24 +198,14 @@ public class BatchConfig {
          * 默认库job的writer
          */
         @Bean
-        public JdbcBatchItemWriter<Customer> mysqlToEsWriter(final DataSource ds) {
-            DataSource target;
-            if (ds instanceof DynamicDruidDataSource) {
-                Map<Object, DataSource> resolvedDataSources = ((DynamicDruidDataSource) ds).getResolvedDataSources();
-                DataSource dataSource = resolvedDataSources.get(DynamicDataSouceType.CODE.getCode());
-                if (dataSource != null) {
-                    target = dataSource;
-                } else {
-                    target = ds;
-                }
-            } else {
-                target = ds;
-            }
-            return new JdbcBatchItemWriterBuilder<Customer>()
-                    .dataSource(target)
-                    .sql("INSERT INTO customer(cust_name,cust_address,cust_city,cust_state,cust_country,cust_contact,cust_email) VALUES (:custName, :custAddress, :custCity, :custState, :custCountry, :custContact, :custEmail)")
-                    .beanMapped()
+        public ElasticSearchBatchWriter<Customer> mysqlToEsWriter(final ElasticsearchOperations operations) {
+            // es
+            return new ElasticSearchBatchWriterBuilder<Customer>()
+                    .template(operations)
+                    .indexName("es-writer")
+                    .targetClazz(Customer.class)
                     .build();
+
         }
 
 

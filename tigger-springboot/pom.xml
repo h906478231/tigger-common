@@ -21,6 +21,12 @@
     </properties>
 
     <dependencies>
+        <!--es-->
+        <dependency>
+            <groupId>cn.tigger</groupId>
+            <artifactId>tigger-elasticsearch-api</artifactId>
+            <version>1.0.0</version>
+        </dependency>
         <!--spring batch-->
         <dependency>
             <groupId>org.springframework.batch</groupId>

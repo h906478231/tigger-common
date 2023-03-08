@@ -59,6 +59,12 @@ spring:
     job:
       # 是否启动自动开启任务标识, 详情查看 link org.springframework.boot.autoconfigure.batch.JobLauncherApplicationRunner
       enabled: ${SPRING_BATCH_AUTO_FLAG:false}
+  elasticsearch:
+    rest:
+      # 如果是集群，用逗号隔开
+      uris: ${ELASTIC_SEARCH_URIS:localhost:9200}
+      username: ${ELASTIC_SEARCH_USERNAME:elastic}
+      password: ${ELASTIC_SEARCH_PASSWORD:changeme}
 # mybatis-plus
 mybatis-plus:
   config-location:
