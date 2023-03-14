@@ -65,6 +65,38 @@ spring:
       uris: ${ELASTIC_SEARCH_URIS:localhost:9200}
       username: ${ELASTIC_SEARCH_USERNAME:elastic}
       password: ${ELASTIC_SEARCH_PASSWORD:changeme}
+  shardingsphere:
+    sharding:
+      # 单独设置
+      tables:
+        customer:
+          key-generator:
+            type: SNOWFLAKE
+            column: cust_id
+          table-strategy:
+            inline:
+              sharding-column: cust_id
+              algorithm-expression: customer_${cust_id % 2 + 1}
+          database-strategy:
+            inline:
+              sharding-column: cust_id
+              algorithm-expression: hot-tigger
+          actual-data-nodes: hot-tigger.customer_$->{1..2}
+    datasource:
+      names: hot-tigger,cold
+      hot-tigger:
+        type: com.alibaba.druid.pool.DruidDataSource
+        username: root
+        password: hs19981211
+        url: jdbc:mysql://43.139.45.205:3306/hot-tigger?useUnicode=true&characterEncoding=utf8&autoReconnect=true&rewriteBatchedStatements=TRUE&useSSL=false&allowMultiQueries=true&zeroDateTimeBehavior=convertToNull
+        driver-class-name: com.mysql.cj.jdbc.Driver
+      cold:
+        type: com.alibaba.druid.pool.DruidDataSource
+        username: root
+        password: hs19981211
+        url: jdbc:mysql://43.139.45.205:3306/cold-tigger?useUnicode=true&characterEncoding=utf8&autoReconnect=true&rewriteBatchedStatements=TRUE&useSSL=false&allowMultiQueries=true&zeroDateTimeBehavior=convertToNull
+        driver-class-name: com.mysql.cj.jdbc.Driver
+
 # mybatis-plus
 mybatis-plus:
   config-location:
@@ -98,7 +130,7 @@ custom:
 # 日志配置
 logging:
   level:
-    cn.tigger: ${SYS_LOG_LEVEL:INFO}
+    cn.tigger: ${SYS_LOG_LEVEL:debug}
     org.springframework: ${ORG_SPRING_FRAMEWORK_LOG_LEVEL:WARN}
     com.zaxxer.hikari: ${SYS_LOG_LEVEL:INFO}
   file:

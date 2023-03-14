@@ -25,7 +25,7 @@ import java.util.Map;
 public class DynamicDataSourceConfig {
 
 
-    @Bean
+//    @Bean
     public DataSource dynamicDruidDataSource(DataSourceProperties dataSourceProperties, DynamicDataSourceProperties dynamicDataSourceProperties) throws SQLException {
         Map<Object, Object> dataSourceMap = new HashMap<>();
         DynamicDruidDataSource dataSource = new DynamicDruidDataSource();

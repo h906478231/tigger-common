@@ -9,7 +9,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
  * 2022/8/29 20:02
  **/
 @Slf4j
-@SpringBootApplication
+//@SpringBootApplication
 public class ElasticsearchApplication {
 
     public static void main(String[] args) {

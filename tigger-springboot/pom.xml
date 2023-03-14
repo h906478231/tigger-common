@@ -18,9 +18,22 @@
         <mybatis-plus.version>3.4.0</mybatis-plus.version>
         <net.logstash.logback.logstash-logback-encoder.version>6.4
         </net.logstash.logback.logstash-logback-encoder.version>
+        <sharding-jdbc.version>4.1.1</sharding-jdbc.version>
+        <sharding-jdbc-namespace.version>4.1.1</sharding-jdbc-namespace.version>
     </properties>
 
     <dependencies>
+        <!--sharding-jdbc -->
+        <dependency>
+            <groupId>org.apache.shardingsphere</groupId>
+            <artifactId>sharding-jdbc-spring-boot-starter</artifactId>
+            <version>${sharding-jdbc.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.shardingsphere</groupId>
+            <artifactId>sharding-jdbc-spring-namespace</artifactId>
+            <version>${sharding-jdbc-namespace.version}</version>
+        </dependency>
         <!--es-->
         <dependency>
             <groupId>cn.tigger</groupId>
