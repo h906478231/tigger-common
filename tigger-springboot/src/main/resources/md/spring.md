@@ -19,3 +19,15 @@ BeanFactoryUtils.beanNamesForTypeIncludingAncestors()的解析
         -> getBeanNamesForType() -> doGetBeanNamesForType() -> beanDefinitionNames.for{}
 
 ```
+# 执行流程
+
+
+1.BeanFactoryPostProcessor
+parser
+reader
+
+
+2.BeanPostProcessor
+    1)几大类型
+    2) 执行流程
+        1.从beanDefinitionNames中获取BeanPostProcessor类型的bean
