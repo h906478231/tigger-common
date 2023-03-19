@@ -18,22 +18,27 @@ import javax.jms.*;
 @Component
 public class ManualAckQueueReceiver {
 
-    @SneakyThrows({Exception.class})
-    @JmsListener(destination = "queue.qq.groupMessage", containerFactory = "jmsQueueAckListener")
-    public void onMessage(final Message message, Session session) {
-        try {
-            String body = (String) ((MapMessage) message).getObject("msg");
+    /**
+     * 如果开启client 的ack机制
+     * 1.只要是抛给mq的异常,则会重新尝试
+     * @param message
+     * @param session
+     * @throws JMSException
+     */
+    @JmsListener(destination = "queue.testAck")
+    public void onMessage(final Message message, Session session) throws JMSException {
+//        try {
+            String body = ((TextMessage) message).getText();
             log.info("[receiver] data: {}", body);
+            message.acknowledge();
 
             if (body.contains("error")) {
                 throw new JMSException("故意抛出的异常");
             }
-            message.acknowledge();
-        } catch (Exception e) {
-            log.error("回调处理异常, e: {}", ExceptionUtils.getStackTrace(e));
-        } finally {
-            session.recover();
-        }
+//        } catch (Exception e) {
+//            log.error("回调处理异常, e: {}", ExceptionUtils.getStackTrace(e));
+//            session.recover();
+//        }
 
     }
 }
