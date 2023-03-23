@@ -26,10 +26,10 @@ public class CustomerController {
     private final CustomerService customerService;
 
     @GetMapping
-    public ResponseEntity<Customer> listCustomer(@RequestParam("customerId") Integer id) {
+    public ResponseEntity<Customer> listCustomer(@RequestParam("customerId") Integer custId,@RequestParam("networkId") Integer networkId) {
         log.debug("listCustomer -- debug");
         log.info("listCustomer -- info");
-        Customer customer = customerService.getCustomerById(id);
+        Customer customer = customerService.getCustomerById(custId, networkId);
         return ResponseEntity.ok(customer);
     }
 

@@ -38,9 +38,10 @@ public interface CustomerService extends IService<Customer> {
      * 根据id获取客户
      *
      * @param id 客户id
+     * @param networkId 网点id
      * @return Customer
      */
-    Customer getCustomerById(Integer id);
+    Customer getCustomerById(Integer id, Integer networkId);
 
     Customer getCustomerByIdWithHotSource(Integer id);
 

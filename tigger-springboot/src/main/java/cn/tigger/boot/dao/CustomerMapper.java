@@ -3,6 +3,7 @@ package cn.tigger.boot.dao;
 import cn.tigger.boot.domin.entity.Customer;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
 
 /**
  * @author hu
@@ -10,4 +11,6 @@ import org.apache.ibatis.annotations.Mapper;
  **/
 @Mapper
 public interface CustomerMapper extends BaseMapper<Customer> {
+
+    Customer selectByNetworkAndCustId(@Param("id") Integer id, @Param("networkId") Integer networkId);
 }

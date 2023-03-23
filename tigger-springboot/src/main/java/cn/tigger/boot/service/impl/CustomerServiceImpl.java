@@ -23,13 +23,13 @@ import java.sql.SQLException;
 public class CustomerServiceImpl extends ServiceImpl<CustomerMapper, Customer> implements CustomerService {
 
     @Override
-    public void retryService(Integer num) throws SQLException {
+    public void retryService(Integer num) {
         log.info("call retryService, num: {}", num);
 //        throw new SQLException("retryService");
     }
 
     @Override
-    public void retryServiceWithRecovery(String sql) throws SQLException {
+    public void retryServiceWithRecovery(String sql) {
         log.info("call retryServiceWithRecovery");
         throw new RuntimeException("retryServiceWithRecovery");
     }
@@ -50,22 +50,18 @@ public class CustomerServiceImpl extends ServiceImpl<CustomerMapper, Customer> i
     }
 
     @Override
-    public void retryServiceWithCustomization(String sql) throws SQLException {
+    public void retryServiceWithCustomization(String sql) {
         log.info("call retryServiceWithCustomization");
         throw new RuntimeException("retryServiceWithCustomization");
     }
 
 
     @Override
-    public Customer getCustomerById(Integer id) {
+    public Customer getCustomerById(Integer id, Integer networkId) {
         if (id == null) {
             throw new RuntimeException("id is null");
         }
-        Customer customer = this.baseMapper.selectById(id);
-        log.info("default: {}", customer.toString());
-        CustomerService customerService = (CustomerService) AopContext.currentProxy();
-        customerService.getCustomerByIdWithHotSource(id);
-        return this.baseMapper.selectById(id);
+        return this.baseMapper.selectByNetworkAndCustId(id, networkId);
     }
 
     @DataSource(value = DynamicDataSouceType.HOT)
