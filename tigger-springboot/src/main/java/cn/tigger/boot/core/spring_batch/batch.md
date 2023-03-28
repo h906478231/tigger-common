@@ -83,3 +83,17 @@ steps.for{
     
     4.close()
 }
+
+# job如何选取进行任务循环调度
+
+1. 获取最近的job-execution(lastExecution)
+    1) 根据jobName和参数,获取jobInstance
+    2) 根据jobInstance 获取 jobExecution
+    3) jobExecution不为null,则查询设置stepExecution, 并 校验所有的stepExecution,如果是running || stopping || UNKNOWN, 则抛出异常
+2. 创建createJobExecution
+    1)  根据jobName和参数,获取job-instance,如果为null,则创建jobInstance
+    2)  如果jobInstance不为null? 查询JobExecution列表,并校验, 1-如果是 RUNNING || STOPPING || UNKNOWN, 则抛出异常 2- Parameters>0 && 是COMPLETED || ABANDONED
+
+job-instance
+job-execution
+job-step-execution

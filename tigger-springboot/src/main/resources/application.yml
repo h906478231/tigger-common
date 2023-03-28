@@ -6,9 +6,12 @@ spring:
   application:
     name: tigger-boot
   datasource:
-    username: root
-    password: hs19981211
-    url: jdbc:mysql://43.139.45.205:3306/tigger?useUnicode=true&characterEncoding=utf8&autoReconnect=true&rewriteBatchedStatements=TRUE&useSSL=false&allowMultiQueries=true&zeroDateTimeBehavior=convertToNull
+    url: jdbc:mysql://${MYSQL_SERVICE_HOST:llymysqldb}:${MYSQL_SERVICE_PORT:3306}/${MYSQL_SERVICE_DB_NAME:aisystem}?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=true&serverTimezone=GMT%2B8&allowMultiQueries=true&rewriteBatchedStatements=true
+    username: ${MYSQL_SERVICE_USERNAME:root}
+    password: ${MYSQL_SERVICE_PASSWORD:}
+#    username: root
+#    password: hs19981211
+#    url: jdbc:mysql://43.139.45.205:3306/tigger?useUnicode=true&characterEncoding=utf8&autoReconnect=true&rewriteBatchedStatements=TRUE&useSSL=false&allowMultiQueries=true&zeroDateTimeBehavior=convertToNull
     driver-class-name: com.mysql.cj.jdbc.Driver
     druid:
       # 初始连接数
@@ -58,7 +61,7 @@ spring:
   batch:
     job:
       # 自动执行得任务名称
-      names: es-job
+      names: shardingDataMigrationBatchJob
       # 是否启动自动开启任务标识, 详情查看 link org.springframework.boot.autoconfigure.batch.JobLauncherApplicationRunner
       enabled: ${SPRING_BATCH_AUTO_FLAG:false}
   elasticsearch:
@@ -71,24 +74,38 @@ spring:
     sharding:
       # 单独设置
       tables:
-        customer:
-          key-generator:
-            type: SNOWFLAKE
-            column: cust_id
+#        customer:
+#          key-generator:
+#            type: SNOWFLAKE
+#            column: cust_id
+#          table-strategy:
+#            complex:
+#              sharding-columns: cust_id,network_Id
+#              algorithm-class-name: cn.tigger.boot.core.sharding_jdbc.NetworkCustIdShardingAlgorithm
+##              sharding-column: cust_id
+##              algorithm-expression: customer_${cust_id % 2 + 1}
+#          database-strategy:
+#            inline:
+#              sharding-column: cust_id
+#              algorithm-expression: cold-tigger
+#          # 节点总数
+#          actual-data-nodes: cold-tigger.customer_$->{0..15}_$->{0..15}
+        order_create_record:
+          #          key-generator:
+          #            type: SNOWFLAKE
+          #            column: cust_id
           table-strategy:
             complex:
-              sharding-columns: cust_id,network_Id
+              sharding-columns: network_id,order_id
               algorithm-class-name: cn.tigger.boot.core.sharding_jdbc.NetworkOrderShardingAlgorithm
-#              sharding-column: cust_id
-#              algorithm-expression: customer_${cust_id % 2 + 1}
           database-strategy:
             inline:
-              sharding-column: cust_id
-              algorithm-expression: cold-tigger
+              sharding-column: network_id,order_id
+              algorithm-expression: master
           # 节点总数
-          actual-data-nodes: cold-tigger.customer_$->{0..15}_$->{0..15}
+          actual-data-nodes: master.order_create_record_$->{0..15}_$->{0..15}
     datasource:
-      names: hot-tigger,cold-tigger
+      names: master
       hot-tigger:
         type: com.alibaba.druid.pool.DruidDataSource
         username: root
@@ -101,6 +118,12 @@ spring:
         password: hs19981211
         url: jdbc:mysql://43.139.45.205:3306/cold-tigger?useUnicode=true&characterEncoding=utf8&autoReconnect=true&rewriteBatchedStatements=TRUE&useSSL=false&allowMultiQueries=true&zeroDateTimeBehavior=convertToNull
         driver-class-name: com.mysql.cj.jdbc.Driver
+      master:
+        type: com.alibaba.druid.pool.DruidDataSource
+        driver-class-name: com.mysql.cj.jdbc.Driver
+        url: jdbc:mysql://${MYSQL_SERVICE_HOST:llymysqldb}:${MYSQL_SERVICE_PORT:3306}/${MYSQL_SERVICE_DB_NAME:aisystem}?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=true&serverTimezone=GMT%2B8&allowMultiQueries=true&rewriteBatchedStatements=true
+        username: ${MYSQL_SERVICE_USERNAME:root}
+        password: ${MYSQL_SERVICE_PASSWORD:}
 
 # mybatis-plus
 mybatis-plus:
