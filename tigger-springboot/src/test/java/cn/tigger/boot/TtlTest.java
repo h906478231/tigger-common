@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test;
  * @author tigger
  * 2023/3/31 11:02
  **/
-public class TtlTest {
+public class 1TtlTest {
     private static final TransmittableThreadLocal<String> TRANSMITTABLE_THREAD_LOCAL = new TransmittableThreadLocal<>();
 
     private static final CustomTtlThreadPoolTaskExecutor executor = new CustomTtlThreadPoolTaskExecutor();
