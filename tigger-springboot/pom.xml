@@ -23,6 +23,12 @@
     </properties>
 
     <dependencies>
+        <!-- ttl 线程池之间的数据传递-->
+
+        <dependency>
+            <groupId>com.alibaba</groupId>
+            <artifactId>transmittable-thread-local</artifactId>
+        </dependency>
         <!--sharding-jdbc -->
         <dependency>
             <groupId>org.apache.shardingsphere</groupId>
