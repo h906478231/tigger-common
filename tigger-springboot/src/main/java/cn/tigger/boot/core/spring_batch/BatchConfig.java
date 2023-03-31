@@ -4,7 +4,7 @@ import cn.tigger.boot.core.druid.dynamic_ds.DynamicDataSouceType;
 import cn.tigger.boot.core.druid.dynamic_ds.DynamicDruidDataSource;
 import cn.tigger.boot.core.spring_batch.es.ElasticSearchBatchWriter;
 import cn.tigger.boot.core.spring_batch.es.ElasticSearchBatchWriterBuilder;
-import cn.tigger.boot.core.spring_batch.listener.MigrateUserJobListener;
+import cn.tigger.boot.core.spring_batch.listener.DataMigrationJobListener;
 import cn.tigger.boot.domin.entity.Customer;
 import cn.tigger.boot.domin.entity.OrderCreateRecord;
 import org.apache.shardingsphere.shardingjdbc.jdbc.core.datasource.ShardingDataSource;
@@ -231,11 +231,12 @@ public class BatchConfig {
         @Bean
         public Job shardingDataMigrationBatchJob(final DataSource ds,
                                                  final JobBuilderFactory jbf,
-                                                 final StepBuilderFactory sbf, final MigrateUserJobListener listener,
+                                                 final StepBuilderFactory sbf, final DataMigrationJobListener listener,
                                                  @Qualifier("orderRecordOriginReader") ItemReader<OrderCreateRecord> reader,
                                                  @Qualifier("orderRecordOriginWriter") ItemWriter<OrderCreateRecord> writer
         ) {
             TaskletStep step = sbf.get("shardingDataMigrationBatchJob-setp")
+                    // 指定一个循环处理的最大数量
                     .<OrderCreateRecord, OrderCreateRecord>chunk(500)
                     .reader(reader)
                     .writer(writer)
@@ -249,7 +250,15 @@ public class BatchConfig {
         }
 
 
-        @StepScope // 该注解标识该bean的作用域为prototype,每次都重新生成,可以注入步骤的上下文用于@value获取参数,每次都是创建新的,因为要拿去上下文最新的start和end参数
+        /**
+         * 该注解标识该bean的作用域为prototype,每次都重新生成,可以注入步骤的上下文用于@value获取参数,每次都是创建新的,因为要拿去上下文最新的start和end参数
+         *
+         * @param ds
+         * @param start
+         * @param end
+         * @return
+         */
+        @StepScope
         @Bean
         public JdbcCursorItemReader<OrderCreateRecord> orderRecordOriginReader(final DataSource ds,
                                                                                @Value("#{jobParameters[startId]}") String start,
@@ -269,6 +278,8 @@ public class BatchConfig {
                     .sql("SELECT * from order_create_record where create_time > '" + start + "' and create_time < '" + end + "'")
 //                    .queryArguments(100)
                     .beanRowMapper(OrderCreateRecord.class)
+                    // 指定从当前位置开始读取
+//                    .currentItemCount(10)
                     // 设置读取的最大实例条数
 //                    .maxItemCount(10)
                     .build();

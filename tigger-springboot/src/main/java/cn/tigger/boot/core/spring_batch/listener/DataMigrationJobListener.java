@@ -16,7 +16,7 @@ import java.time.format.DateTimeFormatter;
 
 @Component
 @Slf4j
-public class MigrateUserJobListener implements JobExecutionListener {
+public class DataMigrationJobListener implements JobExecutionListener {
 
 //    @Autowired
 //    private MigrateProperties migrateProperties;
@@ -26,7 +26,7 @@ public class MigrateUserJobListener implements JobExecutionListener {
 
     @Override
     public void beforeJob(JobExecution jobExecution) {
-        log.info("迁移任务开始:开始Id:{},结束Id:{}",
+        log.info("迁移任务开始:开始param: {},结束param: {}",
                 jobExecution.getJobParameters().getString(JobConstants.START_ID),
                 jobExecution.getJobParameters().getString(JobConstants.END_ID));
     }
@@ -35,7 +35,7 @@ public class MigrateUserJobListener implements JobExecutionListener {
     public void afterJob(JobExecution jobExecution) {
 
         BatchStatus status = jobExecution.getStatus();
-        log.info("任务执行结果:{}", status);
+        log.info("任务执行结果: {}", status);
         // 步长+1天
         String currentEndId = jobExecution.getJobParameters().getString(JobConstants.END_ID);
         String next = LocalDate.parse(currentEndId).plusDays(1).format(DateTimeFormatter.ofPattern("yyyy-MM-dd"));
