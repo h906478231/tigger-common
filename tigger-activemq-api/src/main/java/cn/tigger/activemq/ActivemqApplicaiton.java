@@ -9,7 +9,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
  * 2022/10/27 16:44
  **/
 @Slf4j
-@SpringBootApplication
+//@SpringBootApplication
 public class ActivemqApplicaiton {
     public static void main(String[] args) {
         SpringApplication.run(ActivemqApplicaiton.class, args);

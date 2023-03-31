@@ -7,7 +7,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
  * @author hu
  * 2022/12/29 16:23
  **/
-@SpringBootApplication
+//@SpringBootApplication
 public class WebSocketApplication {
 
     public static void main(String[] args) {
