@@ -1,6 +1,6 @@
-spring:
-  redis:
-    host: 43.139.45.205
-    port: 6379
-    password: hs19981211
-    database: 7
+#spring:
+#  redis:
+#    host: 43.139.45.205
+#    port: 6379
+#    password: hs19981211
+#    database: 7
