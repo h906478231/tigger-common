@@ -40,7 +40,6 @@
         <module>tigger-redis-api</module>
         <module>tigger-activemq-api</module>
         <module>tigger-websocket-api</module>
-        <module>tigger-springboot</module>
     </modules>
 
 </project>

@@ -2,14 +2,14 @@
 <project xmlns="http://maven.apache.org/POM/4.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
-    <parent>
-        <artifactId>tigger-dependencies</artifactId>
-        <groupId>cn.tigger</groupId>
-        <version>1.0.0</version>
-    </parent>
     <modelVersion>4.0.0</modelVersion>
 
+
     <artifactId>tigger-springboot</artifactId>
+    <groupId>cn.tigger</groupId>
+    <version>1.0.0</version>
+    <packaging>jar</packaging>
+
 
     <properties>
         <maven.compiler.source>8</maven.compiler.source>
@@ -23,12 +23,7 @@
     </properties>
 
     <dependencies>
-        <!-- ttl 线程池之间的数据传递-->
 
-        <dependency>
-            <groupId>com.alibaba</groupId>
-            <artifactId>transmittable-thread-local</artifactId>
-        </dependency>
         <!--sharding-jdbc -->
         <dependency>
             <groupId>org.apache.shardingsphere</groupId>
@@ -40,12 +35,8 @@
             <artifactId>sharding-jdbc-spring-namespace</artifactId>
             <version>${sharding-jdbc-namespace.version}</version>
         </dependency>
-        <!--es-->
-        <dependency>
-            <groupId>cn.tigger</groupId>
-            <artifactId>tigger-elasticsearch-api</artifactId>
-            <version>1.0.0</version>
-        </dependency>
+
+
         <!--spring batch-->
         <dependency>
             <groupId>org.springframework.batch</groupId>
@@ -63,11 +54,7 @@
             <groupId>org.springframework.batch</groupId>
             <artifactId>spring-batch-test</artifactId>
         </dependency>
-        <!--druid datasource-->
-        <dependency>
-            <groupId>com.alibaba</groupId>
-            <artifactId>druid-spring-boot-starter</artifactId>
-        </dependency>
+
         <!--springRetry-->
         <dependency>
             <groupId>org.springframework.retry</groupId>
@@ -77,44 +64,14 @@
             <groupId>org.springframework</groupId>
             <artifactId>spring-aspects</artifactId>
         </dependency>
-        <!--日志json格式化工具-->
+
+        <!--es-->
         <dependency>
-            <groupId>net.logstash.logback</groupId>
-            <artifactId>logstash-logback-encoder</artifactId>
-            <version>${net.logstash.logback.logstash-logback-encoder.version}</version>
+            <groupId>cn.tigger</groupId>
+            <artifactId>tigger-elasticsearch-api</artifactId>
+            <version>1.0.0</version>
         </dependency>
-        <dependency>
-            <groupId>mysql</groupId>
-            <artifactId>mysql-connector-java</artifactId>
-            <version>${mysql.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>com.baomidou</groupId>
-            <artifactId>mybatis-plus-boot-starter</artifactId>
-            <version>${mybatis-plus.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-test</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-web</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-configuration-processor</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-logging</artifactId>
-            <exclusions>
-                <exclusion>
-                    <groupId>org.apache.logging.log4j</groupId>
-                    <artifactId>log4j-to-slf4j</artifactId>
-                </exclusion>
-            </exclusions>
-        </dependency>
+        <!--base-->
         <dependency>
             <groupId>cn.tigger</groupId>
             <artifactId>tigger-base-api</artifactId>
