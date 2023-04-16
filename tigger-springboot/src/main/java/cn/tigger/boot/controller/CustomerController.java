@@ -1,5 +1,6 @@
 package cn.tigger.boot.controller;
 
+import cn.tigger.boot.core.spel.annotion.PreAuthorize;
 import cn.tigger.boot.dao.CustomerMapper;
 import cn.tigger.boot.domin.entity.Customer;
 import cn.tigger.boot.service.CustomerService;
@@ -9,6 +10,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.sql.SQLException;
+import java.sql.Time;
 
 /**
  * 客户控制器
@@ -25,8 +27,9 @@ public class CustomerController {
     private final CustomerMapper customerMapper;
     private final CustomerService customerService;
 
+    @PreAuthorize("@bootApplication.getClass()")
     @GetMapping
-    public ResponseEntity<Customer> listCustomer(@RequestParam("customerId") Integer custId,@RequestParam("networkId") Integer networkId) {
+    public ResponseEntity<Customer> listCustomer(@RequestParam("customerId") Integer custId, @RequestParam("networkId") Integer networkId, @RequestParam("time") Time time) {
         log.debug("listCustomer -- debug");
         log.info("listCustomer -- info");
         Customer customer = customerService.getCustomerById(custId, networkId);
@@ -56,5 +59,11 @@ public class CustomerController {
         }
 
         return ResponseEntity.ok().build();
+    }
+
+    @PreAuthorize(value = "#root.args[0]")
+    @GetMapping("/cache")
+    public ResponseEntity<String> cache(@RequestParam("txt") String txt) {
+        return ResponseEntity.ok(txt);
     }
 }

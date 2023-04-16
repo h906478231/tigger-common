@@ -29,11 +29,14 @@ public class SpringElApiTest {
 
     @Test
     void springSpelTest() {
-        SpelExpressionParser parser = new SpelExpressionParser();
         StandardEvaluationContext context = new StandardEvaluationContext();
         context.setBeanResolver(new BeanFactoryResolver(beanFactory));
+
+        SpelExpressionParser parser = new SpelExpressionParser();
         Expression expression = parser.parseExpression("@bootApplication.getClass()");
+        Expression expression1 = parser.parseExpression("@cn.tigger.boot.domin.entity.enums.DeleteEnum@IS_DELETE_YES.code");
         System.out.println("expression = " + expression.getValue(context));
+        System.out.println("expression1 = " + expression1.getValue(context));
     }
 
 
