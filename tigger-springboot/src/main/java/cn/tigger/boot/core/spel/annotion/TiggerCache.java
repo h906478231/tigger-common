@@ -6,7 +6,8 @@ import java.lang.annotation.*;
 @Retention(RetentionPolicy.RUNTIME)
 @Inherited
 @Documented
-public @interface PreAuthorize {
+public @interface TiggerCache {
+
     String value();
 
 }

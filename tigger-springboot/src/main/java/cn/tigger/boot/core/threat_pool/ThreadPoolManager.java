@@ -15,7 +15,7 @@ import java.util.concurrent.ThreadPoolExecutor;
 /**
  * 类名: 线程池管理类
  *
- * @author : silver_chariot
+ * @author : tigger
  * @date : 2022/6/16 13:50
  */
 @Component

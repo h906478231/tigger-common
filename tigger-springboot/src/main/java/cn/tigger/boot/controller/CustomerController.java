@@ -1,6 +1,6 @@
 package cn.tigger.boot.controller;
 
-import cn.tigger.boot.core.spel.annotion.PreAuthorize;
+import cn.tigger.boot.core.spel.annotion.TiggerCache;
 import cn.tigger.boot.dao.CustomerMapper;
 import cn.tigger.boot.domin.entity.Customer;
 import cn.tigger.boot.service.CustomerService;
@@ -27,7 +27,7 @@ public class CustomerController {
     private final CustomerMapper customerMapper;
     private final CustomerService customerService;
 
-    @PreAuthorize("@bootApplication.getClass()")
+    @TiggerCache("@bootApplication.getClass()")
     @GetMapping
     public ResponseEntity<Customer> listCustomer(@RequestParam("customerId") Integer custId, @RequestParam("networkId") Integer networkId, @RequestParam("time") Time time) {
         log.debug("listCustomer -- debug");
@@ -61,9 +61,10 @@ public class CustomerController {
         return ResponseEntity.ok().build();
     }
 
-    @PreAuthorize(value = "#root.args[0]")
+    @TiggerCache(value = "#root.args[0]")
     @GetMapping("/cache")
     public ResponseEntity<String> cache(@RequestParam("txt") String txt) {
-        return ResponseEntity.ok(txt);
+        log.info("cache method call !!!");
+        return ResponseEntity.ok(txt + ":result");
     }
 }
