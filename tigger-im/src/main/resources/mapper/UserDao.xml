@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.tigger.im.dao.UserDao">
+
+    <resultMap type="cn.tigger.im.entity.User" id="UserMap">
+        <result property="id" column="id" jdbcType="INTEGER"/>
+        <result property="userName" column="user_name" jdbcType="VARCHAR"/>
+        <result property="password" column="pass_word" jdbcType="VARCHAR"/>
+        <result property="phoneNumber" column="phone_number" jdbcType="VARCHAR"/>
+        <result property="email" column="email" jdbcType="VARCHAR"/>
+        <result property="userType" column="user_type" jdbcType="INTEGER"/>
+        <result property="userStatus" column="user_status" jdbcType="INTEGER"/>
+        <result property="gender" column="gender" jdbcType="INTEGER"/>
+        <result property="avatar" column="avatar" jdbcType="VARCHAR"/>
+        <result property="introduction" column="introduction" jdbcType="VARCHAR"/>
+        <result property="deleteFlag" column="delete_flag" jdbcType="INTEGER"/>
+        <result property="createTime" column="create_time" jdbcType="TIMESTAMP"/>
+        <result property="updateTime" column="update_time" jdbcType="TIMESTAMP"/>
+        <result property="updateBy" column="update_by" jdbcType="VARCHAR"/>
+        <result property="lastIp" column="last_ip" jdbcType="VARCHAR"/>
+    </resultMap>
+
+    <!-- 批量插入 -->
+    <insert id="insertBatch" keyProperty="id" useGeneratedKeys="true">
+        insert into im.im_user(user_name, password, phone_number, email, user_type, user_status, gender, avatar,
+        introduction, delete_flag, create_time, update_time, update_by, last_ip)
+        values
+        <foreach collection="entities" item="entity" separator=",">
+            (#{entity.userName}, #{entity.password}, #{entity.phoneNumber}, #{entity.email}, #{entity.userType},
+            #{entity.userStatus}, #{entity.gender}, #{entity.avatar}, #{entity.introduction}, #{entity.deleteFlag},
+            #{entity.createTime}, #{entity.updateTime}, #{entity.updateBy}, #{entity.lastIp})
+        </foreach>
+    </insert>
+    <!-- 批量插入或按主键更新 -->
+    <insert id="insertOrUpdateBatch" keyProperty="id" useGeneratedKeys="true">
+        insert into im.im_user(user_name, password, phone_number, email, user_type, user_status, gender, avatar,
+        introduction, delete_flag, create_time, update_time, update_by, last_ip)
+        values
+        <foreach collection="entities" item="entity" separator=",">
+            (#{entity.userName}, #{entity.password}, #{entity.phoneNumber}, #{entity.email}, #{entity.userType},
+            #{entity.userStatus}, #{entity.gender}, #{entity.avatar}, #{entity.introduction}, #{entity.deleteFlag},
+            #{entity.createTime}, #{entity.updateTime}, #{entity.updateBy}, #{entity.lastIp})
+        </foreach>
+        on duplicate key update
+        user_name = values(user_name) , password = values(password) , phone_number = values(phone_number) , email =
+        values(email) , user_type = values(user_type) , user_status = values(user_status) , gender = values(gender) ,
+        avatar = values(avatar) , introduction = values(introduction) , delete_flag = values(delete_flag) , create_time
+        = values(create_time) , update_time = values(update_time) , update_by = values(update_by) , last_ip =
+        values(last_ip)
+    </insert>
+
+</mapper>
+

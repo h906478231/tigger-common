@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.tigger.im.dao.UserRefDao">
+
+    <resultMap type="cn.tigger.im.entity.UserRef" id="UserRefMap">
+        <result property="id" column="id" jdbcType="INTEGER"/>
+        <result property="userId" column="user_id" jdbcType="INTEGER"/>
+        <result property="friendId" column="friend_id" jdbcType="INTEGER"/>
+        <result property="friendStatus" column="friend_status" jdbcType="INTEGER"/>
+        <result property="remark" column="remark" jdbcType="VARCHAR"/>
+        <result property="createTime" column="create_time" jdbcType="TIMESTAMP"/>
+        <result property="deleteFlag" column="delete_flag" jdbcType="INTEGER"/>
+        <result property="updateTime" column="update_time" jdbcType="TIMESTAMP"/>
+    </resultMap>
+
+    <!-- 批量插入 -->
+    <insert id="insertBatch" keyProperty="id" useGeneratedKeys="true">
+        insert into im.im_user_ref(user_id, friend_id, friend_status, remark, create_time, delete_flag, update_time)
+        values
+        <foreach collection="entities" item="entity" separator=",">
+            (#{entity.userId}, #{entity.friendId}, #{entity.friendStatus}, #{entity.remark}, #{entity.createTime},
+            #{entity.deleteFlag}, #{entity.updateTime})
+        </foreach>
+    </insert>
+    <!-- 批量插入或按主键更新 -->
+    <insert id="insertOrUpdateBatch" keyProperty="id" useGeneratedKeys="true">
+        insert into im.im_user_ref(user_id, friend_id, friend_status, remark, create_time, delete_flag, update_time)
+        values
+        <foreach collection="entities" item="entity" separator=",">
+            (#{entity.userId}, #{entity.friendId}, #{entity.friendStatus}, #{entity.remark}, #{entity.createTime},
+            #{entity.deleteFlag}, #{entity.updateTime})
+        </foreach>
+        on duplicate key update
+        user_id = values(user_id) , friend_id = values(friend_id) , friend_status = values(friend_status) , remark =
+        values(remark) , create_time = values(create_time) , delete_flag = values(delete_flag) , update_time =
+        values(update_time)
+    </insert>
+
+</mapper>
+

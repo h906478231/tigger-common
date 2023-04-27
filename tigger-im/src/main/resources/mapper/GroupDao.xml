@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.tigger.im.dao.GroupDao">
+
+    <resultMap type="cn.tigger.im.entity.Group" id="GroupMap">
+        <result property="id" column="id" jdbcType="INTEGER"/>
+        <result property="groupName" column="group_name" jdbcType="VARCHAR"/>
+        <result property="masterUserId" column="master_user_id" jdbcType="INTEGER"/>
+        <result property="avatar" column="avatar" jdbcType="VARCHAR"/>
+        <result property="introduction" column="introduction" jdbcType="VARCHAR"/>
+        <result property="notice" column="notice" jdbcType="VARCHAR"/>
+        <result property="inType" column="in_type" jdbcType="INTEGER"/>
+        <result property="groupType" column="group_type" jdbcType="INTEGER"/>
+        <result property="createTime" column="create_time" jdbcType="TIMESTAMP"/>
+        <result property="deleteFlag" column="delete_flag" jdbcType="INTEGER"/>
+    </resultMap>
+
+    <!-- 批量插入 -->
+    <insert id="insertBatch" keyProperty="id" useGeneratedKeys="true">
+        insert into im.im_group(group_name, master_user_id, avatar, introduction, notice, in_type, group_type,
+        create_time, delete_flag)
+        values
+        <foreach collection="entities" item="entity" separator=",">
+            (#{entity.groupName}, #{entity.masterUserId}, #{entity.avatar}, #{entity.introduction}, #{entity.notice},
+            #{entity.inType}, #{entity.groupType}, #{entity.createTime}, #{entity.deleteFlag})
+        </foreach>
+    </insert>
+    <!-- 批量插入或按主键更新 -->
+    <insert id="insertOrUpdateBatch" keyProperty="id" useGeneratedKeys="true">
+        insert into im.im_group(group_name, master_user_id, avatar, introduction, notice, in_type, group_type,
+        create_time, delete_flag)
+        values
+        <foreach collection="entities" item="entity" separator=",">
+            (#{entity.groupName}, #{entity.masterUserId}, #{entity.avatar}, #{entity.introduction}, #{entity.notice},
+            #{entity.inType}, #{entity.groupType}, #{entity.createTime}, #{entity.deleteFlag})
+        </foreach>
+        on duplicate key update
+        group_name = values(group_name) , master_user_id = values(master_user_id) , avatar = values(avatar) ,
+        introduction = values(introduction) , notice = values(notice) , in_type = values(in_type) , group_type =
+        values(group_type) , create_time = values(create_time) , delete_flag = values(delete_flag)
+    </insert>
+
+</mapper>
+

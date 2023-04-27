@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.tigger.im.dao.MessageDao">
+
+    <resultMap type="cn.tigger.im.entity.Message" id="MessageMap">
+        <result property="id" column="id" jdbcType="INTEGER"/>
+        <result property="senderId" column="sender_id" jdbcType="INTEGER"/>
+        <result property="receiverId" column="receiver_id" jdbcType="INTEGER"/>
+        <result property="content" column="content" jdbcType="VARCHAR"/>
+        <result property="msgType" column="msg_type" jdbcType="INTEGER"/>
+        <result property="messageStatus" column="message_status" jdbcType="INTEGER"/>
+        <result property="createTime" column="create_time" jdbcType="TIMESTAMP"/>
+        <result property="deleted" column="deleted" jdbcType="INTEGER"/>
+    </resultMap>
+
+    <!-- 批量插入 -->
+    <insert id="insertBatch" keyProperty="id" useGeneratedKeys="true">
+        insert into im.im_message(sender_id, receiver_id, content, msg_type, message_status, create_time, deleted)
+        values
+        <foreach collection="entities" item="entity" separator=",">
+            (#{entity.senderId}, #{entity.receiverId}, #{entity.content}, #{entity.msgType}, #{entity.messageStatus},
+            #{entity.createTime}, #{entity.deleted})
+        </foreach>
+    </insert>
+    <!-- 批量插入或按主键更新 -->
+    <insert id="insertOrUpdateBatch" keyProperty="id" useGeneratedKeys="true">
+        insert into im.im_message(sender_id, receiver_id, content, msg_type, message_status, create_time, deleted)
+        values
+        <foreach collection="entities" item="entity" separator=",">
+            (#{entity.senderId}, #{entity.receiverId}, #{entity.content}, #{entity.msgType}, #{entity.messageStatus},
+            #{entity.createTime}, #{entity.deleted})
+        </foreach>
+        on duplicate key update
+        sender_id = values(sender_id) , receiver_id = values(receiver_id) , content = values(content) , msg_type =
+        values(msg_type) , message_status = values(message_status) , create_time = values(create_time) , deleted =
+        values(deleted)
+    </insert>
+
+</mapper>
+

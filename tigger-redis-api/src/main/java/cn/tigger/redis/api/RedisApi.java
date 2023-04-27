@@ -1,5 +1,6 @@
 package cn.tigger.redis.api;
 
+import cn.tigger.redis.utils.Jsons;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.extern.slf4j.Slf4j;
@@ -114,6 +115,16 @@ public class RedisApi implements ApplicationContextAware, InitializingBean {
      * @param key
      * @param value
      */
+    public void setObj(String key, Object value, Long expireTime, TimeUnit timeUnit) {
+        redisTemplate.opsForValue().set(key, value, expireTime, timeUnit);
+    }
+
+    /**
+     * 设置对象
+     *
+     * @param key
+     * @param value
+     */
     public void setObj(String key, Object value) {
         redisTemplate.opsForValue().set(key, value);
     }
@@ -131,7 +142,7 @@ public class RedisApi implements ApplicationContextAware, InitializingBean {
         if (null == result) {
             return null;
         }
-        return clazz.cast(result);
+        return Jsons.convertObj(result, clazz);
     }
 
 

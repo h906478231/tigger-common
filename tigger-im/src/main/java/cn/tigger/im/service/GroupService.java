@@ -1,0 +1,15 @@
+package cn.tigger.im.service;
+
+import com.baomidou.mybatisplus.extension.service.IService;
+import cn.tigger.im.entity.Group;
+
+/**
+ * 聊天群(Group)表服务接口
+ *
+ * @author tigger
+ * @since 2023-04-27 14:47:49
+ */
+public interface GroupService extends IService<Group> {
+
+}
+
