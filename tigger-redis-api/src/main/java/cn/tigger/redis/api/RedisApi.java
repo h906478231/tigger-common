@@ -2,14 +2,17 @@ package cn.tigger.redis.api;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeansException;
+import org.springframework.beans.factory.InitializingBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.ApplicationContextAware;
-import org.springframework.data.redis.core.RedisTemplate;
-import org.springframework.data.redis.core.StringRedisTemplate;
+import org.springframework.data.redis.core.*;
 import org.springframework.stereotype.Component;
 
+import java.util.HashSet;
+import java.util.Set;
 import java.util.concurrent.TimeUnit;
 
 /**
@@ -56,20 +59,27 @@ import java.util.concurrent.TimeUnit;
  * @author tigger
  * 2022/8/30 20:33
  **/
+@Slf4j
 @ConditionalOnClass({RedisTemplate.class})
 @Component
-public class RedisApi implements ApplicationContextAware {
+public class RedisApi implements ApplicationContextAware, InitializingBean {
 
     private RedisTemplate redisTemplate;
     private StringRedisTemplate stringRedisTemplate;
 
     @Override
     public void setApplicationContext(ApplicationContext applicationContext) throws BeansException {
-        if (redisTemplate == null) {
-            this.redisTemplate = applicationContext.getBean("redisTemplate", RedisTemplate.class);
+        this.redisTemplate = applicationContext.getBean("redisTemplate", RedisTemplate.class);
+        this.stringRedisTemplate = applicationContext.getBean("stringRedisTemplate", StringRedisTemplate.class);
+    }
+
+    @Override
+    public void afterPropertiesSet() {
+        if (null == redisTemplate) {
+            throw new RuntimeException("redisTemplate not exist, please check AutoConfiguration class Or use @Bean to inject it");
         }
-        if (this.stringRedisTemplate == null) {
-            this.stringRedisTemplate = applicationContext.getBean("stringRedisTemplate", StringRedisTemplate.class);
+        if (null == stringRedisTemplate) {
+            throw new RuntimeException("stringRedisTemplate not exist, please check AutoConfiguration class Or use @Bean to inject it");
         }
     }
 
@@ -77,48 +87,83 @@ public class RedisApi implements ApplicationContextAware {
     /**
      * 删除 key
      *
-     * @param key
-     * @return
+     * @param key key
+     * @return Boolean
      */
     public boolean delete(String key) {
-        return redisTemplate.delete(key);
+        if (null == key) {
+            return false;
+        }
+        Boolean deleteFlag = redisTemplate.delete(key);
+        return deleteFlag != null && deleteFlag;
     }
 
     /**
      * 设置k - v
      *
-     * @param key
-     * @param value
+     * @param key   key
+     * @param value value
      */
     public void set(String key, String value) {
         stringRedisTemplate.opsForValue().set(key, value);
     }
 
+    /**
+     * 设置对象
+     *
+     * @param key
+     * @param value
+     */
     public void setObj(String key, Object value) {
         redisTemplate.opsForValue().set(key, value);
     }
 
 
-    public <T> T get(String key) {
-        return (T) redisTemplate.opsForValue().get(key);
+    public String get(String key) {
+        return stringRedisTemplate.opsForValue().get(key);
     }
 
     public <T> T getObj(String key, Class<T> clazz) {
-        Object o = redisTemplate.opsForValue().get(key);
-        return clazz.cast(o);
+        if (key == null) {
+            return null;
+        }
+        Object result = redisTemplate.opsForValue().get(key);
+        if (null == result) {
+            return null;
+        }
+        return clazz.cast(result);
     }
 
+
     public Boolean hasKey(String key) {
-        return redisTemplate.hasKey(key);
+        return stringRedisTemplate.hasKey(key);
     }
 
     public Boolean expire(String key, Long timeout, TimeUnit unit) {
-        return redisTemplate.expire(key, timeout, unit);
+        return stringRedisTemplate.expire(key, timeout, unit);
     }
 
     public Long getExpire(String key) {
-        return redisTemplate.getExpire(key, TimeUnit.SECONDS);
+        return stringRedisTemplate.getExpire(key, TimeUnit.SECONDS);
     }
 
+    /**
+     * scan 扫描,默认单词扫描1000条数据
+     *
+     * @param pattern 匹配key
+     * @return
+     */
+    public Set<String> scan(String pattern) {
+        int perScanCount = 1000;
+        return (Set<String>) redisTemplate.executePipelined((RedisCallback<Set<String>>) connection -> {
+            Set<String> keys = new HashSet<>();
+            Cursor<byte[]> cursor = connection.scan(ScanOptions.scanOptions().count(perScanCount).match(pattern).build());
+            while (cursor.hasNext()) {
+                keys.add(new String(cursor.next()));
+            }
+            log.debug("scan key size: {}", keys.size());
+            return keys;
+        });
+    }
 
 }

@@ -9,6 +9,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 
 import java.util.Date;
+import java.util.Set;
 
 /**
  * redis api test
@@ -48,4 +49,14 @@ public class RedisApiTest {
         UserInfo userInfo = redisApi.getObj("userInfo", UserInfo.class);
         log.info("userInfo: {}", userInfo.toString());
     }
+
+
+    @Test
+    public void scan() {
+        Set<String> scan = redisApi.scan("unReadMessage:*");
+        scan.forEach(it -> {
+            log.info("scan : {}", it);
+        });
+    }
+
 }

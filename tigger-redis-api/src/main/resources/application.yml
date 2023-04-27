@@ -1,6 +1,20 @@
-#spring:
-#  redis:
+spring:
+  redis:
 #    host: 43.139.45.205
+    host: 42.193.146.70
 #    port: 6379
+    port: 6389
 #    password: hs19981211
-#    database: 7
+    password: lianluoyi
+    database: 0
+
+
+
+# 日志配置
+logging:
+  level:
+    cn.tigger: ${SYS_LOG_LEVEL:debug}
+    org.springframework: ${ORG_SPRING_FRAMEWORK_LOG_LEVEL:WARN}
+  file:
+    name: /redis.log
+    path: ./log
