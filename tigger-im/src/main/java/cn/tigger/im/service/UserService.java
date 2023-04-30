@@ -1,6 +1,7 @@
 package cn.tigger.im.service;
 
-import cn.tigger.im.domain.LoginSuccessVO;
+import cn.tigger.im.domain.LoginUser;
+import cn.tigger.im.domain.UserInfoVO;
 import cn.tigger.im.domain.UserLoginDTO;
 import com.baomidou.mybatisplus.extension.service.IService;
 import cn.tigger.im.entity.User;
@@ -13,6 +14,8 @@ import cn.tigger.im.entity.User;
  */
 public interface UserService extends IService<User> {
 
-    LoginSuccessVO login(UserLoginDTO loginDTO);
+    LoginUser login(UserLoginDTO loginDTO);
+
+    UserInfoVO getInfoById();
 }
 

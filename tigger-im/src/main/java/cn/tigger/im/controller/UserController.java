@@ -1,7 +1,8 @@
 package cn.tigger.im.controller;
 
 
-import cn.tigger.im.domain.LoginSuccessVO;
+import cn.tigger.im.domain.LoginUser;
+import cn.tigger.im.domain.UserInfoVO;
 import cn.tigger.im.domain.UserLoginDTO;
 import cn.tigger.im.entity.User;
 import cn.tigger.im.service.UserService;
@@ -12,7 +13,6 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.AllArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
-import javax.annotation.Resource;
 import java.io.Serializable;
 import java.util.List;
 
@@ -31,18 +31,24 @@ public class UserController extends ApiController {
 
 
     @PostMapping("/login")
-    public R<LoginSuccessVO> login(@RequestBody UserLoginDTO loginDTO) {
+    public R<LoginUser> login(@RequestBody UserLoginDTO loginDTO) {
         return success(this.userService.login(loginDTO));
     }
 
+    @GetMapping("/getInfo")
+    public R<UserInfoVO> getInfo() {
+
+        return success(this.userService.getInfoById());
+    }
+
     @GetMapping("/listFriend")
-    public R<LoginSuccessVO> listFriend(@RequestBody UserLoginDTO loginDTO) {
+    public R<LoginUser> listFriend(@RequestBody UserLoginDTO loginDTO) {
         return success(this.userService.
                 login(loginDTO));
     }
 
     @GetMapping("/listGroup")
-    public R<LoginSuccessVO> listGroup(@RequestBody UserLoginDTO loginDTO) {
+    public R<LoginUser> listGroup(@RequestBody UserLoginDTO loginDTO) {
         return success(this.userService.
                 login(loginDTO));
     }
