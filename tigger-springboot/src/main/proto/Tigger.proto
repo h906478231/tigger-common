@@ -1,0 +1,28 @@
+syntax = "proto3";
+
+option java_multiple_files = false;
+
+option  java_package = "cn.tigger.boot.core.grpc";
+
+option java_outer_classname = "TiggerProto";
+
+
+/*
+   发布RPC service -> messagea
+*/
+// 1.定义message 和service  的idl语言代码
+message TiggerRequest{
+  string name = 1;
+}
+
+message TiggerResponse{
+  string result = 2;
+}
+
+
+service TiggerSerivce{
+  rpc hellp(TiggerRequest) returns (TiggerResponse){}
+}
+// 2.编译idl为实际变成语言的代码
+// 2.1命令的方式`protoc --java_out=/xxx/xxx /xxx/xxx/xxx`
+// 2.2 maven的形式
