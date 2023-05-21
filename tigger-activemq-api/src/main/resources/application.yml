@@ -1,16 +1,18 @@
-#spring:
-#  jms:
-#    # fasle是queue的发布订阅 true是topic的广播
-#    pub-sub-domain: false
-#    # 生产者continer配置
-#    template:
-#      # 1.是否需要持久化消息
-#      delivery-mode: non_persistent
-#    # 消费者continer配置
-#    listener:
-#      # 1.确认机制模式
-#      acknowledge-mode: client
-#  activemq:
-#    broker-url: tcp://43.139.45.205:61616
-#    user: admin
-#    password: admin
+spring:
+  jms:
+    # fasle是topic的广播 true是queue的发布订
+    pub-sub-domain: false
+    # 生产者continer配置
+    template:
+      # 1.是否需要持久化消息
+      delivery-mode: non_persistent
+    # 消费者continer配置
+    listener:
+      # 1.确认机制模式
+      acknowledge-mode: client
+      concurrency: 10 # 或者 10-50, -分割表示线程和最大线程功
+      max-concurrency: 50
+  activemq:
+    broker-url: tcp://43.139.45.205:61616
+    user: admin
+    password: admin
