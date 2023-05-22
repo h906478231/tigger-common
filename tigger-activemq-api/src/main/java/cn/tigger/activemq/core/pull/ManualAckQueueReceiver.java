@@ -5,6 +5,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.springframework.jms.annotation.JmsListener;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
 import javax.jms.*;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -30,13 +31,14 @@ public class ManualAckQueueReceiver {
      * @param session
      * @throws JMSException
      */
+    @Transactional
     @JmsListener(destination = "queue.testAck", containerFactory = "jmsListenerContainerFactory")
     public void onMessage1(final Message message, Session session) throws JMSException {
         ONE.incrementAndGet();
 //        try {
         String body = ((TextMessage) message).getText();
-        log.info("[receiver1] data: {}", body);
-        message.acknowledge();
+        log.info("[receiver1] data: {}, thread: {}, class: {}", body, Thread.currentThread().getName(),Thread.currentThread().getId());
+//        message.acknowledge();
 //        try {
 //            Thread.sleep(3000);
 //        } catch (InterruptedException e) {
@@ -51,14 +53,13 @@ public class ManualAckQueueReceiver {
 //        }
 
     }
-
+    @Transactional
     @JmsListener(destination = "queue.testAck", containerFactory = "jmsListenerContainerFactory")
     public void onMessage2(final Message message, Session session) throws JMSException {
         TOW.incrementAndGet();
 //        try {
         String body = ((TextMessage) message).getText();
-        log.info("[receiver2] data: {}", body);
-        message.acknowledge();
+        log.info("[receiver2] data: {}, thread: {}, class: {}", body, Thread.currentThread().getName(),Thread.currentThread().getId());
 //        try {
 //            Thread.sleep(3000);
 //        } catch (InterruptedException e) {
