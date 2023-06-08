@@ -11,12 +11,15 @@ spring:
 #    url: jdbc:mysql://43.139.45.205:3306/tigger?useUnicode=true&characterEncoding=utf8&autoReconnect=true&rewriteBatchedStatements=TRUE&useSSL=false&allowMultiQueries=true&zeroDateTimeBehavior=convertToNull
 #    driver-class-name: com.mysql.cj.jdbc.Driver
 #    druid:
-#      # 初始连接数
-#      initialSize: ${MYSQL_SERVICE_INITIAL_SIZE:5}
-#      # 最小连接池数量
-#      minIdle: ${MYSQL_SERVICE_MIN_IDLE:10}
-#      # 最大连接池数量
+#      # 最大连接数量
 #      maxActive: ${MYSQL_SERVICE_MAX_ACTIVE:20}
+#      # 初始连接数: 连接池启动后的初始化空闲连接
+#      initialSize: ${MYSQL_SERVICE_INITIAL_SIZE:5}
+#      # 连接空闲时候最多维持的空闲连接数量
+#      maxIdle: ${MYSQL_SERVICE_MIN_IDLE:10}
+#      # 至连接空闲时少维持的空闲连接数量,以便请求突增
+#      minIdle: ${MYSQL_SERVICE_MIN_IDLE:10}
+
 #      # 配置获取连接等待超时的时间
 #      maxWait: ${MYSQL_SERVICE_MAX_WAIT:60000}
 #      # 配置间隔多久才进行一次检测，检测需要关闭的空闲连接，单位是毫秒
@@ -26,7 +29,9 @@ spring:
 #      # 配置一个连接在池中最大生存的时间，单位是毫秒
 #      maxEvictableIdleTimeMillis: ${MYSQL_SERVICE_MAX_EVICTABLE_IDLE_TIME_MILLIS:900000}
 #      # 配置检测连接是否有效
-#      validationQuery: SELECT 1 FROM DUAL
+#      validationQuery: SELECT 1
+#      # 检查连接语句的超时时间
+#      validationQueryTimeout:
 #      testWhileIdle: ${MYSQL_SERVICE_TEST_WHILE_IDLE:true}
 #      testOnBorrow: ${MYSQL_SERVICE_TEST_ON_BORROW:false}
 #      testOnReturn: ${MYSQL_SERVICE_TEST_ON_RETURN:false}

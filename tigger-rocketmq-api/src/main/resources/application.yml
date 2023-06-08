@@ -1,0 +1,4 @@
+rocketmq:
+  name-server: 43.139.45.205:9876
+  producer:
+    group: tiggerProducer
