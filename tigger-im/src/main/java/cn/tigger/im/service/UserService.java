@@ -1,10 +1,13 @@
 package cn.tigger.im.service;
 
-import cn.tigger.im.domain.LoginUser;
+import cn.tigger.im.domain.vo.ContactVO;
+import cn.tigger.im.domain.model.LoginUser;
 import cn.tigger.im.domain.UserInfoVO;
 import cn.tigger.im.domain.UserLoginDTO;
 import com.baomidou.mybatisplus.extension.service.IService;
 import cn.tigger.im.entity.User;
+
+import java.util.List;
 
 /**
  * 用户信息表(User)表服务接口
@@ -17,5 +20,8 @@ public interface UserService extends IService<User> {
     LoginUser login(UserLoginDTO loginDTO);
 
     UserInfoVO getInfoById();
+
+    List<ContactVO> friendList();
+
 }
 

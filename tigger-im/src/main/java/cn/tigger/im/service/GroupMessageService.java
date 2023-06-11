@@ -1,7 +1,7 @@
 package cn.tigger.im.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
-import cn.tigger.im.entity.GroupMessage;
+import cn.tigger.im.entity.RoomMessage;
 
 /**
  * 群聊记录(GroupMessage)表服务接口
@@ -9,7 +9,7 @@ import cn.tigger.im.entity.GroupMessage;
  * @author tigger
  * @since 2023-04-27 14:47:56
  */
-public interface GroupMessageService extends IService<GroupMessage> {
+public interface GroupMessageService extends IService<RoomMessage> {
 
 }
 

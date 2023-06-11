@@ -1,5 +1,6 @@
 package cn.tigger.im.entity;
 
+
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.baomidou.mybatisplus.extension.activerecord.Model;
 import lombok.AllArgsConstructor;
@@ -11,45 +12,49 @@ import java.io.Serializable;
 import java.util.Date;
 
 /**
- * 聊天群成员(GroupMemberRef)表实体类
+ * 聊天群(Group)表实体类
  *
  * @author tigger
- * @since 2023-04-27 14:47:52
+ * @since 2023-04-27 14:47:47
  */
 @EqualsAndHashCode(callSuper = true)
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-@TableName("im_group_member_ref")
-public class GroupMemberRef extends Model<GroupMemberRef> {
+@TableName("im_chat_Room")
+public class ChatRoom extends Model<ChatRoom> {
     /**
      * id
      */
-    private Integer id;
+    private Long id;
     /**
-     * 群ID
+     * 群名称
      */
-    private Integer groupId;
+    private String groupName;
     /**
-     * 用户ID
+     * 群头像
      */
-    private Integer userId;
+    private String avatar;
     /**
-     * 审核用户ID
+     * 群主用户ID
      */
-    private Integer verifyUserId;
+    private Long masterId;
     /**
-     * 用户的群备注昵称
+     * 简介
      */
-    private String remarkName;
+    private String introduction;
     /**
-     * 群用户类型 1:群成员 2:管理员 3:群主
+     * 公告
      */
-    private Integer groupUserType;
+    private String announcement;
     /**
-     * 用户状态[0:未审核，1:审核通过，2:禁言]
+     * 进入方式[0:无需验证，1:需要群主或管理员同意]
      */
-    private Integer userStatus;
+    private Integer inType;
+    /**
+     * 类型[1:聊天群，2:话题]
+     */
+    private Integer groupType;
     /**
      * 创建时间
      */
@@ -58,7 +63,6 @@ public class GroupMemberRef extends Model<GroupMemberRef> {
      * 是否启用[0:未删除，1:已删除]
      */
     private Integer deleteFlag;
-
 
     /**
      * 获取主键值

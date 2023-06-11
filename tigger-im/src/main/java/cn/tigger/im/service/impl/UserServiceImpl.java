@@ -1,30 +1,28 @@
 package cn.tigger.im.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
-import cn.hutool.core.util.IdUtil;
 import cn.hutool.crypto.digest.DigestUtil;
+import cn.hutool.json.JSONUtil;
 import cn.tigger.im.core.config.global.ImConfigManager;
+import cn.tigger.im.core.exception.LoginException;
 import cn.tigger.im.core.utils.UserUtil;
-import cn.tigger.im.domain.LoginUser;
+import cn.tigger.im.domain.vo.ContactVO;
+import cn.tigger.im.domain.model.LoginUser;
 import cn.tigger.im.domain.UserInfoVO;
 import cn.tigger.im.domain.UserLoginDTO;
+import cn.tigger.im.service.UserRefService;
 import cn.tigger.redis.api.RedisApi;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import cn.tigger.im.dao.UserDao;
 import cn.tigger.im.entity.User;
 import cn.tigger.im.service.UserService;
-import io.jsonwebtoken.Jwts;
-import io.jsonwebtoken.SignatureAlgorithm;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 
-import java.util.Date;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.concurrent.TimeUnit;
+import java.util.List;
 
 /**
  * 用户信息表(User)表服务实现类
@@ -39,6 +37,7 @@ public class UserServiceImpl extends ServiceImpl<UserDao, User> implements UserS
 
     private final RedisApi redisApi;
     private final ImConfigManager imConfig;
+    private final UserRefService userRefService;
 
 
     @Override
@@ -47,19 +46,19 @@ public class UserServiceImpl extends ServiceImpl<UserDao, User> implements UserS
                 .eq(User::getUserName, loginDTO.getAccount())
         );
         if (null == user) {
-            throw new RuntimeException("用户不存在");
+            throw new LoginException("用户不存在");
         }
         String md5Pwd = DigestUtil.md5Hex(loginDTO.getPassword());
         String dbMd5Pwd = user.getPassword();
         if (!StringUtils.equals(dbMd5Pwd, md5Pwd)) {
-            throw new RuntimeException("密码错误,请重新输入");
+            throw new LoginException("密码错误,请重新输入");
         }
         LoginUser loginUser = new LoginUser();
         BeanUtil.copyProperties(user, loginUser);
 
-        String token = createToken(loginUser);
+        String token = UserUtil.createToken(loginUser);
         loginUser.setToken(token);
-        log.info("token : {}", token);
+        log.debug("token : {}", token);
         loginUser.setPassword(null);
         return loginUser;
     }
@@ -70,28 +69,18 @@ public class UserServiceImpl extends ServiceImpl<UserDao, User> implements UserS
         LoginUser loginUser = UserUtil.getLoginUser();
         if (null == loginUser) {
             log.warn("token解析用户失败");
-            throw new RuntimeException("请先登录");
+            throw new LoginException("请先登录");
         }
         User user = this.baseMapper.selectById(loginUser.getId());
-        log.debug("获取到得用户信息");
+        log.debug("获取到得用户信息, user: {}", JSONUtil.toJsonStr(user));
         return new UserInfoVO(user);
     }
 
-    private String createToken(LoginUser loginUser) {
-        String tokenUuid = IdUtil.fastUUID();
-        String userRedisKey = "loginTokenKey:" + tokenUuid;
-        // 过期时间两分钟
-        long nowTime = System.currentTimeMillis();
-        long expTime = imConfig.getLogin().getExpireTime();
-        loginUser.setExpireTime(expTime);
-        redisApi.setObj(userRedisKey, loginUser, imConfig.getLogin().getExpireTime(), TimeUnit.MINUTES);
-
-        Map<String, Object> claims = new HashMap<>();
-        claims.put("login_user_key", tokenUuid);
-        return Jwts.builder()
-                .setClaims(claims)
-                .setExpiration(new Date(nowTime + expTime))
-                .signWith(SignatureAlgorithm.HS512, imConfig.getLogin().getJwtSecret()).compact();
+    @Override
+    public List<ContactVO> friendList() {
+        Long loginUserId = UserUtil.getLoginUser().getId();
+        return baseMapper.selectFriendsByUserId(loginUserId);
     }
+
 }
 

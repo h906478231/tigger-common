@@ -1,6 +1,7 @@
 package cn.tigger.im.entity;
 
 
+import cn.tigger.im.enums.SessionType;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.baomidou.mybatisplus.extension.activerecord.Model;
 import lombok.AllArgsConstructor;
@@ -12,50 +13,50 @@ import java.io.Serializable;
 import java.util.Date;
 
 /**
- * 好友(UserRef)表实体类
+ * (ImSession)表实体类
  *
  * @author tigger
- * @since 2023-04-27 14:48:02
+ * @since 2023-06-08 16:09:38
  */
 @EqualsAndHashCode(callSuper = true)
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-@TableName("im_user_ref")
-public class UserRef extends Model<UserRef> {
+@TableName("im_session")
+public class Session extends Model<Session> {
     /**
-     * id
+     * 主键id
      */
     private Integer id;
     /**
-     * 用户ID
+     * 1:联系人会话 2:群聊会话
+     * {@link SessionType}
      */
-    private Integer userId;
+    private Integer sessionType;
     /**
-     * 好友ID
+     * 会话发起者id
      */
-    private Integer friendId;
+    private Long userId;
     /**
-     * 朋友状态[0:未审核，1:审核通过]
+     * 联系人id
      */
-    private Integer friendStatus;
+    private Long contactId;
     /**
-     * 备注
+     * 最近一条的消息id
      */
-    private String remark;
+    private Long lastMsgId;
     /**
-     * 创建时间
-     */
-    private Date createTime;
-    /**
-     * 是否启用[0:未删除，1:已删除]
+     * 是否删除
      */
     private Integer deleteFlag;
     /**
      * 创建时间
      */
+    private Date createTime;
+    /**
+     * 最终修改时间
+     */
     private Date updateTime;
-
 
     /**
      * 获取主键值

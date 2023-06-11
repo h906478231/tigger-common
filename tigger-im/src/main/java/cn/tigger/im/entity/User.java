@@ -26,7 +26,7 @@ public class User extends Model<User> {
     /**
      * id
      */
-    private Integer id;
+    private Long id;
     /**
      * 用户名
      */

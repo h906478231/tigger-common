@@ -21,8 +21,8 @@ import java.util.Date;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-@TableName("im_group_message")
-public class GroupMessage extends Model<GroupMessage> {
+@TableName("im_room_message")
+public class RoomMessage extends Model<RoomMessage> {
     /**
      * id
      */
@@ -30,7 +30,7 @@ public class GroupMessage extends Model<GroupMessage> {
     /**
      * 群ID
      */
-    private Integer groupId;
+    private Integer roomId;
     /**
      * 发送ID
      */

@@ -2,7 +2,7 @@ package cn.tigger.im.core.security.filter;
 
 import cn.tigger.im.core.config.global.ImConfigManager;
 import cn.tigger.im.core.utils.UserUtil;
-import cn.tigger.im.domain.LoginUser;
+import cn.tigger.im.domain.model.LoginUser;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.util.PatternMatchUtils;

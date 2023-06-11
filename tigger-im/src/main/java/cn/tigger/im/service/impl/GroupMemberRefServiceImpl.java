@@ -1,8 +1,8 @@
 package cn.tigger.im.service.impl;
 
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import cn.tigger.im.dao.GroupMemberRefDao;
-import cn.tigger.im.entity.GroupMemberRef;
+import cn.tigger.im.dao.RoomMemberRefDao;
+import cn.tigger.im.entity.RoomMember;
 import cn.tigger.im.service.GroupMemberRefService;
 import org.springframework.stereotype.Service;
 
@@ -13,7 +13,7 @@ import org.springframework.stereotype.Service;
  * @since 2023-04-27 14:47:53
  */
 @Service("groupMemberRefService")
-public class GroupMemberRefServiceImpl extends ServiceImpl<GroupMemberRefDao, GroupMemberRef> implements GroupMemberRefService {
+public class GroupMemberRefServiceImpl extends ServiceImpl<RoomMemberRefDao, RoomMember> implements GroupMemberRefService {
 
 }
 

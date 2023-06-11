@@ -5,7 +5,7 @@ server:
 im:
   login:
     jwtSecret: ${LOGIN_SECRET:tigger}
-    expireTime: ${LOGIN_EXPIRE_TIME:100000}
+    expireTime: ${LOGIN_EXPIRE_TIME:100000000}
     anonUris:
       - /user/login
 
@@ -69,7 +69,7 @@ spring:
     port: 6389
     #    password: hs19981211
     password: lianluoyi
-    database: 0
+    database: 1
 # mybatis-plus
 mybatis-plus:
   config-location:

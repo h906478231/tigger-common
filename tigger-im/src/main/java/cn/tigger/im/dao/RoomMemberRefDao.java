@@ -4,32 +4,32 @@ import java.util.List;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Param;
-import cn.tigger.im.entity.GroupMessage;
+import cn.tigger.im.entity.RoomMember;
 
 /**
- * 群聊记录(GroupMessage)表数据库访问层
+ * 聊天群成员(GroupMemberRef)表数据库访问层
  *
  * @author tigger
- * @since 2023-04-27 14:47:54
+ * @since 2023-04-27 14:47:51
  */
-public interface GroupMessageDao extends BaseMapper<GroupMessage> {
+public interface RoomMemberRefDao extends BaseMapper<RoomMember> {
 
     /**
      * 批量新增数据（MyBatis原生foreach方法）
      *
-     * @param entities List<GroupMessage> 实例对象列表
+     * @param entities List<GroupMemberRef> 实例对象列表
      * @return 影响行数
      */
-    int insertBatch(@Param("entities") List<GroupMessage> entities);
+    int insertBatch(@Param("entities") List<RoomMember> entities);
 
     /**
      * 批量新增或按主键更新数据（MyBatis原生foreach方法）
      *
-     * @param entities List<GroupMessage> 实例对象列表
+     * @param entities List<GroupMemberRef> 实例对象列表
      * @return 影响行数
      * @throws org.springframework.jdbc.BadSqlGrammarException 入参是空List的时候会抛SQL语句错误的异常，请自行校验入参
      */
-    int insertOrUpdateBatch(@Param("entities") List<GroupMessage> entities);
+    int insertOrUpdateBatch(@Param("entities") List<RoomMember> entities);
 
 }
 

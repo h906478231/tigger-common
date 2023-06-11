@@ -20,34 +20,16 @@
         <result property="lastIp" column="last_ip" jdbcType="VARCHAR"/>
     </resultMap>
 
-    <!-- 批量插入 -->
-    <insert id="insertBatch" keyProperty="id" useGeneratedKeys="true">
-        insert into im.im_user(user_name, password, phone_number, email, user_type, user_status, gender, avatar,
-        introduction, delete_flag, create_time, update_time, update_by, last_ip)
-        values
-        <foreach collection="entities" item="entity" separator=",">
-            (#{entity.userName}, #{entity.password}, #{entity.phoneNumber}, #{entity.email}, #{entity.userType},
-            #{entity.userStatus}, #{entity.gender}, #{entity.avatar}, #{entity.introduction}, #{entity.deleteFlag},
-            #{entity.createTime}, #{entity.updateTime}, #{entity.updateBy}, #{entity.lastIp})
-        </foreach>
-    </insert>
-    <!-- 批量插入或按主键更新 -->
-    <insert id="insertOrUpdateBatch" keyProperty="id" useGeneratedKeys="true">
-        insert into im.im_user(user_name, password, phone_number, email, user_type, user_status, gender, avatar,
-        introduction, delete_flag, create_time, update_time, update_by, last_ip)
-        values
-        <foreach collection="entities" item="entity" separator=",">
-            (#{entity.userName}, #{entity.password}, #{entity.phoneNumber}, #{entity.email}, #{entity.userType},
-            #{entity.userStatus}, #{entity.gender}, #{entity.avatar}, #{entity.introduction}, #{entity.deleteFlag},
-            #{entity.createTime}, #{entity.updateTime}, #{entity.updateBy}, #{entity.lastIp})
-        </foreach>
-        on duplicate key update
-        user_name = values(user_name) , password = values(password) , phone_number = values(phone_number) , email =
-        values(email) , user_type = values(user_type) , user_status = values(user_status) , gender = values(gender) ,
-        avatar = values(avatar) , introduction = values(introduction) , delete_flag = values(delete_flag) , create_time
-        = values(create_time) , update_time = values(update_time) , update_by = values(update_by) , last_ip =
-        values(last_ip)
-    </insert>
+    <select id="selectFriendsByUserId" resultType="cn.tigger.im.domain.vo.ContactVO">
+        SELECT u.id        AS contact_id,
+               u.user_name AS contact_name,
+               u.avatar,
+               ur.remark,
+               ur.create_time AS add_time
+        FROM im_user u
+                 LEFT JOIN im_friend ur ON ur.user_id = u.id
+        WHERE ur.user_id = #{userId}
+    </select>
 
 </mapper>
 

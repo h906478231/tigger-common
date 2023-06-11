@@ -1,7 +1,7 @@
 package cn.tigger.im.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
-import cn.tigger.im.entity.UserRef;
+import cn.tigger.im.entity.Friend;
 
 /**
  * 好友(UserRef)表服务接口
@@ -9,7 +9,7 @@ import cn.tigger.im.entity.UserRef;
  * @author tigger
  * @since 2023-04-27 14:48:03
  */
-public interface UserRefService extends IService<UserRef> {
+public interface UserRefService extends IService<Friend> {
 
 }
 

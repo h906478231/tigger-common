@@ -1,16 +1,19 @@
 package cn.tigger.im.controller;
 
 
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import cn.tigger.im.domain.UserInfoVO;
+import cn.tigger.im.domain.vo.ContactSessionMessageVO;
+import cn.tigger.im.service.ImSessionService;
+import cn.tigger.im.service.MessageService;
 import com.baomidou.mybatisplus.extension.api.ApiController;
 import com.baomidou.mybatisplus.extension.api.R;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import cn.tigger.im.entity.Message;
-import cn.tigger.im.service.MessageService;
-import org.springframework.web.bind.annotation.*;
+import lombok.AllArgsConstructor;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
-import java.io.Serializable;
 import java.util.List;
 
 /**
@@ -19,69 +22,29 @@ import java.util.List;
  * @author tigger
  * @since 2023-04-27 14:47:57
  */
+@AllArgsConstructor
 @RestController
-@RequestMapping("message")
+@RequestMapping("/message")
 public class MessageController extends ApiController {
-    /**
-     * 服务对象
-     */
-    @Resource
-    private MessageService messageService;
 
-    /**
-     * 分页查询所有数据
-     *
-     * @param page    分页对象
-     * @param message 查询实体
-     * @return 所有数据
-     */
+    private final MessageService messageService;
+
+
+
+    @GetMapping("/recentMsgList")
+    public R<List<ContactSessionMessageVO>> recentMsgList() {
+        return success(messageService.recentMsgList());
+    }
+
+
     @GetMapping
-    public R selectAll(Page<Message> page, Message message) {
-        return success(this.messageService.page(page, new QueryWrapper<>(message)));
+    public R<List<ContactSessionMessageVO>> getMessage() {
+        return success(messageService.recentMsgList());
     }
 
-    /**
-     * 通过主键查询单条数据
-     *
-     * @param id 主键
-     * @return 单条数据
-     */
-    @GetMapping("{id}")
-    public R selectOne(@PathVariable Serializable id) {
-        return success(this.messageService.getById(id));
-    }
-
-    /**
-     * 新增数据
-     *
-     * @param message 实体对象
-     * @return 新增结果
-     */
     @PostMapping
-    public R insert(@RequestBody Message message) {
-        return success(this.messageService.save(message));
-    }
-
-    /**
-     * 修改数据
-     *
-     * @param message 实体对象
-     * @return 修改结果
-     */
-    @PutMapping
-    public R update(@RequestBody Message message) {
-        return success(this.messageService.updateById(message));
-    }
-
-    /**
-     * 删除数据
-     *
-     * @param idList 主键结合
-     * @return 删除结果
-     */
-    @DeleteMapping
-    public R delete(@RequestParam("idList") List<Long> idList) {
-        return success(this.messageService.removeByIds(idList));
+    public R<Boolean> sendMessage() {
+        return success(messageService.recentMsgList());
     }
 }
 

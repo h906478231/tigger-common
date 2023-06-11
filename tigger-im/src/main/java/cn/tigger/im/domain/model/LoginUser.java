@@ -1,4 +1,4 @@
-package cn.tigger.im.domain;
+package cn.tigger.im.domain.model;
 
 import cn.tigger.im.entity.User;
 import com.fasterxml.jackson.annotation.JsonFormat;
