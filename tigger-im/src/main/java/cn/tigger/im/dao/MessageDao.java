@@ -1,11 +1,12 @@
 package cn.tigger.im.dao;
 
-import java.util.List;
-
-import cn.tigger.im.domain.vo.ContactSessionMessageVO;
+import cn.tigger.im.domain.GetMessageDTO;
+import cn.tigger.im.domain.model.MessageModel;
+import cn.tigger.im.entity.Message;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Param;
-import cn.tigger.im.entity.Message;
+
+import java.util.List;
 
 /**
  * 单聊记录(Message)表数据库访问层
@@ -16,5 +17,6 @@ import cn.tigger.im.entity.Message;
 public interface MessageDao extends BaseMapper<Message> {
 
 
+    List<MessageModel> selectMessages(@Param("sessionIds") List<Long> sessionIds);
 }
 

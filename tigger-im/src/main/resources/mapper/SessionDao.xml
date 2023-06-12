@@ -30,6 +30,25 @@
         WHERE s.user_id = #{userId}
           AND s.delete_flag = ${@cn.tigger.im.common.BooleanFlag@FALSE.code};
     </select>
+    <select id="selectSessionId" resultType="java.lang.Long">
+        SELECT id
+        FROM im_session
+        WHERE user_id = #{userId}
+          AND contact_id = #{contactId}
+          AND session_type = #{sessionType}
+    </select>
+    <select id="selectSessionIds" resultType="java.lang.Long">
+        SELECT id
+        FROM im_session
+        WHERE session_type = #{sessionType}
+          AND (
+                    user_id = #{userId}
+                    AND contact_id = #{contactId}
+                OR
+                    user_id = #{contactId}
+                        AND contact_id = #{userId}
+            )
+    </select>
 
 </mapper>
 

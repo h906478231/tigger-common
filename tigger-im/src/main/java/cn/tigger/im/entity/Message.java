@@ -27,14 +27,6 @@ public class Message extends Model<Message> {
      */
     private Long id;
     /**
-     * 发送ID
-     */
-    private Integer senderId;
-    /**
-     * 接收ID
-     */
-    private Integer receiverId;
-    /**
      * 内容
      */
     private String content;
@@ -43,17 +35,17 @@ public class Message extends Model<Message> {
      */
     private Integer msgType;
     /**
-     * 是否已读[0:未读，1:已读]
-     */
-    private Integer messageStatus;
-    /**
      * 创建时间
      */
     private Date createTime;
     /**
-     * 是否启用[0:未删除，1:已删除]
+     * 会话id
      */
-    private Integer deleteFlag;
+    private Long sessionId;
+    /**
+     * 已读标志, 默认0: 未读
+     */
+    private Integer readFlag;
 
 
     /**

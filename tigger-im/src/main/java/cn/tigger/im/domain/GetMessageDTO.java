@@ -4,6 +4,9 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import javax.validation.constraints.NotBlank;
+import javax.validation.constraints.NotNull;
+
 /**
  * 获取消息列表DTO
  *
@@ -18,13 +21,11 @@ public class GetMessageDTO {
     /**
      * 联系人id
      */
-    private Long contactId;
+    @NotBlank
+    private String contactId;
     /**
      * 会话类型
      */
+    @NotNull
     private Integer sessionType;
-    /**
-     * 会话id
-     */
-    private Long sessionId;
 }

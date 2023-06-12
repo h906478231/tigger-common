@@ -4,15 +4,28 @@
 
     <resultMap type="cn.tigger.im.entity.Message" id="MessageMap">
         <result property="id" column="id" jdbcType="INTEGER"/>
-        <result property="senderId" column="sender_id" jdbcType="INTEGER"/>
-        <result property="receiverId" column="receiver_id" jdbcType="INTEGER"/>
         <result property="content" column="content" jdbcType="VARCHAR"/>
         <result property="msgType" column="msg_type" jdbcType="INTEGER"/>
-        <result property="messageStatus" column="message_status" jdbcType="INTEGER"/>
         <result property="createTime" column="create_time" jdbcType="TIMESTAMP"/>
-        <result property="deletedFlag" column="delete_flag" jdbcType="INTEGER"/>
+        <result property="sessionId" column="session_id" jdbcType="INTEGER"/>
+        <result property="readFlag" column="read_flag" jdbcType="INTEGER"/>
     </resultMap>
-
+    <select id="selectMessages" resultType="cn.tigger.im.domain.model.MessageModel">
+        SELECT
+        m.id AS msg_id,
+        m.content,
+        m.msg_type,
+        m.create_time AS msg_time,
+        u.user_id AS sender,
+        u.contact_id AS receiver,
+        m.read_flag
+        FROM im_message m
+        LEFT JOIN im_session u ON u.id = m.session_id
+        WHERE session_id IN
+        <foreach collection="sessionIds" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </select>
 
 </mapper>
 

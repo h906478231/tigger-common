@@ -1,5 +1,6 @@
 package cn.tigger.im.dao;
 
+import cn.tigger.im.domain.model.ContactSessionIdQueryModel;
 import cn.tigger.im.domain.vo.ContactSessionMessageVO;
 import cn.tigger.im.entity.Session;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
@@ -17,5 +18,17 @@ public interface SessionDao extends BaseMapper<Session> {
 
 
     List<ContactSessionMessageVO> selectLastContactSessionList(@Param("userId") Long userId);
+
+    /**
+     * 查询联系人sessionId
+     *
+     * @param contactSessionIdQueryModel model
+     * @return 会话id
+     */
+    Long selectSessionId(ContactSessionIdQueryModel contactSessionIdQueryModel);
+
+
+    List<Long> selectSessionIds(ContactSessionIdQueryModel contactSessionIdQueryModel);
+
 }
 
