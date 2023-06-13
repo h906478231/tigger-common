@@ -1,5 +1,6 @@
 package cn.tigger.im.service;
 
+import cn.tigger.im.domain.friend.ReqeustAddFriendDTO;
 import cn.tigger.im.domain.friend.SearchDTO;
 import cn.tigger.im.domain.vo.ContactVO;
 import cn.tigger.im.domain.model.LoginUser;
@@ -26,5 +27,7 @@ public interface UserService extends IService<User> {
     List<ContactVO> friendList();
 
     SearchFriendVO search(SearchDTO searchDTO);
+
+    void requestAddFriend(ReqeustAddFriendDTO reqeustAddFriendDTO);
 }
 

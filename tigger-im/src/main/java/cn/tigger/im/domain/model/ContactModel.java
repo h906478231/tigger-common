@@ -19,7 +19,7 @@ public class ContactModel {
     /**
      * 对象id
      */
-    private Long contactId;
+    private String contactId;
     /**
      * 用户名
      */

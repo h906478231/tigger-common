@@ -27,6 +27,6 @@ public class SearchFriendVO extends ContactModel {
 
 
     public SearchFriendVO(User user) {
-        super(user.getId(), user.getUserName(), user.getAvatar(), null);
+        super(user.getId().toString(), user.getUserName(), user.getAvatar(), null);
     }
 }

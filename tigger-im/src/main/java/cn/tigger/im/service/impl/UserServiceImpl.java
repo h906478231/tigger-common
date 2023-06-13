@@ -3,20 +3,20 @@ package cn.tigger.im.service.impl;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.crypto.digest.DigestUtil;
 import cn.hutool.json.JSONUtil;
-import cn.tigger.im.core.config.global.ImConfigManager;
 import cn.tigger.im.core.exception.LoginException;
 import cn.tigger.im.core.utils.UserUtil;
+import cn.tigger.im.dao.RequestFriendRecordDao;
 import cn.tigger.im.dao.UserDao;
+import cn.tigger.im.domain.friend.ReqeustAddFriendDTO;
 import cn.tigger.im.domain.friend.SearchDTO;
 import cn.tigger.im.domain.UserInfoVO;
 import cn.tigger.im.domain.UserLoginDTO;
 import cn.tigger.im.domain.model.LoginUser;
 import cn.tigger.im.domain.vo.ContactVO;
 import cn.tigger.im.domain.vo.SearchFriendVO;
+import cn.tigger.im.entity.RequestFriendRecord;
 import cn.tigger.im.entity.User;
-import cn.tigger.im.service.UserRefService;
 import cn.tigger.im.service.UserService;
-import cn.tigger.redis.api.RedisApi;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import lombok.AllArgsConstructor;
@@ -37,9 +37,7 @@ import java.util.List;
 @AllArgsConstructor
 public class UserServiceImpl extends ServiceImpl<UserDao, User> implements UserService {
 
-    private final RedisApi redisApi;
-    private final ImConfigManager imConfig;
-    private final UserRefService userRefService;
+    private final RequestFriendRecordDao recordDao;
 
 
     @Override
@@ -89,6 +87,15 @@ public class UserServiceImpl extends ServiceImpl<UserDao, User> implements UserS
         User user = this.baseMapper.selectOne(new LambdaQueryWrapper<User>()
                 .eq(User::getPhoneNumber, searchDTO.getPhoneNumber()));
         return new SearchFriendVO(user);
+    }
+
+    @Override
+    public void requestAddFriend(ReqeustAddFriendDTO reqeustAddFriendDTO) {
+        RequestFriendRecord requestFriendRecord = new RequestFriendRecord();
+        requestFriendRecord.setUserId(UserUtil.getId());
+        requestFriendRecord.setFriendId(Long.valueOf(reqeustAddFriendDTO.getContactId()));
+        requestFriendRecord.setVerifiy(reqeustAddFriendDTO.getVerifiy());
+        recordDao.insert(requestFriendRecord);
     }
 
 }

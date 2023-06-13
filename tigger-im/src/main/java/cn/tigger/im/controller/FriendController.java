@@ -9,9 +9,8 @@ import cn.tigger.im.service.UserService;
 import com.baomidou.mybatisplus.extension.api.ApiController;
 import com.baomidou.mybatisplus.extension.api.R;
 import lombok.AllArgsConstructor;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.*;
 
 import javax.validation.Valid;
 import java.util.List;
@@ -38,9 +37,10 @@ public class FriendController extends ApiController {
         return success(this.userService.search(searchDTO));
     }
 
-    @GetMapping("/requestAddFriend")
-    public R<SearchFriendVO> requestAddFriend(@Valid ReqeustAddFriendDTO reqeustAddFriendDTO) {
-        return success(this.userService.search(reqeustAddFriendDTO));
+    @PostMapping("/requestAddFriend")
+    public R<String> requestAddFriend(@Validated @RequestBody ReqeustAddFriendDTO reqeustAddFriendDTO) {
+        this.userService.requestAddFriend(reqeustAddFriendDTO);
+        return success("ok");
     }
 
 }
