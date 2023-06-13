@@ -6,17 +6,19 @@ import cn.hutool.json.JSONUtil;
 import cn.tigger.im.core.config.global.ImConfigManager;
 import cn.tigger.im.core.exception.LoginException;
 import cn.tigger.im.core.utils.UserUtil;
-import cn.tigger.im.domain.vo.ContactVO;
-import cn.tigger.im.domain.model.LoginUser;
+import cn.tigger.im.dao.UserDao;
+import cn.tigger.im.domain.friend.SearchDTO;
 import cn.tigger.im.domain.UserInfoVO;
 import cn.tigger.im.domain.UserLoginDTO;
+import cn.tigger.im.domain.model.LoginUser;
+import cn.tigger.im.domain.vo.ContactVO;
+import cn.tigger.im.domain.vo.SearchFriendVO;
+import cn.tigger.im.entity.User;
 import cn.tigger.im.service.UserRefService;
+import cn.tigger.im.service.UserService;
 import cn.tigger.redis.api.RedisApi;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import cn.tigger.im.dao.UserDao;
-import cn.tigger.im.entity.User;
-import cn.tigger.im.service.UserService;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
@@ -80,6 +82,13 @@ public class UserServiceImpl extends ServiceImpl<UserDao, User> implements UserS
     public List<ContactVO> friendList() {
         Long loginUserId = UserUtil.getLoginUser().getId();
         return baseMapper.selectFriendsByUserId(loginUserId);
+    }
+
+    @Override
+    public SearchFriendVO search(SearchDTO searchDTO) {
+        User user = this.baseMapper.selectOne(new LambdaQueryWrapper<User>()
+                .eq(User::getPhoneNumber, searchDTO.getPhoneNumber()));
+        return new SearchFriendVO(user);
     }
 
 }

@@ -51,6 +51,7 @@ public class MessageServiceImpl extends ServiceImpl<MessageDao, Message> impleme
         Message message = new Message();
         BeanUtil.copyProperties(sendMessageDTO, message);
         message.setSessionId(sessionId);
+        message.setSender(UserUtil.getId());
         this.baseMapper.insert(message);
         // TODO: 2023/6/12 推送ws
     }

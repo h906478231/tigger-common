@@ -35,6 +35,10 @@ public class Message extends Model<Message> {
      */
     private Integer msgType;
     /**
+     * 消息发送者id
+     */
+    private Long sender;
+    /**
      * 创建时间
      */
     private Date createTime;

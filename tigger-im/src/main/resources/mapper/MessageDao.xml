@@ -6,6 +6,7 @@
         <result property="id" column="id" jdbcType="INTEGER"/>
         <result property="content" column="content" jdbcType="VARCHAR"/>
         <result property="msgType" column="msg_type" jdbcType="INTEGER"/>
+        <result property="sender" column="sender" jdbcType="INTEGER"/>
         <result property="createTime" column="create_time" jdbcType="TIMESTAMP"/>
         <result property="sessionId" column="session_id" jdbcType="INTEGER"/>
         <result property="readFlag" column="read_flag" jdbcType="INTEGER"/>
@@ -15,6 +16,7 @@
         m.id AS msg_id,
         m.content,
         m.msg_type,
+        m.sender,
         m.create_time AS msg_time,
         u.user_id AS sender,
         u.contact_id AS receiver,

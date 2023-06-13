@@ -1,9 +1,11 @@
 package cn.tigger.im.service;
 
+import cn.tigger.im.domain.friend.SearchDTO;
 import cn.tigger.im.domain.vo.ContactVO;
 import cn.tigger.im.domain.model.LoginUser;
 import cn.tigger.im.domain.UserInfoVO;
 import cn.tigger.im.domain.UserLoginDTO;
+import cn.tigger.im.domain.vo.SearchFriendVO;
 import com.baomidou.mybatisplus.extension.service.IService;
 import cn.tigger.im.entity.User;
 
@@ -23,5 +25,6 @@ public interface UserService extends IService<User> {
 
     List<ContactVO> friendList();
 
+    SearchFriendVO search(SearchDTO searchDTO);
 }
 

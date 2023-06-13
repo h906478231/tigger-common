@@ -20,8 +20,14 @@ import net.minidev.json.annotate.JsonIgnore;
 public class UserInfoVO extends User {
 
 
+    /**
+     * id
+     */
+    private String userId;
+
     public UserInfoVO(User user) {
         BeanUtil.copyProperties(user, this);
         this.setPassword(null);
+        this.userId = user.getId().toString();
     }
 }
