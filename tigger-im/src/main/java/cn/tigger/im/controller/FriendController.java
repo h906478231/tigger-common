@@ -1,6 +1,7 @@
 package cn.tigger.im.controller;
 
 
+import cn.tigger.im.domain.friend.AddFriendReqVO;
 import cn.tigger.im.domain.friend.ReqeustAddFriendDTO;
 import cn.tigger.im.domain.friend.SearchDTO;
 import cn.tigger.im.domain.vo.ContactVO;
@@ -41,6 +42,11 @@ public class FriendController extends ApiController {
     public R<String> requestAddFriend(@Validated @RequestBody ReqeustAddFriendDTO reqeustAddFriendDTO) {
         this.userService.requestAddFriend(reqeustAddFriendDTO);
         return success("ok");
+    }
+
+    @GetMapping("/requestAddFriend")
+    public R<List<AddFriendReqVO>> getRequestAddFriend() {
+        return success(this.userService.requestAddFriendList());
     }
 
 }

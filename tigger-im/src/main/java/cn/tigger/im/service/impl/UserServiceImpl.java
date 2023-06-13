@@ -7,6 +7,7 @@ import cn.tigger.im.core.exception.LoginException;
 import cn.tigger.im.core.utils.UserUtil;
 import cn.tigger.im.dao.RequestFriendRecordDao;
 import cn.tigger.im.dao.UserDao;
+import cn.tigger.im.domain.friend.AddFriendReqVO;
 import cn.tigger.im.domain.friend.ReqeustAddFriendDTO;
 import cn.tigger.im.domain.friend.SearchDTO;
 import cn.tigger.im.domain.UserInfoVO;
@@ -25,6 +26,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * 用户信息表(User)表服务实现类
@@ -96,6 +98,11 @@ public class UserServiceImpl extends ServiceImpl<UserDao, User> implements UserS
         requestFriendRecord.setFriendId(Long.valueOf(reqeustAddFriendDTO.getContactId()));
         requestFriendRecord.setVerifiy(reqeustAddFriendDTO.getVerifiy());
         recordDao.insert(requestFriendRecord);
+    }
+
+    @Override
+    public List<AddFriendReqVO> requestAddFriendList() {
+        return recordDao.selectAddFriendReqs(UserUtil.getId());
     }
 
 }
