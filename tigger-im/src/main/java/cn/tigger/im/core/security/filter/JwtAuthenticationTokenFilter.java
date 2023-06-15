@@ -34,9 +34,9 @@ public class JwtAuthenticationTokenFilter extends OncePerRequestFilter {
             }
         }
         LoginUser loginUser = UserUtil.getLoginUser();
-        if (null != loginUser) {
-            UserUtil.reFreshLoginUser(loginUser);
-        }
+//        if (null != loginUser) {
+//            UserUtil.reFreshLoginUser(loginUser);
+//        }
         chain.doFilter(request, response);
     }
 }

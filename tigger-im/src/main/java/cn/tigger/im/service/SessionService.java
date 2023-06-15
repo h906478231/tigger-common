@@ -3,13 +3,19 @@ package cn.tigger.im.service;
 import com.baomidou.mybatisplus.extension.service.IService;
 import cn.tigger.im.entity.Session;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
  * (ImSession)表服务接口
  *
  * @author tigger
  * @since 2023-06-08 16:09:39
  */
-public interface ImSessionService extends IService<Session> {
+public interface SessionService extends IService<Session> {
+
+    void deleteSession(Long userId, Long contactId);
+
 
 }
 

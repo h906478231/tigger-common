@@ -18,7 +18,7 @@ public enum FriendStatus {
     /**
      * 主动删除
      */
-    REMOVE(2),
+    DELETE(2),
     /**
      * 主动拉黑
      */
@@ -26,7 +26,7 @@ public enum FriendStatus {
     /**
      * 被删除
      */
-    BE_REMOVE(8),
+    BE_DELETE(8),
     /**
      * 被拉黑
      */

@@ -29,6 +29,9 @@ public class RequestFriendRecord extends Model<RequestFriendRecord> {
 
     private Long friendId;
 
+    /**
+     * {@link cn.tigger.im.enums.AddFriendReqStatus}
+     */
     private Integer status;
 
     private String verifiy;

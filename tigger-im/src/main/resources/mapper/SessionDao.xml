@@ -12,6 +12,8 @@
         <result property="createTime" column="create_time" jdbcType="TIMESTAMP"/>
         <result property="updateTime" column="update_time" jdbcType="TIMESTAMP"/>
     </resultMap>
+
+
     <select id="selectLastContactSessionList" resultType="cn.tigger.im.domain.vo.ContactSessionMessageVO">
         SELECT s.id                                               AS session_id,
                s.session_type,

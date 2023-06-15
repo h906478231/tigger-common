@@ -9,7 +9,7 @@ import cn.tigger.im.entity.Friend;
  * @author tigger
  * @since 2023-04-27 14:48:02
  */
-public interface UserRefDao extends BaseMapper<Friend> {
+public interface FriendDao extends BaseMapper<Friend> {
 
 
 

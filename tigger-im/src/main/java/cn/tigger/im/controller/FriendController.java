@@ -2,6 +2,7 @@ package cn.tigger.im.controller;
 
 
 import cn.tigger.im.domain.friend.AddFriendReqVO;
+import cn.tigger.im.domain.friend.AgreeAddFriendDTO;
 import cn.tigger.im.domain.friend.ReqeustAddFriendDTO;
 import cn.tigger.im.domain.friend.SearchDTO;
 import cn.tigger.im.domain.vo.ContactVO;
@@ -44,9 +45,22 @@ public class FriendController extends ApiController {
         return success("ok");
     }
 
-    @GetMapping("/requestAddFriend")
-    public R<List<AddFriendReqVO>> getRequestAddFriend() {
-        return success(this.userService.requestAddFriendList());
+    @GetMapping("/getAddFriendReq")
+    public R<List<AddFriendReqVO>> getAddFriendReq() {
+        return success(this.userService.getAddFriendReq());
+    }
+
+
+    @PostMapping("/agreeAddFriend")
+    public R<String> agreeAddFriend(@Validated @RequestBody AgreeAddFriendDTO agreeAddFriendDTO) {
+        this.userService.agreeAddFriend(agreeAddFriendDTO);
+        return success("ok");
+    }
+
+    @DeleteMapping("/delete/{contactId}")
+    public R<String> deleteFriend(@Valid @PathVariable(name = "contactId") String contactId) {
+        this.userService.deleteFriend(contactId);
+        return success("ok");
     }
 
 }

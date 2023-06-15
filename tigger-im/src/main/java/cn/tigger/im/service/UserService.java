@@ -1,6 +1,7 @@
 package cn.tigger.im.service;
 
 import cn.tigger.im.domain.friend.AddFriendReqVO;
+import cn.tigger.im.domain.friend.AgreeAddFriendDTO;
 import cn.tigger.im.domain.friend.ReqeustAddFriendDTO;
 import cn.tigger.im.domain.friend.SearchDTO;
 import cn.tigger.im.domain.vo.ContactVO;
@@ -31,6 +32,12 @@ public interface UserService extends IService<User> {
 
     void requestAddFriend(ReqeustAddFriendDTO reqeustAddFriendDTO);
 
-    List<AddFriendReqVO> requestAddFriendList();
+    List<AddFriendReqVO> getAddFriendReq();
+
+    void agreeAddFriend(AgreeAddFriendDTO agreeAddFriendDTO);
+
+    void deleteFriend(String contactId);
+
+
 }
 

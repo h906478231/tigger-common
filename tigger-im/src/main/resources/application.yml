@@ -5,7 +5,7 @@ server:
 im:
   login:
     jwtSecret: ${LOGIN_SECRET:tigger}
-    expireTime: ${LOGIN_EXPIRE_TIME:100000000}
+    expireTime: ${LOGIN_EXPIRE_TIME:99999999999999}
     anonUris:
       - /user/login
 

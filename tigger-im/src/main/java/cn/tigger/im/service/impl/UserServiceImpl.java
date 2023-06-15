@@ -4,19 +4,26 @@ import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.crypto.digest.DigestUtil;
 import cn.hutool.json.JSONUtil;
 import cn.tigger.im.core.exception.LoginException;
+import cn.tigger.im.core.loggger.FriendLog;
 import cn.tigger.im.core.utils.UserUtil;
 import cn.tigger.im.dao.RequestFriendRecordDao;
 import cn.tigger.im.dao.UserDao;
-import cn.tigger.im.domain.friend.AddFriendReqVO;
-import cn.tigger.im.domain.friend.ReqeustAddFriendDTO;
-import cn.tigger.im.domain.friend.SearchDTO;
 import cn.tigger.im.domain.UserInfoVO;
 import cn.tigger.im.domain.UserLoginDTO;
+import cn.tigger.im.domain.friend.AddFriendReqVO;
+import cn.tigger.im.domain.friend.AgreeAddFriendDTO;
+import cn.tigger.im.domain.friend.ReqeustAddFriendDTO;
+import cn.tigger.im.domain.friend.SearchDTO;
 import cn.tigger.im.domain.model.LoginUser;
 import cn.tigger.im.domain.vo.ContactVO;
 import cn.tigger.im.domain.vo.SearchFriendVO;
+import cn.tigger.im.entity.Friend;
 import cn.tigger.im.entity.RequestFriendRecord;
 import cn.tigger.im.entity.User;
+import cn.tigger.im.enums.AddFriendReqStatus;
+import cn.tigger.im.enums.FriendStatus;
+import cn.tigger.im.service.FriendService;
+import cn.tigger.im.service.SessionService;
 import cn.tigger.im.service.UserService;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
@@ -24,9 +31,9 @@ import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
-import java.util.stream.Collectors;
 
 /**
  * 用户信息表(User)表服务实现类
@@ -40,6 +47,8 @@ import java.util.stream.Collectors;
 public class UserServiceImpl extends ServiceImpl<UserDao, User> implements UserService {
 
     private final RequestFriendRecordDao recordDao;
+    private final FriendService friendService;
+    private final SessionService sessionService;
 
 
     @Override
@@ -80,8 +89,8 @@ public class UserServiceImpl extends ServiceImpl<UserDao, User> implements UserS
 
     @Override
     public List<ContactVO> friendList() {
-        Long loginUserId = UserUtil.getLoginUser().getId();
-        return baseMapper.selectFriendsByUserId(loginUserId);
+        Long userId = UserUtil.getLoginUser().getId();
+        return baseMapper.selectFriendsByUserId(userId);
     }
 
     @Override
@@ -93,6 +102,21 @@ public class UserServiceImpl extends ServiceImpl<UserDao, User> implements UserS
 
     @Override
     public void requestAddFriend(ReqeustAddFriendDTO reqeustAddFriendDTO) {
+
+        // 1.判断是否存在对方通讯录
+        boolean normalFriendFlag = friendService.isNormalFriend(Long.valueOf(reqeustAddFriendDTO.getContactId()));
+        if (normalFriendFlag) {
+            FriendLog.debug("[添加好友请求] 我还是对方的通讯录好友,无需生成添加好友请求");
+            // 我在对方通讯录,则更新自己对好友的关系记录,无需生成添加好友请求
+            Friend updatedFriend = Friend.builder()
+                    .userId(UserUtil.getId())
+                    .friendId(Long.valueOf(reqeustAddFriendDTO.getContactId()))
+                    .status(FriendStatus.NORMAL.getCode())
+                    .build();
+            friendService.saveOrUpdateFriend(updatedFriend);
+            return;
+        }
+        // 我不是对方的正常好友,则发起好友申请
         RequestFriendRecord requestFriendRecord = new RequestFriendRecord();
         requestFriendRecord.setUserId(UserUtil.getId());
         requestFriendRecord.setFriendId(Long.valueOf(reqeustAddFriendDTO.getContactId()));
@@ -101,8 +125,37 @@ public class UserServiceImpl extends ServiceImpl<UserDao, User> implements UserS
     }
 
     @Override
-    public List<AddFriendReqVO> requestAddFriendList() {
+    public List<AddFriendReqVO> getAddFriendReq() {
         return recordDao.selectAddFriendReqs(UserUtil.getId());
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    @Override
+    public void agreeAddFriend(AgreeAddFriendDTO agreeAddFriendDTO) {
+        // 1.修改请求记录状态
+        RequestFriendRecord requestFriendRecord = recordDao.selectOne(new LambdaQueryWrapper<RequestFriendRecord>()
+                .eq(RequestFriendRecord::getUserId, agreeAddFriendDTO.getContactId())
+                .eq(RequestFriendRecord::getFriendId, UserUtil.getId())
+                .eq(RequestFriendRecord::getId, agreeAddFriendDTO.getId())
+        );
+        if (null == requestFriendRecord) {
+            throw new RuntimeException("请求不存在");
+        }
+        requestFriendRecord.setStatus(AddFriendReqStatus.AGREE.getStatus());
+        recordDao.updateById(requestFriendRecord);
+
+
+        // 2.添加对方为好友
+        friendService.addFriend(requestFriendRecord.getUserId(), requestFriendRecord.getFriendId());
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    @Override
+    public void deleteFriend(String contactId) {
+        // 1.删除好友关系
+        friendService.deleteFriend(UserUtil.getId(), Long.valueOf(contactId));
+        // 2.删除会话关系
+        sessionService.deleteSession(UserUtil.getId(), Long.valueOf(contactId));
     }
 
 }

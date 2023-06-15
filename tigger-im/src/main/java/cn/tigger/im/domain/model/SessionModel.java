@@ -29,9 +29,4 @@ public class SessionModel extends ContactModel {
      */
     private Integer sessionType;
 
-    /**
-     * 联系人备注
-     */
-    private String contactRemark;
-
 }

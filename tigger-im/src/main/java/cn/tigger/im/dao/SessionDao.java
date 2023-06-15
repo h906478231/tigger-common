@@ -30,5 +30,7 @@ public interface SessionDao extends BaseMapper<Session> {
 
     List<Long> selectSessionIds(ContactSessionIdQueryModel contactSessionIdQueryModel);
 
+
+
 }
 

@@ -4,10 +4,8 @@ package cn.tigger.im.entity;
 import cn.tigger.im.enums.FriendStatus;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.baomidou.mybatisplus.extension.activerecord.Model;
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.EqualsAndHashCode;
-import lombok.NoArgsConstructor;
+import lombok.*;
+import lombok.experimental.SuperBuilder;
 
 import java.io.Serializable;
 import java.util.Date;
@@ -18,6 +16,7 @@ import java.util.Date;
  * @author tigger
  * @since 2023-04-27 14:48:02
  */
+@Builder
 @EqualsAndHashCode(callSuper = true)
 @Data
 @NoArgsConstructor
@@ -27,15 +26,15 @@ public class Friend extends Model<Friend> {
     /**
      * id
      */
-    private Integer id;
+    private Long id;
     /**
      * 用户ID
      */
-    private Integer userId;
+    private Long userId;
     /**
      * 好友ID
      */
-    private Integer friendId;
+    private Long friendId;
 
     /**
      * 备注

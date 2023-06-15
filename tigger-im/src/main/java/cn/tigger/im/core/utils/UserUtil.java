@@ -62,6 +62,7 @@ public class UserUtil {
             Claims data = Jwts.parser()
                     .setSigningKey(loginConfig.getJwtSecret())
                     .parseClaimsJws(authorization)
+
                     .getBody();
             String tokenUuid = data.get(LOGIN_USER_KEY, String.class);
             String userRedisKey = getUserRedisKey(tokenUuid);
@@ -79,21 +80,19 @@ public class UserUtil {
         String tokenUuid = IdUtil.fastUUID();
         String userRedisKey = getUserRedisKey(tokenUuid);
         // 过期时间两分钟
-        long nowTime = System.currentTimeMillis();
-
-        long expTime = loginConfig.getExpireTime();
-        loginUser.setExpireTime(expTime);
+        loginUser.setExpireTime(System.currentTimeMillis() + loginConfig.getExpireTime());
         redisApi.setObj(userRedisKey, loginUser, loginConfig.getExpireTime(), TimeUnit.MINUTES);
 
         Map<String, Object> claims = new HashMap<>();
         claims.put(LOGIN_USER_KEY, tokenUuid);
         return Jwts.builder()
                 .setClaims(claims)
-                .setExpiration(new Date(nowTime + expTime))
+                .setExpiration(new Date(loginConfig.getExpireTime()))
                 .signWith(SignatureAlgorithm.HS512, loginConfig.getJwtSecret()).compact();
     }
 
     private static String getUserRedisKey(String tokenUuid) {
+        log.debug("tokenUuid: {}", tokenUuid);
         return LOGIN_TOKEN_PREFIX_KEY + tokenUuid;
     }
 

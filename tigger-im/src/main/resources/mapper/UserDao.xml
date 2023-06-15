@@ -26,8 +26,8 @@
                u.avatar,
                ur.remark,
                ur.create_time AS add_time
-        FROM im_user u
-                 LEFT JOIN im_friend ur ON ur.user_id = u.id
+        FROM im_friend ur
+                 LEFT JOIN im_user u ON ur.friend_id = u.id
         WHERE ur.user_id = #{userId}
     </select>
 

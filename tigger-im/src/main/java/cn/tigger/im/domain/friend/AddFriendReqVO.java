@@ -1,6 +1,7 @@
 package cn.tigger.im.domain.friend;
 
 import cn.tigger.im.domain.model.ContactModel;
+import cn.tigger.im.enums.AddFriendReqStatus;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -19,7 +20,12 @@ import lombok.NoArgsConstructor;
 public class AddFriendReqVO extends ContactModel {
 
     /**
-     * // todo 添加枚举
+     * 主键id
+     */
+    private String id;
+
+    /**
+     * {@link AddFriendReqStatus}
      * 请求添加好友记录状态
      */
     private Integer status;

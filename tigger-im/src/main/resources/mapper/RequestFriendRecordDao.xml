@@ -12,14 +12,15 @@
         <result property="updateTime" column="update_time" jdbcType="TIMESTAMP"/>
     </resultMap>
     <select id="selectAddFriendReqs" resultType="cn.tigger.im.domain.friend.AddFriendReqVO">
-        SELECT u.id       AS contact_id,
+        SELECT rfr.id,
+               u.id        AS contact_id,
                u.user_name AS contact_name,
                u.avatar,
                rfr.status,
                rfr.verifiy
         FROM im_request_friend_record rfr
                  LEFT JOIN im_user u ON u.id = rfr.user_id
-        WHERE rfr.friend_id = #{userId}
+        WHERE rfr.friend_id = #{userId} and rfr.status = ${@cn.tigger.im.enums.AddFriendReqStatus@UN_HANDLE.status}
     </select>
 
 </mapper>
