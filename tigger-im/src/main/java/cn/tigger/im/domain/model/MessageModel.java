@@ -33,6 +33,5 @@ public class MessageModel {
 
     private String receiver;
 
-    private Boolean readFlag;
 
 }

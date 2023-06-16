@@ -38,8 +38,11 @@ public class SendMessageDTO {
     private String contactId;
 
     /**
-     * 会话类型
-     * {@link SessionType}
+     * 会话id
      */
-    private Integer sessionType;
+    @NotBlank
+    private String sessionId;
+
+    @NotBlank
+    private String msgToken;
 }

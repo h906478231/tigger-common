@@ -1,5 +1,6 @@
 package cn.tigger.im.enums;
 
+import cn.tigger.im.core.exception.ResException;
 import lombok.Getter;
 
 import java.util.Optional;
@@ -54,6 +55,6 @@ public enum RoomMemberType {
      */
     public static RoomMemberType validCode(Integer code) {
         Optional<RoomMemberType> typeOp = getByCode(code);
-        return typeOp.orElseThrow(() -> new RuntimeException("群成员类型异常"));
+        return typeOp.orElseThrow(() -> new ResException("群成员类型异常"));
     }
 }

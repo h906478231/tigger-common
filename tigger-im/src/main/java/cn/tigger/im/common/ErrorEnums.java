@@ -17,25 +17,26 @@ public enum ErrorEnums implements IErrorCode {
     OK(-1, "OK"),
     SUCCESS(200, "请求成功"),
     NOT_LOGIN(-999, "请先登录"),
-    PARAM_ERROR(801, "参数缺失");
+    PARAM_ERROR(801, "参数缺失"),
+    SESSION_ERROR(802, "会话异常"),
+    ;
     @Getter
-    private final long code;
+    private final long bizCode;
     @Getter
-    private final String msg;
+    private final String message;
 
-    ErrorEnums(Integer code, String msg) {
-        this.code = code;
-        this.msg = msg;
+    ErrorEnums(long bizCode, String message) {
+        this.bizCode = bizCode;
+        this.message = message;
     }
-
 
     @Override
     public long getCode() {
-        return ErrorEnums.this.getCode();
+        return ErrorEnums.this.getBizCode();
     }
 
     @Override
     public String getMsg() {
-        return ErrorEnums.this.getMsg();
+        return ErrorEnums.this.getMessage();
     }
 }

@@ -81,7 +81,8 @@ public class UserUtil {
         String userRedisKey = getUserRedisKey(tokenUuid);
         // 过期时间两分钟
         loginUser.setExpireTime(System.currentTimeMillis() + loginConfig.getExpireTime());
-        redisApi.setObj(userRedisKey, loginUser, loginConfig.getExpireTime(), TimeUnit.MINUTES);
+//        redisApi.setObj(userRedisKey, loginUser, loginConfig.getExpireTime(), TimeUnit.MINUTES);
+        redisApi.setObj(userRedisKey, loginUser);
 
         Map<String, Object> claims = new HashMap<>();
         claims.put(LOGIN_USER_KEY, tokenUuid);

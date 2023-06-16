@@ -11,7 +11,7 @@
         <result property="sessionId" column="session_id" jdbcType="INTEGER"/>
         <result property="readFlag" column="read_flag" jdbcType="INTEGER"/>
     </resultMap>
-    <select id="selectMessages" resultType="cn.tigger.im.domain.model.MessageModel">
+    <select id="selectMessages" resultType="cn.tigger.im.domain.message.MessageVO">
         SELECT
         m.id AS msg_id,
         m.content,

@@ -1,5 +1,6 @@
 package cn.tigger.im.enums;
 
+import cn.tigger.im.core.exception.ResException;
 import lombok.Getter;
 
 import java.util.Optional;
@@ -62,6 +63,6 @@ public enum FriendStatus {
      */
     public static FriendStatus validCode(Integer code) {
         Optional<FriendStatus> typeOp = getByCode(code);
-        return typeOp.orElseThrow(() -> new RuntimeException("关系状态异常"));
+        return typeOp.orElseThrow(() -> new ResException("关系状态异常"));
     }
 }

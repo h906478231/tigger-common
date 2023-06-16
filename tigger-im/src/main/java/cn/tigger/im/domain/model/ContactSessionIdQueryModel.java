@@ -17,4 +17,9 @@ public class ContactSessionIdQueryModel {
     private Long userId;
     private Long contactId;
     private Integer sessionType;
+
+    public ContactSessionIdQueryModel(Long userId, Long contactId) {
+        this.userId = userId;
+        this.contactId = contactId;
+    }
 }

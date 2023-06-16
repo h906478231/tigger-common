@@ -2,6 +2,7 @@ server:
   port: ${SERVER_PORT:8080}
 
 
+
 im:
   login:
     jwtSecret: ${LOGIN_SECRET:tigger}

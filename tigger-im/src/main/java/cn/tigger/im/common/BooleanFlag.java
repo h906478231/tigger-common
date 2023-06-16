@@ -1,5 +1,6 @@
 package cn.tigger.im.common;
 
+import cn.tigger.im.core.exception.ResException;
 import lombok.Getter;
 
 import java.util.Optional;
@@ -47,6 +48,6 @@ public enum BooleanFlag {
      */
     public static BooleanFlag validCode(Integer code) {
         Optional<BooleanFlag> typeOp = getByCode(code);
-        return typeOp.orElseThrow(() -> new RuntimeException("true or false 异常"));
+        return typeOp.orElseThrow(() -> new ResException("true or false 异常"));
     }
 }

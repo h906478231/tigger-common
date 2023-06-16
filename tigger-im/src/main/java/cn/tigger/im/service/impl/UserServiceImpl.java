@@ -4,6 +4,7 @@ import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.crypto.digest.DigestUtil;
 import cn.hutool.json.JSONUtil;
 import cn.tigger.im.core.exception.LoginException;
+import cn.tigger.im.core.exception.ResException;
 import cn.tigger.im.core.loggger.FriendLog;
 import cn.tigger.im.core.utils.UserUtil;
 import cn.tigger.im.dao.RequestFriendRecordDao;
@@ -139,7 +140,7 @@ public class UserServiceImpl extends ServiceImpl<UserDao, User> implements UserS
                 .eq(RequestFriendRecord::getId, agreeAddFriendDTO.getId())
         );
         if (null == requestFriendRecord) {
-            throw new RuntimeException("请求不存在");
+            throw new ResException("请求不存在");
         }
         requestFriendRecord.setStatus(AddFriendReqStatus.AGREE.getStatus());
         recordDao.updateById(requestFriendRecord);

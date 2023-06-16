@@ -1,5 +1,6 @@
 package cn.tigger.im.enums;
 
+import cn.tigger.im.core.exception.ResException;
 import lombok.Getter;
 
 import java.util.Optional;
@@ -50,6 +51,6 @@ public enum SessionType {
      */
     public static SessionType validCode(Integer code) {
         Optional<SessionType> typeOp = getByCode(code);
-        return typeOp.orElseThrow(() -> new RuntimeException("会话类型异常"));
+        return typeOp.orElseThrow(() -> new ResException("会话类型异常"));
     }
 }
