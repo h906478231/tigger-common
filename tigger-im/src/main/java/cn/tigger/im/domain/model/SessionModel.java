@@ -21,7 +21,7 @@ public class SessionModel extends ContactModel {
     /**
      * 会话主键id
      */
-    private Long sessionId;
+    private String sessionId;
 
     /**
      * 会话类型

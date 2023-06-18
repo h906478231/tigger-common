@@ -13,13 +13,12 @@
         <result property="updateTime" column="update_time" jdbcType="TIMESTAMP"/>
     </resultMap>
 
-
-    <select id="selectLastContactSessionList" resultType="cn.tigger.im.domain.vo.ContactSessionMessageVO">
+    <sql id="selectSessionSql">
         SELECT DISTINCT s.id                                               AS session_id,
                         s.session_type,
                         if(s.session_type = 1, u.id, cr.id)                AS contact_id,
                         if(s.session_type = 1, u.avatar, cr.avatar)        AS avatar,
-                        if(s.session_type = 1, u.user_name, cr.group_name) AS contact_name,
+                        if(s.session_type = 1, u.user_name, cr.name) AS contact_name,
                         if(s.session_type = 1, f.remark, rm.remark_name)   AS remark,
                         if(s.session_type = 1, m.content, rmm.content)     AS push_content
         FROM im_session s
@@ -30,6 +29,10 @@
                  LEFT JOIN im_room_member rm ON rm.room_id = cr.id
                  LEFT JOIN im_room_message rmm ON rmm.id = s.last_msg_id
         WHERE s.user_id = #{userId}
+    </sql>
+
+    <select id="selectLastContactSessionList" resultType="cn.tigger.im.domain.vo.ContactSessionMessageVO">
+            <include refid="selectSessionSql"/>
           AND s.delete_flag = ${@cn.tigger.im.common.BooleanFlag@FALSE.code}
     </select>
     <select id="selectSessionId" resultType="java.lang.Long">
@@ -49,6 +52,10 @@
                     user_id = #{contactId}
                         AND contact_id = #{userId}
             )
+    </select>
+    <select id="selectSession" resultType="cn.tigger.im.domain.vo.ContactSessionMessageVO">
+        <include refid="selectSessionSql"/>
+        AND s.id = #{sessionId}
     </select>
 
 </mapper>

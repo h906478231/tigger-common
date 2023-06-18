@@ -35,11 +35,7 @@ public class MessageServiceImpl extends ServiceImpl<MessageDao, Message> impleme
 
     private final SessionDao sessionDao;
 
-    @Override
-    public List<ContactSessionMessageVO> recentMsgList() {
-        // FIXME: 2023/6/16 这里要根据sessionid分组，mysql8 的sql_mod 不支持， 默认属性“sql_mode = only_full_group_by”
-        return sessionDao.selectLastContactSessionList(UserUtil.getId());
-    }
+
 
     @Override
     public List<MessageVO> messageList(GetMessageDTO getMessageDTO) {

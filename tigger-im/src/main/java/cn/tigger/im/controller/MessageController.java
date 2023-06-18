@@ -29,10 +29,6 @@ public class MessageController extends ApiController {
     private final MessageService messageService;
 
 
-    @GetMapping("/recentMsgList")
-    public R<List<ContactSessionMessageVO>> recentMsgList() {
-        return success(messageService.recentMsgList());
-    }
 
 
     @GetMapping

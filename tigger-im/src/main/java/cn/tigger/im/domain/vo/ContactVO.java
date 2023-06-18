@@ -1,6 +1,7 @@
 package cn.tigger.im.domain.vo;
 
 import cn.tigger.im.domain.model.ContactModel;
+import cn.tigger.im.domain.model.SessionModel;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -18,8 +19,7 @@ import java.util.Date;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-public class ContactVO extends ContactModel {
-
+public class ContactVO extends SessionModel {
 
     /**
      * 添加时间

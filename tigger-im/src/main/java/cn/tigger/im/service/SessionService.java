@@ -1,5 +1,6 @@
 package cn.tigger.im.service;
 
+import cn.tigger.im.domain.vo.ContactSessionMessageVO;
 import com.baomidou.mybatisplus.extension.service.IService;
 import cn.tigger.im.entity.Session;
 
@@ -17,5 +18,8 @@ public interface SessionService extends IService<Session> {
     void deleteSession(Long userId, Long contactId);
 
 
+    List<ContactSessionMessageVO> recentMsgList();
+
+    ContactSessionMessageVO createSession(String sessionId);
 }
 

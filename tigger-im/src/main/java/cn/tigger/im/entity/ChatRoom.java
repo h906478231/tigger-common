@@ -1,6 +1,7 @@
 package cn.tigger.im.entity;
 
 
+import cn.tigger.im.enums.InRoomRuleType;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.baomidou.mybatisplus.extension.activerecord.Model;
 import lombok.AllArgsConstructor;
@@ -30,7 +31,7 @@ public class ChatRoom extends Model<ChatRoom> {
     /**
      * 群名称
      */
-    private String groupName;
+    private String name;
     /**
      * 群头像
      */
@@ -49,20 +50,30 @@ public class ChatRoom extends Model<ChatRoom> {
     private String announcement;
     /**
      * 进入方式[0:无需验证，1:需要群主或管理员同意]
+     * {@link InRoomRuleType}
      */
-    private Integer inType;
+    private Integer inRuleType;
     /**
-     * 类型[1:聊天群，2:话题]
+     * 是否启用[0:未删除，1:已删除]
      */
-    private Integer groupType;
+    private Integer deleteFlag;
     /**
      * 创建时间
      */
     private Date createTime;
     /**
-     * 是否启用[0:未删除，1:已删除]
+     * 更新时间
      */
-    private Integer deleteFlag;
+    private Date updateTime;
+    /**
+     * 创建人
+     */
+    private Long createBy;
+    /**
+     * 更新人
+     */
+    private Long updateBy;
+
 
     /**
      * 获取主键值

@@ -9,19 +9,23 @@
         <result property="masterId" column="master_id" jdbcType="INTEGER"/>
         <result property="introduction" column="introduction" jdbcType="VARCHAR"/>
         <result property="announcement" column="announcement" jdbcType="VARCHAR"/>
-        <result property="inType" column="in_type" jdbcType="INTEGER"/>
-        <result property="groupType" column="group_type" jdbcType="INTEGER"/>
-        <result property="createTime" column="create_time" jdbcType="TIMESTAMP"/>
+        <result property="inRuleType" column="in_rule_type" jdbcType="INTEGER"/>
         <result property="deleteFlag" column="delete_flag" jdbcType="INTEGER"/>
+        <result property="updateTime" column="update_time" jdbcType="TIMESTAMP"/>
+        <result property="createBy" column="create_by" jdbcType="INTEGER"/>
+        <result property="updateBy" column="update_by" jdbcType="INTEGER"/>
     </resultMap>
     <select id="selectSessionRoomsByUserId" resultType="cn.tigger.im.domain.vo.ContactVO">
         select cr.id   AS contact_id,
-               cr.group_name AS contact_name,
+               cr.name AS contact_name,
                cr.avatar,
+               s.id AS session_id,
+               s.session_type,
                rm.remark_name AS remark
         FROM im_chat_room cr
                  left join im_room_member rm ON rm.room_id = cr.id
-        WHERE rm.user_id = #{userId}
+                left join im_session s on s.contact_id = rm.room_id
+        WHERE rm.user_id = #{userId} AND s.session_type = ${@cn.tigger.im.enums.SessionType@CHAT_ROOM.code}
     </select>
 
 

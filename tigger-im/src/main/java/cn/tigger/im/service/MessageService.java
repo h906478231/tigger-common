@@ -18,7 +18,6 @@ import java.util.List;
  */
 public interface MessageService extends IService<Message> {
 
-    List<ContactSessionMessageVO> recentMsgList();
 
     List<MessageVO> messageList(GetMessageDTO getMessageDTO);
 

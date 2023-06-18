@@ -25,10 +25,13 @@
                u.user_name AS contact_name,
                u.avatar,
                ur.remark,
+               s.id AS session_id,
+               s.session_type,
                ur.create_time AS add_time
         FROM im_friend ur
                  LEFT JOIN im_user u ON ur.friend_id = u.id
-        WHERE ur.user_id = #{userId}
+                    left join im_session s on s.contact_id = u.id
+        WHERE ur.user_id = #{userId} AND s.session_type = ${@cn.tigger.im.enums.SessionType@FRIEND.code}
     </select>
 
 </mapper>
