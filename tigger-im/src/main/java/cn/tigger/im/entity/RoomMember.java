@@ -3,10 +3,7 @@ package cn.tigger.im.entity;
 import cn.tigger.im.enums.RoomMemberType;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.baomidou.mybatisplus.extension.activerecord.Model;
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.EqualsAndHashCode;
-import lombok.NoArgsConstructor;
+import lombok.*;
 
 import java.io.Serializable;
 import java.util.Date;
@@ -17,6 +14,7 @@ import java.util.Date;
  * @author tigger
  * @since 2023-04-27 14:47:52
  */
+@Builder
 @EqualsAndHashCode(callSuper = true)
 @Data
 @NoArgsConstructor
@@ -26,15 +24,15 @@ public class RoomMember extends Model<RoomMember> {
     /**
      * id
      */
-    private Integer id;
+    private Long id;
     /**
      * 群id
      */
-    private Integer roomId;
+    private Long roomId;
     /**
      * 用户id
      */
-    private Integer userId;
+    private Long userId;
 
     /**
      * 用户在本群的备注昵称
@@ -58,10 +56,7 @@ public class RoomMember extends Model<RoomMember> {
      * 入群时间
      */
     private Date joinDate;
-    /**
-     * 是否启用[0:未删除，1:已删除]
-     */
-    private Integer deleteFlag;
+
 
 
     /**

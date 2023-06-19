@@ -15,29 +15,13 @@ import lombok.NoArgsConstructor;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-public class SendMessageEventData extends AbstractSocketEventData {
-    /**
-     * 消息id
-     * 这里给前端要给字符串,否则精度有问题
-     */
-    private String msgId;
+public class ReceiverGroupMessageEventData extends ReceiverMessageEventData {
 
-    private String content;
-
-    private Integer msgType;
-
-    private String sendTime;
-
-    private String sender;
 
     /**
-     * 会话id
+     * 群id
      */
-    private String sessionId;
-
-    private Integer status;
-
-    private String msgToken;
+    private String roomId;
 
 
 }

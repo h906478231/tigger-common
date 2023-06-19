@@ -27,6 +27,10 @@ public class Message extends Model<Message> {
      */
     private Long id;
     /**
+     * 消息发送者id
+     */
+    private Long sender;
+    /**
      * 内容
      */
     private String content;
@@ -34,10 +38,7 @@ public class Message extends Model<Message> {
      * 消息类型
      */
     private Integer msgType;
-    /**
-     * 消息发送者id
-     */
-    private Long sender;
+
     /**
      * 创建时间
      */

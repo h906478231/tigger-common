@@ -28,7 +28,7 @@ public class SocketIOHandler {
     public void onConnect(SocketIOClient client) {
         String userId = client.getHandshakeData().getSingleUrlParam(USER_ID);
         String sessionId = client.getSessionId().toString();
-        SocketClient.saveClient(userId, sessionId, client);
+        SocketClient.saveClient(Long.valueOf(userId), sessionId, client);
         log.info("连接建立成功, userId: {}, sessionId: {}", userId, sessionId);
     }
 
@@ -41,7 +41,7 @@ public class SocketIOHandler {
     public void onDisconnect(SocketIOClient client) {
         String userId = client.getHandshakeData().getSingleUrlParam("userId");
         String sessionId = client.getSessionId().toString();
-        SocketClient.deleteSessionClientByUserId(userId, sessionId);
+        SocketClient.deleteSessionClientByUserId(Long.valueOf(userId), sessionId);
         log.info("连接关闭成功, userId: {}, sessionId: {}", userId, sessionId);
     }
 

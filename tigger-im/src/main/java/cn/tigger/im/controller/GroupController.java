@@ -36,5 +36,10 @@ public class GroupController extends ApiController {
     public R<List<RoomMemberVO>> listGroupMember(@PathVariable(name = "roomId") String roomId) {
         return success(this.groupService.groupMemberList(roomId));
     }
+
+    @GetMapping("/groupInfo/{roomId}")
+    public R<List<RoomMemberVO>> groupInfo(@PathVariable(name = "roomId") String roomId) {
+        return success(this.groupService.groupMemberList(roomId));
+    }
 }
 

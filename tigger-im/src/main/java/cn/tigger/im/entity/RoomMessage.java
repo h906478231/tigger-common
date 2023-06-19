@@ -30,27 +30,32 @@ public class RoomMessage extends Model<RoomMessage> {
     /**
      * 群ID
      */
-    private Integer roomId;
+    private Long roomId;
     /**
-     * 发送ID
+     * 消息发送者id
      */
-    private Integer fromId;
-    /**
-     * 接收ID
-     */
-    private Integer toId;
+    private Long sender;
     /**
      * 内容
      */
     private String content;
     /**
+     * 消息类型
+     */
+    private Integer msgType;
+    /**
      * 创建时间
      */
     private Date createTime;
     /**
-     * 是否启用[0:未删除，1:已删除]
+     * 会话id
      */
-    private Integer deleteFlag;
+    private Long sessionId;
+
+    /**
+     * 已读标志, 默认0: 未读
+     */
+    private Integer readFlag;
 
 
     /**
