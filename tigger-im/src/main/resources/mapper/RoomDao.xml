@@ -16,16 +16,26 @@
         <result property="updateBy" column="update_by" jdbcType="INTEGER"/>
     </resultMap>
     <select id="selectSessionRoomsByUserId" resultType="cn.tigger.im.domain.vo.ContactVO">
-        select cr.id   AS contact_id,
-               cr.name AS contact_name,
+        select cr.id          AS contact_id,
+               cr.name        AS contact_name,
                cr.avatar,
-               s.id AS session_id,
+               s.id           AS session_id,
                s.session_type,
                rm.remark_name AS remark
         FROM im_chat_room cr
                  left join im_room_member rm ON rm.room_id = cr.id
-                left join im_session s on s.contact_id = rm.room_id
-        WHERE rm.user_id = #{userId} AND s.session_type = ${@cn.tigger.im.enums.SessionType@CHAT_ROOM.code}
+                 left join im_session s on s.contact_id = rm.room_id
+        WHERE rm.user_id = #{userId}
+          AND s.session_type = ${@cn.tigger.im.enums.SessionType@CHAT_ROOM.code}
+    </select>
+    <select id="selectRoomMembersByRoomIdExcluedSelf" resultType="cn.tigger.im.domain.vo.RoomMemberVO">
+        SELECT cr.id          AS contact_id,
+               cr.name        AS contact_name,
+               cr.avatar,
+               rm.remark_name AS remark
+        FROM im_chat_room cr
+                 LEFT JOIN im_room_member rm on rm.room_id = cr.id AND rm.user_id != #{userId}
+        WHERE cr.id = #{roomId}
     </select>
 
 

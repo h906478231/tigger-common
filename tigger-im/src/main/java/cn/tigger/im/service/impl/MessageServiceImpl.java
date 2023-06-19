@@ -15,6 +15,7 @@ import cn.tigger.im.domain.message.MessageVO;
 import cn.tigger.im.domain.model.ContactSessionIdQueryModel;
 import cn.tigger.im.domain.vo.ContactSessionMessageVO;
 import cn.tigger.im.entity.Message;
+import cn.tigger.im.entity.Session;
 import cn.tigger.im.service.MessageService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.google.common.collect.Lists;
@@ -34,7 +35,6 @@ import java.util.List;
 public class MessageServiceImpl extends ServiceImpl<MessageDao, Message> implements MessageService {
 
     private final SessionDao sessionDao;
-
 
 
     @Override
@@ -62,6 +62,9 @@ public class MessageServiceImpl extends ServiceImpl<MessageDao, Message> impleme
         message.setSessionId(sessionId);
         message.setSender(UserUtil.getId());
         this.baseMapper.insert(message);
+
+        // 更新会话的最近msgId
+        Session.builder().id(sessionId).lastMsgId(message.getId()).build().updateById();
 
         // TODO: 2023/6/12 推送ws
         SendMessageEventData sendMessageEventData = new SendMessageEventData();

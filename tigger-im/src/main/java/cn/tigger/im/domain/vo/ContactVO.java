@@ -26,4 +26,6 @@ public class ContactVO extends SessionModel {
      */
     private Date addTime;
 
+    private boolean contactFalg = true;
+
 }

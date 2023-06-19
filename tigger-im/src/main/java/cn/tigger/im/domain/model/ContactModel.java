@@ -34,5 +34,4 @@ public class ContactModel {
      */
     private String remark;
 
-
 }

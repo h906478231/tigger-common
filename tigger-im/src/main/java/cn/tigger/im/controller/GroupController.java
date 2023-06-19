@@ -2,11 +2,13 @@ package cn.tigger.im.controller;
 
 
 import cn.tigger.im.domain.vo.ContactVO;
+import cn.tigger.im.domain.vo.RoomMemberVO;
 import cn.tigger.im.service.GroupService;
 import com.baomidou.mybatisplus.extension.api.ApiController;
 import com.baomidou.mybatisplus.extension.api.R;
 import lombok.AllArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -27,6 +29,12 @@ public class GroupController extends ApiController {
     @GetMapping("/groupList")
     public R<List<ContactVO>> listGroup() {
         return success(this.groupService.groupList());
+    }
+
+
+    @GetMapping("/groupMemberList/{roomId}")
+    public R<List<RoomMemberVO>> listGroupMember(@PathVariable(name = "roomId") String roomId) {
+        return success(this.groupService.groupMemberList(roomId));
     }
 }
 

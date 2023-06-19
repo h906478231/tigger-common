@@ -21,6 +21,16 @@ public class ContactSessionMessageVO extends SessionModel {
     /**
      * 预览消息
      */
-    private String pushContent;
+    private String content;
+
+    /**
+     * 最后一条消息发送者id
+     */
+    private String lastMsgSendUserId;
+    /**
+     * 最后一条消息发送者名称
+     */
+    private String lastMsgSendUserName;
+
 
 }

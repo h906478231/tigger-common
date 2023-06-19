@@ -1,6 +1,7 @@
 package cn.tigger.im.dao;
 
 import cn.tigger.im.domain.vo.ContactVO;
+import cn.tigger.im.domain.vo.RoomMemberVO;
 import cn.tigger.im.entity.ChatRoom;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Param;
@@ -17,5 +18,7 @@ public interface RoomDao extends BaseMapper<ChatRoom> {
 
 
     List<ContactVO> selectSessionRoomsByUserId(@Param("userId") Long userId);
+
+    List<RoomMemberVO> selectRoomMembersByRoomIdExcluedSelf(@Param("userId") Long userId, @Param("roomId") Long roomId);
 }
 

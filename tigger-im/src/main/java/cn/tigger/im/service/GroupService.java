@@ -1,6 +1,7 @@
 package cn.tigger.im.service;
 
 import cn.tigger.im.domain.vo.ContactVO;
+import cn.tigger.im.domain.vo.RoomMemberVO;
 import com.baomidou.mybatisplus.extension.service.IService;
 import cn.tigger.im.entity.ChatRoom;
 
@@ -15,5 +16,8 @@ import java.util.List;
 public interface GroupService extends IService<ChatRoom> {
 
     List<ContactVO> groupList();
+
+    List<RoomMemberVO> groupMemberList(String roomId);
+
 }
 
