@@ -2,6 +2,7 @@ package cn.tigger.im.controller;
 
 
 import cn.tigger.im.domain.group.CreateGroupAnnouncementDTO;
+import cn.tigger.im.domain.group.GroupInfoVO;
 import cn.tigger.im.domain.vo.ContactVO;
 import cn.tigger.im.domain.vo.RoomMemberVO;
 import cn.tigger.im.service.GroupService;
@@ -36,8 +37,8 @@ public class GroupController extends ApiController {
     }
 
     @GetMapping("/getGroupInfo/{roomId}")
-    public R<List<RoomMemberVO>> groupInfo(@PathVariable(name = "roomId") String roomId) {
-        return success(this.groupService.groupMemberList(roomId));
+    public R<GroupInfoVO> groupInfo(@PathVariable(name = "roomId") String roomId) {
+        return success(this.groupService.groupInfo(roomId));
     }
 
     @PostMapping("/createGroupAnnouncement")

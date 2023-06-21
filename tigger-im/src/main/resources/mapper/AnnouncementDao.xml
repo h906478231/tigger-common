@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.tigger.im.dao.AnnouncementDao">
+
+    <resultMap type="cn.tigger.im.entity.Announcement" id="AnnouncementMap">
+        <result property="id" column="id" jdbcType="INTEGER"/>
+        <result property="content" column="content" jdbcType="VARCHAR"/>
+        <result property="roomId" column="room_id" jdbcType="INTEGER"/>
+        <result property="createTime" column="create_time" jdbcType="TIMESTAMP"/>
+        <result property="updateTime" column="update_time" jdbcType="TIMESTAMP"/>
+        <result property="createBy" column="create_by" jdbcType="INTEGER"/>
+        <result property="updateBy" column="update_by" jdbcType="INTEGER"/>
+    </resultMap>
+
+    <resultMap type="cn.tigger.im.domain.group.GroupInfoVO" id="GroupInfoMap">
+        <result property="contactId" column="contact_Id" jdbcType="INTEGER"/>
+        <result property="contactName" column="contact_name" jdbcType="VARCHAR"/>
+        <result property="masterId" column="master_id" jdbcType="INTEGER"/>
+        <collection property="announcements" ofType="cn.tigger.im.domain.group.AnnouncementVO"
+                    column="roomId=contact_Id" select="cn.tigger.im.dao.AnnouncementDao.selectAnnouncements">
+            <result property="id" column="id"/>
+            <result property="content" column="content"/>
+            <result property="roomId" column="room_id"/>
+            <result property="nickName" column="nick_name"/>
+            <result property="topFlag" column="top_flag"/>
+            <result property="createTime" column="create_time"/>
+            <result property="createBy" column="create_by"/>
+        </collection>
+    </resultMap>
+
+    <select id="selectAnnouncements" resultType="cn.tigger.im.domain.group.AnnouncementVO">
+        SELECT a.id,
+               a.content,
+               a.room_id,
+               a.top_flag,
+               u.username AS nick_name,
+               a.create_time,
+               a.create_by,
+               a.update_by
+        FROM im_announcement a
+                 LEFT JOIN im_user u on a.create_by = u.id
+        WHERE a.room_id = #{roomId}
+    </select>
+
+    <select id="selectRoomInfo" resultMap="GroupInfoMap">
+        SELECT cr.id   AS contact_Id,
+               cr.name AS contact_name,
+               cr.master_id
+        FROM im_chat_room cr
+                 LEFT JOIN im_announcement a ON cr.id = a.room_id
+        WHERE cr.id = #{roomId}
+    </select>
+
+
+    <!-- 批量插入 -->
+    <insert id="insertBatch" keyProperty="id" useGeneratedKeys="true">
+        insert into im_announcement(content, room_id, create_time, update_time, create_by, update_by)
+        values
+        <foreach collection="entities" item="entity" separator=",">
+            (#{entity.content}, #{entity.roomId}, #{entity.createTime}, #{entity.updateTime}, #{entity.createBy},
+            #{entity.updateBy})
+        </foreach>
+    </insert>
+    <!-- 批量插入或按主键更新 -->
+    <insert id="insertOrUpdateBatch" keyProperty="id" useGeneratedKeys="true">
+        insert into im_announcement(content, room_id, create_time, update_time, create_by, update_by)
+        values
+        <foreach collection="entities" item="entity" separator=",">
+            (#{entity.content}, #{entity.roomId}, #{entity.createTime}, #{entity.updateTime}, #{entity.createBy},
+            #{entity.updateBy})
+        </foreach>
+        on duplicate key update
+        content = values(content) , room_id = values(room_id) , create_time = values(create_time) , update_time =
+        values(update_time) , create_by = values(create_by) , update_by = values(update_by)
+    </insert>
+
+</mapper>
+

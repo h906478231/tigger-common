@@ -16,4 +16,8 @@ import lombok.NoArgsConstructor;
 @Data
 @NoArgsConstructor
 public class RoomMemberVO extends ContactModel {
+    /**
+     * 是否群主
+     */
+    private Boolean masterFlag;
 }
