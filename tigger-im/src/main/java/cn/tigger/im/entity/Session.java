@@ -1,6 +1,7 @@
 package cn.tigger.im.entity;
 
 
+import cn.tigger.im.enums.SessionStatus;
 import cn.tigger.im.enums.SessionType;
 import com.baomidou.mybatisplus.annotation.TableLogic;
 import com.baomidou.mybatisplus.annotation.TableName;
@@ -45,6 +46,11 @@ public class Session extends Model<Session> {
      */
     private Long lastMsgId;
     /**
+     * 会话状态
+     * {@link SessionStatus}
+     */
+    private Integer status;
+    /**
      * 是否删除
      */
     @TableLogic(value = "0", delval = "1")
@@ -57,6 +63,7 @@ public class Session extends Model<Session> {
      * 最终修改时间
      */
     private Date updateTime;
+
 
     /**
      * 获取主键值

@@ -42,7 +42,7 @@ public class RoomMessage extends Model<RoomMessage> {
     /**
      * 消息类型
      */
-    private Integer msgType;
+    private Integer messageType;
     /**
      * 创建时间
      */

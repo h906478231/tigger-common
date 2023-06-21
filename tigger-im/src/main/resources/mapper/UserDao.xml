@@ -4,7 +4,7 @@
 
     <resultMap type="cn.tigger.im.entity.User" id="UserMap">
         <result property="id" column="id" jdbcType="INTEGER"/>
-        <result property="userName" column="user_name" jdbcType="VARCHAR"/>
+        <result property="username" column="username" jdbcType="VARCHAR"/>
         <result property="password" column="pass_word" jdbcType="VARCHAR"/>
         <result property="phoneNumber" column="phone_number" jdbcType="VARCHAR"/>
         <result property="email" column="email" jdbcType="VARCHAR"/>
@@ -22,7 +22,7 @@
 
     <select id="selectFriendsByUserId" resultType="cn.tigger.im.domain.vo.ContactVO">
         SELECT u.id        AS contact_id,
-               u.user_name AS contact_name,
+               u.username AS contact_name,
                u.avatar,
                ur.remark,
                s.id AS session_id,

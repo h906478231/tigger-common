@@ -1,16 +1,14 @@
 package cn.tigger.im.controller;
 
 
+import cn.tigger.im.domain.group.CreateGroupAnnouncementDTO;
 import cn.tigger.im.domain.vo.ContactVO;
 import cn.tigger.im.domain.vo.RoomMemberVO;
 import cn.tigger.im.service.GroupService;
 import com.baomidou.mybatisplus.extension.api.ApiController;
 import com.baomidou.mybatisplus.extension.api.R;
 import lombok.AllArgsConstructor;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -37,9 +35,15 @@ public class GroupController extends ApiController {
         return success(this.groupService.groupMemberList(roomId));
     }
 
-    @GetMapping("/groupInfo/{roomId}")
+    @GetMapping("/getGroupInfo/{roomId}")
     public R<List<RoomMemberVO>> groupInfo(@PathVariable(name = "roomId") String roomId) {
         return success(this.groupService.groupMemberList(roomId));
+    }
+
+    @PostMapping("/createGroupAnnouncement")
+    public R<String> createGroupAnnouncement(@RequestBody CreateGroupAnnouncementDTO groupAnnouncementDTO) {
+        this.groupService.createGroupAnnouncement(groupAnnouncementDTO);
+        return success("ok");
     }
 }
 

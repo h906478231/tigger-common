@@ -16,7 +16,7 @@ public enum ErrorEnums implements IErrorCode {
     SYS_ERROR(-1, "系统异常"),
     OK(-1, "OK"),
     SUCCESS(200, "请求成功"),
-    NOT_LOGIN(-999, "请先登录"),
+    NOT_LOGIN(401, "请先登录"),
     PARAM_ERROR(801, "参数缺失"),
     SESSION_ERROR(802, "会话异常"),
     ;

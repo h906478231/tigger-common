@@ -32,5 +32,9 @@ public interface SessionDao extends BaseMapper<Session> {
 
 
     ContactSessionMessageVO selectSession(@Param("userId") Long userId, @Param("sessionId") Long sessionId);
+
+    void updateLastMsgIdByRoomId(@Param("roomId") Long roomId, @Param("msgId") Long msgId);
+
+    List<Session> selectSessionIdsByFriend(@Param("userId") Long userId, @Param("contactId") Long contactId, @Param("sessionType") Integer sessionType);
 }
 

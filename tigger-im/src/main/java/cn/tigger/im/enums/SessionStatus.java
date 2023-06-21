@@ -6,7 +6,7 @@ import lombok.Getter;
 import java.util.Optional;
 
 /**
- * 会话状态
+ * 会话状态, 按位设置code值
  *
  * @author tigger
  * 2023/6/8 16:50
@@ -15,7 +15,15 @@ public enum SessionStatus {
     /**
      * 正常
      */
-    NORMAL(1),
+    NORMAL(0),
+    /**
+     * 置顶
+     */
+    TOP(1),
+    /**
+     * 免打扰
+     */
+    DISTURB(2),
     ;
     @Getter
     private final Integer code;
@@ -48,5 +56,13 @@ public enum SessionStatus {
     public static SessionStatus validCode(Integer code) {
         Optional<SessionStatus> typeOp = getByCode(code);
         return typeOp.orElseThrow(() -> new ResException("会话状态异常"));
+    }
+
+    public static boolean isTop(Integer status) {
+        return (status & TOP.code) != 0;
+    }
+
+    public static boolean isDisturb(Integer status) {
+        return (status & DISTURB.code) != 0;
     }
 }

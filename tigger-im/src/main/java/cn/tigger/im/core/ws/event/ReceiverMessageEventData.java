@@ -24,7 +24,7 @@ public class ReceiverMessageEventData extends AbstractSocketEventData {
 
     private String content;
 
-    private Integer msgType;
+    private Integer messageType;
 
     private String sendTime;
 

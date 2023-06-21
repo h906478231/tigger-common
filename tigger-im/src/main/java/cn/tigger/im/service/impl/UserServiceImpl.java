@@ -16,6 +16,7 @@ import cn.tigger.im.domain.friend.AgreeAddFriendDTO;
 import cn.tigger.im.domain.friend.ReqeustAddFriendDTO;
 import cn.tigger.im.domain.friend.SearchDTO;
 import cn.tigger.im.domain.model.LoginUser;
+import cn.tigger.im.domain.user.UserRegisterDTO;
 import cn.tigger.im.domain.vo.ContactVO;
 import cn.tigger.im.domain.vo.SearchFriendVO;
 import cn.tigger.im.entity.Friend;
@@ -55,7 +56,7 @@ public class UserServiceImpl extends ServiceImpl<UserDao, User> implements UserS
     @Override
     public LoginUser login(UserLoginDTO loginDTO) {
         User user = this.baseMapper.selectOne(new LambdaQueryWrapper<User>()
-                .eq(User::getUserName, loginDTO.getAccount())
+                .eq(User::getUsername, loginDTO.getAccount())
         );
         if (null == user) {
             throw new LoginException("用户不存在");
@@ -90,7 +91,7 @@ public class UserServiceImpl extends ServiceImpl<UserDao, User> implements UserS
 
     @Override
     public List<ContactVO> friendList() {
-        Long userId = UserUtil.getLoginUser().getId();
+        Long userId = UserUtil.getId();
         return baseMapper.selectFriendsByUserId(userId);
     }
 
@@ -157,6 +158,22 @@ public class UserServiceImpl extends ServiceImpl<UserDao, User> implements UserS
         friendService.deleteFriend(UserUtil.getId(), Long.valueOf(contactId));
         // 2.删除会话关系
         sessionService.deleteSession(UserUtil.getId(), Long.valueOf(contactId));
+    }
+
+    @Override
+    public void register(UserRegisterDTO registerDTO) {
+        User user = this.baseMapper.selectOne(new LambdaQueryWrapper<User>()
+                .eq(User::getPhoneNumber, registerDTO.getPhoneNumber())
+        );
+        if (null != user) {
+            throw new ResException("该手机号已注册");
+        }
+        User newUser = new User();
+        newUser.setPhoneNumber(registerDTO.getPhoneNumber());
+        newUser.setUsername(registerDTO.getUsername());
+        newUser.setPassword(DigestUtil.md5Hex(registerDTO.getPassword()));
+        newUser.setAvatar(registerDTO.getAvatar());
+        this.baseMapper.insert(newUser);
     }
 
 }

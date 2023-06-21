@@ -1,9 +1,12 @@
 package cn.tigger.im.core.utils;
 
+import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import cn.tigger.im.core.config.global.ImConfigManager;
 import cn.tigger.im.core.config.global.ImLoginProperties;
+import cn.tigger.im.core.exception.LoginException;
+import cn.tigger.im.core.exception.ResException;
 import cn.tigger.im.domain.model.LoginUser;
 import cn.tigger.redis.api.RedisApi;
 import io.jsonwebtoken.Claims;
@@ -14,10 +17,12 @@ import org.apache.commons.lang3.StringUtils;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
+import java.nio.charset.StandardCharsets;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.concurrent.TimeUnit;
+
+import static cn.tigger.im.common.ErrorEnums.NOT_LOGIN;
 
 /**
  * 用户util
@@ -34,14 +39,16 @@ public class UserUtil {
     public static LoginUser getLoginUser() {
         ImConfigManager imConfig = SpringUtil.getBean("imConfigManager", ImConfigManager.class);
         String authorization = ((ServletRequestAttributes) RequestContextHolder.getRequestAttributes()).getRequest().getHeader("Authorization");
+        log.info("authorization: {}", authorization);
         String tokenUuid = "";
-        if (StringUtils.isNotBlank(authorization)) {
-            Claims data = Jwts.parser()
-                    .setSigningKey(imConfig.getLogin().getJwtSecret())
-                    .parseClaimsJws(authorization)
-                    .getBody();
-            tokenUuid = data.get(LOGIN_USER_KEY, String.class);
+        if (StringUtils.isBlank(authorization)) {
+            throw new ResException(NOT_LOGIN);
         }
+        Claims data = Jwts.parser()
+                .setSigningKey(imConfig.getLogin().getJwtSecret().getBytes(StandardCharsets.UTF_8))
+                .parseClaimsJws(authorization)
+                .getBody();
+        tokenUuid = data.get(LOGIN_USER_KEY, String.class);
 
         String userRedisKey = getUserRedisKey(tokenUuid);
         return SpringUtil.getBean("redisApi", RedisApi.class).getObj(userRedisKey, LoginUser.class);
@@ -88,8 +95,7 @@ public class UserUtil {
         claims.put(LOGIN_USER_KEY, tokenUuid);
         return Jwts.builder()
                 .setClaims(claims)
-                .setExpiration(new Date(loginConfig.getExpireTime()))
-                .signWith(SignatureAlgorithm.HS512, loginConfig.getJwtSecret()).compact();
+                .signWith(SignatureAlgorithm.HS512, loginConfig.getJwtSecret().getBytes(StandardCharsets.UTF_8)).compact();
     }
 
     private static String getUserRedisKey(String tokenUuid) {

@@ -1,15 +1,22 @@
 package cn.tigger.im.core.ws.event;
 
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
 /**
  * 抽象的socket数据data
  *
  * @author tigger
  * 2023/6/16 13:48
  **/
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
 public abstract class AbstractSocketEventData {
 
-    private Integer code;
+    private Integer code = 0;
 
-    private String msg;
+    private String errorMsg = "";
 
 }

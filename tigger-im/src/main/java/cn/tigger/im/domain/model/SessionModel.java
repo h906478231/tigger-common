@@ -28,5 +28,10 @@ public class SessionModel extends ContactModel {
      * {@link SessionType}
      */
     private Integer sessionType;
+    /**
+     * 会话状态
+     * {@link cn.tigger.im.enums.SessionStatus}
+     */
+    private Integer status;
 
 }

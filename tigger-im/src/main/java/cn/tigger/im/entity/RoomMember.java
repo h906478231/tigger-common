@@ -37,7 +37,7 @@ public class RoomMember extends Model<RoomMember> {
     /**
      * 用户在本群的备注昵称
      */
-    private String remarkName;
+    private String remark;
     /**
      * // TODO: 2023/6/8 [feat]后续可以加入用户类型, 如 : 1.im普通用户 2.机器人
      * 群成员类型 1:群成员 2:管理员 3:群主
@@ -49,13 +49,9 @@ public class RoomMember extends Model<RoomMember> {
      */
     private Integer userStatus;
     /**
-     * 审核用户id
-     */
-    private Long verifyUserId;
-    /**
      * 入群时间
      */
-    private Date joinDate;
+    private Date createTime;
 
 
 

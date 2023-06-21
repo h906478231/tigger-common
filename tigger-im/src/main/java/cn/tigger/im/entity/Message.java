@@ -37,7 +37,7 @@ public class Message extends Model<Message> {
     /**
      * 消息类型
      */
-    private Integer msgType;
+    private Integer messageType;
 
     /**
      * 创建时间

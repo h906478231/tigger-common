@@ -1,5 +1,6 @@
 package cn.tigger.im.service;
 
+import cn.tigger.im.domain.group.CreateGroupAnnouncementDTO;
 import cn.tigger.im.domain.vo.ContactVO;
 import cn.tigger.im.domain.vo.RoomMemberVO;
 import com.baomidou.mybatisplus.extension.service.IService;
@@ -19,5 +20,6 @@ public interface GroupService extends IService<ChatRoom> {
 
     List<RoomMemberVO> groupMemberList(String roomId);
 
+    void createGroupAnnouncement(CreateGroupAnnouncementDTO groupAnnouncementDTO);
 }
 

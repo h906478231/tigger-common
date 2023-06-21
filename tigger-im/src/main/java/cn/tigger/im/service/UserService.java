@@ -4,6 +4,7 @@ import cn.tigger.im.domain.friend.AddFriendReqVO;
 import cn.tigger.im.domain.friend.AgreeAddFriendDTO;
 import cn.tigger.im.domain.friend.ReqeustAddFriendDTO;
 import cn.tigger.im.domain.friend.SearchDTO;
+import cn.tigger.im.domain.user.UserRegisterDTO;
 import cn.tigger.im.domain.vo.ContactVO;
 import cn.tigger.im.domain.model.LoginUser;
 import cn.tigger.im.domain.UserInfoVO;
@@ -39,5 +40,6 @@ public interface UserService extends IService<User> {
     void deleteFriend(String contactId);
 
 
+    void register(UserRegisterDTO registerDTO);
 }
 

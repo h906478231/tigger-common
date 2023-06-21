@@ -29,7 +29,7 @@ public class SendMessageDTO {
      * 消息类型
      */
     @NotNull
-    private Integer msgType;
+    private Integer messageType;
 
     /**
      * 联系人id
@@ -38,11 +38,18 @@ public class SendMessageDTO {
     private String contactId;
 
     /**
-     * 会话id
+     * 会话类型
      */
-    @NotBlank
-    private String sessionId;
+    @NotNull
+    private Integer sessionType;
 
     @NotBlank
     private String msgToken;
+
+    public void valid() {
+
+        SessionType.validCode(this.sessionType);
+
+
+    }
 }

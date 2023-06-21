@@ -2,7 +2,6 @@ package cn.tigger.im.domain.model;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
-import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 
 /**
@@ -22,16 +21,30 @@ public class MessageModel {
      * 这里给前端要给字符串,否则精度有问题
      */
     private String msgId;
-
-    private String content;
-
-    private Integer msgType;
-
-    private String sendTime;
-
+    /**
+     * 消息发送者
+     */
     private String sender;
 
+    /**
+     * 消息接收者
+     */
     private String receiver;
 
+
+    /**
+     * 消息内容
+     */
+    private String content;
+
+    /**
+     * 消息类型
+     */
+    private Integer messageType;
+
+    /**
+     * 消息发送时间
+     */
+    private String sendTime;
 
 }

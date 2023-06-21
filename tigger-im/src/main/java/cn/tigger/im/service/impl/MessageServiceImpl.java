@@ -18,13 +18,13 @@ import cn.tigger.im.entity.RoomMessage;
 import cn.tigger.im.entity.Session;
 import cn.tigger.im.enums.SessionType;
 import cn.tigger.im.service.MessageService;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import lombok.AllArgsConstructor;
+import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.function.BiConsumer;
+import java.util.Objects;
 
 /**
  * 单聊记录(Message)表服务实现类
@@ -48,49 +48,62 @@ public class MessageServiceImpl extends ServiceImpl<MessageDao, Message> impleme
     @Override
     public void sendMessage(SendMessageDTO sendMessageDTO) {
 
-        // 查询会话id
-        Session session = Session.builder().build().selectById(sendMessageDTO.getSessionId());
-
-        if (null == session) {
-            throw new ResException(ErrorEnums.SESSION_ERROR);
-        }
-
-        // 更新会话的最近msgId
-        BiConsumer<Long, Long> updateLastMsgInvoker = (it1, it2) -> {
-            Session.builder().id(it1).lastMsgId(it2).build().updateById();
-        };
-
+        sendMessageDTO.valid();
 
         // 插入消息
         Long msgId;
-        Long sessionId = session.getId();
-        SessionType sessionType = SessionType.validCode(session.getSessionType());
+
+        SessionType sessionType = SessionType.validCode(sendMessageDTO.getSessionType());
         switch (sessionType) {
             case FRIEND:
+                // 查询会话id
+                List<Session> sessions = sessionDao.selectSessionIdsByFriend(UserUtil.getId(), Long.valueOf(sendMessageDTO.getContactId()), sendMessageDTO.getSessionType());
+                Long senderSessionId = Objects.equals(sessions.get(0).getUserId(), UserUtil.getId()) ? sessions.get(0).getId() : sessions.get(1).getId();
+                Long reveiverSessionId = Objects.equals(sessions.get(0).getUserId(), UserUtil.getId()) ? sessions.get(1).getId() : sessions.get(0).getId();
+
+                int sessionSize = 2;
+                if (CollectionUtils.isEmpty(sessions) || sessions.size() != sessionSize) {
+                    throw new ResException(ErrorEnums.SESSION_ERROR);
+                }
+
                 Message message = new Message();
                 BeanUtil.copyProperties(sendMessageDTO, message);
-                message.setSessionId(sessionId);
+                message.setSessionId(reveiverSessionId);
                 message.setSender(UserUtil.getId());
                 this.baseMapper.insert(message);
+                //
                 msgId = message.getId();
+                // 修改最近会话的最后一条消息id
+                for (Session session : sessions) {
+                    Session.builder().id(session.getId()).lastMsgId(msgId).build().updateById();
+                    Session.builder().id(session.getId()).lastMsgId(msgId).build().updateById();
+                }
+
+
+                // 推送socket
                 ReceiverMessageEventData receiverMessageEventData = new ReceiverMessageEventData();
                 BeanUtil.copyProperties(message, receiverMessageEventData);
                 receiverMessageEventData.setMsgId(msgId.toString());
-                updateLastMsgInvoker.accept(sessionId, msgId);
-                SocketClient.friendMessagePush(UserUtil.getId(), Long.valueOf(sendMessageDTO.getContactId()), receiverMessageEventData);
+                receiverMessageEventData.setMsgToken(sendMessageDTO.getMsgToken());
+                SocketClient.friendMessagePush(UserUtil.getId(), Long.valueOf(sendMessageDTO.getContactId()), senderSessionId, reveiverSessionId, receiverMessageEventData);
                 break;
             case CHAT_ROOM:
                 RoomMessage roomMessage = new RoomMessage();
                 BeanUtil.copyProperties(sendMessageDTO, roomMessage);
-                roomMessage.setSessionId(sessionId);
                 roomMessage.setRoomId(Long.valueOf(sendMessageDTO.getContactId()));
                 roomMessage.setSender(UserUtil.getId());
                 roomMessage.insert();
+
+                //
                 msgId = roomMessage.getId();
+                // 更新所有加入群的群成员对群的会话id的最后一条消息id
+                sessionDao.updateLastMsgIdByRoomId(roomMessage.getRoomId(), msgId);
+
+                // 推送socket
                 ReceiverGroupMessageEventData receiverGroupMessageEventData = new ReceiverGroupMessageEventData();
                 BeanUtil.copyProperties(roomMessage, receiverGroupMessageEventData);
                 receiverGroupMessageEventData.setMsgId(msgId.toString());
-                updateLastMsgInvoker.accept(sessionId, msgId);
+                receiverGroupMessageEventData.setMsgToken(sendMessageDTO.getMsgToken());
                 SocketClient.roomMessagePush(roomMessage.getRoomId(), receiverGroupMessageEventData);
                 break;
             default:

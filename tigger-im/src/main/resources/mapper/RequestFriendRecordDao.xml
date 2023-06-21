@@ -14,7 +14,7 @@
     <select id="selectAddFriendReqs" resultType="cn.tigger.im.domain.friend.AddFriendReqVO">
         SELECT rfr.id,
                u.id        AS contact_id,
-               u.user_name AS contact_name,
+               u.username AS contact_name,
                u.avatar,
                rfr.status,
                rfr.verifiy
