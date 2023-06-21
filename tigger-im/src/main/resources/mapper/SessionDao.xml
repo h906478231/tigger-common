@@ -21,7 +21,7 @@
                         if(s.session_type = 1, u.avatar, cr.avatar)                     AS avatar,
                         if(s.session_type = 1, f.remark, rm.remark)                     AS remark,
                         if(s.session_type = 1, m.content, rmm.content)                  AS content,
-                        if(s.session_type = 1, m.msg_type, rmm.msg_type)                AS message_type,
+                        if(s.session_type = 1, m.message_type, rmm.message_type)                AS message_type,
                         if(s.session_type = 1, m.sender, rmm.room_id)                   AS last_msg_send_user_id,
                         (select username from im_user where id = last_msg_send_user_id) AS last_msg_send_user_name,
                         if(s.session_type = 1, m.create_time, rmm.create_time)          AS last_msg_time,

@@ -15,7 +15,7 @@
         SELECT
         m.id AS msg_id,
         m.content,
-        m.msg_type AS message_type,
+        m.message_type,
         m.sender,
         m.create_time AS send_time,
         u.user_id AS sender,
