@@ -31,7 +31,7 @@
     <select id="selectRoomMembersByRoomIdExcluedSelf" resultType="cn.tigger.im.domain.vo.RoomMemberVO">
         SELECT u.id                                                                               AS contact_id,
                u.username                                                                         AS contact_name,
-               cr.avatar,
+               u.avatar,
                rm.remark                                                                          AS remark,
                if(rm.member_type = ${@cn.tigger.im.enums.RoomMemberType@OWNER.code}, TRUE, FALSE) AS master_flag
         FROM im_chat_room cr
