@@ -3,6 +3,7 @@ package cn.tigger.im.service.impl;
 import cn.hutool.core.bean.BeanUtil;
 import cn.tigger.im.common.ErrorEnums;
 import cn.tigger.im.core.exception.ResException;
+import cn.tigger.im.core.utils.MessageUtil;
 import cn.tigger.im.core.utils.UserUtil;
 import cn.tigger.im.core.ws.SocketClient;
 import cn.tigger.im.core.ws.event.ReceiverGroupMessageEventData;
@@ -23,6 +24,7 @@ import lombok.AllArgsConstructor;
 import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
@@ -37,12 +39,21 @@ import java.util.Objects;
 public class MessageServiceImpl extends ServiceImpl<MessageDao, Message> implements MessageService {
 
     private final SessionDao sessionDao;
+    private final MessageUtil messageUtil;
 
 
     @Override
     public List<MessageVO> messageList(GetMessageDTO getMessageDTO) {
-        List<Long> sessionIds = sessionDao.selectSessionIds(new ContactSessionIdQueryModel(UserUtil.getId(), Long.valueOf(getMessageDTO.getContactId()), getMessageDTO.getSessionType()));
-        return this.baseMapper.selectMessages(sessionIds);
+        SessionType sessionType = SessionType.validCode(getMessageDTO.getSessionType());
+        if (SessionType.FRIEND == sessionType) {
+            List<Long> sessionIds = sessionDao.selectSessionIds(new ContactSessionIdQueryModel(UserUtil.getId(), Long.valueOf(getMessageDTO.getContactId()), getMessageDTO.getSessionType()));
+            return this.baseMapper.selectFriendMessages(sessionIds, getMessageDTO.getSessionType());
+        }
+        if (SessionType.CHAT_ROOM == sessionType) {
+            Long roomId = Long.valueOf(getMessageDTO.getContactId());
+            return this.baseMapper.selectRoomMessages(roomId);
+        }
+        throw new ResException(ErrorEnums.SESSION_ERROR);
     }
 
     @Override
@@ -98,6 +109,9 @@ public class MessageServiceImpl extends ServiceImpl<MessageDao, Message> impleme
                 msgId = roomMessage.getId();
                 // 更新所有加入群的群成员对群的会话id的最后一条消息id
                 sessionDao.updateLastMsgIdByRoomId(roomMessage.getRoomId(), msgId);
+
+                // 未读处理
+                messageUtil.receiverRoomMessage(String.valueOf(roomMessage.getRoomId()), UserUtil.getId().toString());
 
                 // 推送socket
                 ReceiverGroupMessageEventData receiverGroupMessageEventData = new ReceiverGroupMessageEventData();

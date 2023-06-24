@@ -11,9 +11,9 @@
         <result property="sessionId" column="session_id" jdbcType="INTEGER"/>
         <result property="readFlag" column="read_flag" jdbcType="INTEGER"/>
     </resultMap>
-    <select id="selectMessages" resultType="cn.tigger.im.domain.message.MessageVO">
-        SELECT
-        m.id AS msg_id,
+    <sql id="messageParamSql">
+        m.id
+        AS msg_id,
         m.content,
         m.message_type,
         m.sender,
@@ -21,12 +21,23 @@
         u.user_id AS sender,
         u.contact_id AS receiver,
         m.read_flag
+    </sql>
+    <select id="selectFriendMessages" resultType="cn.tigger.im.domain.message.MessageVO">
+        SELECT
+        <include refid="messageParamSql"/>
         FROM im_message m
         LEFT JOIN im_session u ON u.id = m.session_id
         WHERE session_id IN
         <foreach collection="sessionIds" item="id" open="(" separator="," close=")">
             #{id}
         </foreach>
+    </select>
+    <select id="selectRoomMessages" resultType="cn.tigger.im.domain.message.MessageVO">
+        SELECT
+        <include refid="messageParamSql"/>
+        FROM im_room_message m
+        LEFT JOIN im_session u ON u.id = m.session_id
+        WHERE m.room_id = #{roomId}
     </select>
 
 </mapper>

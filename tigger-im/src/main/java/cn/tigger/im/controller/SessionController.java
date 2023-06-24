@@ -4,6 +4,7 @@ package cn.tigger.im.controller;
 import cn.tigger.im.domain.session.CreateSessionDTO;
 import cn.tigger.im.domain.session.UpdateRemarkDTO;
 import cn.tigger.im.domain.session.UpdateSessionStatusDTO;
+import cn.tigger.im.domain.session.UpdateUnReadDTO;
 import cn.tigger.im.domain.vo.ContactSessionMessageVO;
 import cn.tigger.im.service.SessionService;
 import com.baomidou.mybatisplus.extension.api.ApiController;
@@ -45,6 +46,11 @@ public class SessionController extends ApiController {
     @PutMapping("/changeRemark")
     public R<String> changeRemark(@Validated @RequestBody UpdateRemarkDTO updateDTO) {
         sessionService.changeRemark(updateDTO);
+        return success("ok");
+    }
+    @PutMapping("/clearUnRead")
+    public R<String> clearUnRead(@Validated @RequestBody UpdateUnReadDTO updateDTO) {
+        sessionService.clearUnRead(updateDTO);
         return success("ok");
     }
 

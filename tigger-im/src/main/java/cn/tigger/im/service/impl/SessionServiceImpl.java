@@ -3,10 +3,12 @@ package cn.tigger.im.service.impl;
 import cn.tigger.im.common.BooleanFlag;
 import cn.tigger.im.common.ErrorEnums;
 import cn.tigger.im.core.exception.ResException;
+import cn.tigger.im.core.utils.MessageUtil;
 import cn.tigger.im.core.utils.UserUtil;
 import cn.tigger.im.dao.SessionDao;
 import cn.tigger.im.domain.session.UpdateRemarkDTO;
 import cn.tigger.im.domain.session.UpdateSessionStatusDTO;
+import cn.tigger.im.domain.session.UpdateUnReadDTO;
 import cn.tigger.im.domain.vo.ContactSessionMessageVO;
 import cn.tigger.im.entity.Friend;
 import cn.tigger.im.entity.RoomMember;
@@ -16,6 +18,7 @@ import cn.tigger.im.service.SessionService;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -26,8 +29,11 @@ import java.util.List;
  * @author tigger
  * @since 2023-06-08 16:09:39
  */
+@AllArgsConstructor
 @Service("imSessionService")
 public class SessionServiceImpl extends ServiceImpl<SessionDao, Session> implements SessionService {
+
+    private final MessageUtil messageUtil;
 
     @Override
     public void deleteSession(Long userId, Long contactId) {
@@ -50,7 +56,14 @@ public class SessionServiceImpl extends ServiceImpl<SessionDao, Session> impleme
     @Override
     public List<ContactSessionMessageVO> recentMsgList() {
         // FIXME: 2023/6/16 这里要根据sessionid分组，mysql8 的sql_mod 不支持， 默认属性“sql_mode = only_full_group_by”
-        return this.baseMapper.selectLastContactSessionList(UserUtil.getId());
+        List<ContactSessionMessageVO> contactSessionMessages = this.baseMapper.selectLastContactSessionList(UserUtil.getId());
+        // 处理查询未读数
+        contactSessionMessages.forEach(contactSessionMessageVO -> {
+            // 1.查询未读数
+//            Map<> messageOffsets = messageUtil.getAllMessageOffset();
+//            contactSessionMessages.setUnReadCount(unReadCount);
+        });
+        return contactSessionMessages;
     }
 
     @Override
@@ -105,6 +118,19 @@ public class SessionServiceImpl extends ServiceImpl<SessionDao, Session> impleme
             default:
                 throw new ResException(ErrorEnums.SYS_ERROR);
         }
+    }
+
+    @Override
+    public void clearUnRead(UpdateUnReadDTO updateDTO) {
+        // 1.根据会话id查询联系人id
+        Session session = Session.builder()
+                .id(Long.valueOf(updateDTO.getSessionId()))
+                .build()
+                .selectById();
+        // TODO: 2023/6/24 好友的还未处理
+        Long contactId = session.getContactId();
+        // 2.根据会话类型更新未读数
+        messageUtil.activeSession(contactId.toString(), UserUtil.getId().toString());
     }
 
 

@@ -10,9 +10,13 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.ApplicationContextAware;
 import org.springframework.data.redis.core.*;
+import org.springframework.data.redis.core.script.DefaultRedisScript;
+import org.springframework.data.redis.core.script.RedisScript;
 import org.springframework.stereotype.Component;
 
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
 
@@ -157,6 +161,46 @@ public class RedisApi implements ApplicationContextAware, InitializingBean {
     public Long getExpire(String key) {
         return stringRedisTemplate.getExpire(key, TimeUnit.SECONDS);
     }
+
+
+    // hash increase
+    public Long hIncr(String key, String hashKey, Long delta) {
+        return redisTemplate.opsForHash().increment(key, hashKey, delta);
+    }
+
+    public Long hIncr(String key, String hashKey) {
+        return redisTemplate.opsForHash().increment(key, hashKey, 1L);
+    }
+
+
+
+    // hash get
+    public Object hGet(String key, String hashKey) {
+        return redisTemplate.opsForHash().get(key, hashKey);
+    }
+
+    // hash set
+    public void hSet(String key, String hashKey, Object value) {
+        redisTemplate.opsForHash().put(key, hashKey, value);
+    }
+
+    /**
+     * -- 定义Lua脚本
+     * local value = redis.call('GET', 'key1')
+     * redis.call('SET', 'key2', value)
+     * <p>
+     * -- 调用Lua脚本
+     * redis-cli --eval script.lua
+     *
+     * @param script
+     * @param keys
+     * @param args
+     * @return
+     */
+    public <T> T executeScript(RedisScript<T> script, List<String> keys, Object... args) {
+        return (T) redisTemplate.execute(script, keys, args);
+    }
+
 
     /**
      * scan 扫描,默认单词扫描1000条数据
