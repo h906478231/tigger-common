@@ -17,6 +17,7 @@ public enum SocketEventType {
      */
     RECEIVE_FRIEND_MESSAGE(1, "receiveFriendMessage"),
     RECEIVE_GROUP_MESSAGE(2, "receiveGroupMessage"),
+    RECEIVE_SESSION_MESSAGE(3, "receiveSessionMessage"),
     ;
     @Getter
     private final Integer code;

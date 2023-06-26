@@ -1,9 +1,12 @@
 package cn.tigger.im.core.ws;
 
+import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.extra.spring.SpringUtil;
-import cn.tigger.im.core.ws.event.AbstractSocketEventData;
-import cn.tigger.im.core.ws.event.ReceiverGroupMessageEventData;
-import cn.tigger.im.core.ws.event.ReceiverMessageEventData;
+import cn.tigger.im.core.ws.event.res.AbstractSocketEventData;
+import cn.tigger.im.core.ws.event.res.ReceiverGroupMessageEventData;
+import cn.tigger.im.core.ws.event.res.ReceiverMessageEventData;
+import cn.tigger.im.entity.Message;
+import cn.tigger.im.entity.Session;
 import cn.tigger.im.service.GroupMemberService;
 import com.alibaba.fastjson.JSON;
 import com.corundumstudio.socketio.SocketIOClient;
@@ -11,6 +14,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
@@ -56,6 +60,15 @@ public class SocketClient {
         });
     }
 
+    /**
+     * 好友消息推送
+     *
+     * @param userId            用户id
+     * @param friendId          好友id
+     * @param senderSessionId   发送人会话id
+     * @param receiverSessionId 好友会话id
+     * @param data              数据data
+     */
     public static void friendMessagePush(Long userId, Long friendId, Long senderSessionId, Long receiverSessionId, ReceiverMessageEventData data) {
         if (userId == null || friendId == null) {
             log.debug("[推送socket消息] 没有可推送的客户端id列表");
@@ -63,15 +76,15 @@ public class SocketClient {
         }
 
         data.setSessionId(String.valueOf(senderSessionId));
-        emit(SocketEventType.RECEIVE_FRIEND_MESSAGE, userId, data);
+        emit(SocketEventType.RECEIVE_SESSION_MESSAGE, userId, data);
         data.setSessionId(String.valueOf(receiverSessionId));
-        emit(SocketEventType.RECEIVE_FRIEND_MESSAGE, friendId, data);
+        emit(SocketEventType.RECEIVE_SESSION_MESSAGE, friendId, data);
     }
 
     /**
      * 群消息推送
      *
-     * @param roomId 群i
+     * @param roomId 群id
      * @param data   数据
      */
     public static void roomMessagePush(Long roomId, ReceiverGroupMessageEventData data) {
@@ -88,8 +101,21 @@ public class SocketClient {
         GroupMemberService memberService = SpringUtil.getBean(GroupMemberService.class);
         memberService.listOnlineMemberIdByRoomId(roomId).forEach(memberId -> {
             if (onlineClientSet.contains(memberId)) {
-                emit(SocketEventType.RECEIVE_GROUP_MESSAGE, memberId, data);
+                emit(SocketEventType.RECEIVE_SESSION_MESSAGE, memberId, data);
             }
         });
     }
+
+    public static void agreeAddFriendHelloPush(Long userId, Long friendId, List<Session> sessions) {
+        Long senderSessionId = userId.equals(sessions.get(0).getId()) ? sessions.get(0).getId() : sessions.get(1).getId();
+        Long receiverSessionId = userId.equals(sessions.get(0).getId()) ? sessions.get(1).getId() : sessions.get(0).getId();
+
+        Message message = Message.buildAgreeAddFriendMessage(userId, senderSessionId);
+        message.insert();
+        ReceiverMessageEventData receiverMessageEventData = new ReceiverMessageEventData();
+        BeanUtil.copyProperties(message, receiverMessageEventData);
+        receiverMessageEventData.setMsgId(message.getId().toString());
+        friendMessagePush(userId, friendId, senderSessionId, receiverSessionId, receiverMessageEventData);
+    }
+
 }

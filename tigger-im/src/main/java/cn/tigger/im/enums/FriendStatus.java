@@ -27,11 +27,11 @@ public enum FriendStatus {
     /**
      * 被删除
      */
-    BE_DELETE(8),
+    BE_DELETE(8 + NORMAL.code),
     /**
      * 被拉黑
      */
-    BE_BLACK(16),
+    BE_BLACK(16 + NORMAL.code),
     ;
     @Getter
     private final Integer code;

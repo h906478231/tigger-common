@@ -6,8 +6,8 @@ import cn.tigger.im.core.exception.ResException;
 import cn.tigger.im.core.utils.MessageUtil;
 import cn.tigger.im.core.utils.UserUtil;
 import cn.tigger.im.core.ws.SocketClient;
-import cn.tigger.im.core.ws.event.ReceiverGroupMessageEventData;
-import cn.tigger.im.core.ws.event.ReceiverMessageEventData;
+import cn.tigger.im.core.ws.event.res.ReceiverGroupMessageEventData;
+import cn.tigger.im.core.ws.event.res.ReceiverMessageEventData;
 import cn.tigger.im.dao.MessageDao;
 import cn.tigger.im.dao.SessionDao;
 import cn.tigger.im.domain.GetMessageDTO;
@@ -19,12 +19,12 @@ import cn.tigger.im.entity.RoomMessage;
 import cn.tigger.im.entity.Session;
 import cn.tigger.im.enums.SessionType;
 import cn.tigger.im.service.MessageService;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import lombok.AllArgsConstructor;
 import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
@@ -123,6 +123,15 @@ public class MessageServiceImpl extends ServiceImpl<MessageDao, Message> impleme
             default:
                 throw new ResException(ErrorEnums.SYS_ERROR);
         }
+    }
+
+    @Override
+    public void readMessage(List<String> idList, String contactId) {
+        boolean update = Message.builder().build().update(
+                new LambdaUpdateWrapper<Message>()
+                        .set(Message::getReadFlag, true)
+                        .in(Message::getId, idList)
+        );
     }
 
 

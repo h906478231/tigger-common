@@ -27,5 +27,8 @@ public interface MessageService extends IService<Message> {
      * @param sendMessageDTO 发送消息DTO
      */
     void sendMessage(SendMessageDTO sendMessageDTO);
+
+    void readMessage(List<String> idList, String contactId);
+
 }
 

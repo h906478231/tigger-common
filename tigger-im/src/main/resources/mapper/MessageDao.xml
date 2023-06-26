@@ -18,15 +18,15 @@
         m.message_type,
         m.sender,
         m.create_time AS send_time,
-        u.user_id AS sender,
-        u.contact_id AS receiver,
+        s.user_id AS sender,
+        s.contact_id AS receiver,
         m.read_flag
     </sql>
     <select id="selectFriendMessages" resultType="cn.tigger.im.domain.message.MessageVO">
         SELECT
         <include refid="messageParamSql"/>
         FROM im_message m
-        LEFT JOIN im_session u ON u.id = m.session_id
+        LEFT JOIN im_session s ON s.id = m.session_id
         WHERE session_id IN
         <foreach collection="sessionIds" item="id" open="(" separator="," close=")">
             #{id}
@@ -36,7 +36,7 @@
         SELECT
         <include refid="messageParamSql"/>
         FROM im_room_message m
-        LEFT JOIN im_session u ON u.id = m.session_id
+        LEFT JOIN im_session s ON s.id = m.session_id
         WHERE m.room_id = #{roomId}
     </select>
 

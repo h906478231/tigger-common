@@ -1,5 +1,6 @@
-package cn.tigger.im.core.ws.event;
+package cn.tigger.im.core.ws.event.res;
 
+import cn.tigger.im.enums.SessionType;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -15,7 +16,7 @@ import lombok.NoArgsConstructor;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-public class ReceiverMessageEventData extends AbstractSocketEventData {
+public class ReceiverMessageEventData extends AbstractMessageEventData {
     /**
      * 消息id
      * 这里给前端要给字符串,否则精度有问题
@@ -40,4 +41,8 @@ public class ReceiverMessageEventData extends AbstractSocketEventData {
     private String msgToken;
 
 
+    @Override
+    public Integer getSessionType() {
+        return SessionType.FRIEND.getCode();
+    }
 }

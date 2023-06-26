@@ -57,8 +57,8 @@ public class FriendController extends ApiController {
         return success("ok");
     }
 
-    @DeleteMapping("/delete/{contactId}")
-    public R<String> deleteFriend(@Valid @PathVariable(name = "contactId") String contactId) {
+    @DeleteMapping("/delete")
+    public R<String> deleteFriend(@Valid @RequestParam(name = "contactId") String contactId) {
         this.userService.deleteFriend(contactId);
         return success("ok");
     }

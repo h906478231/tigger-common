@@ -1,5 +1,6 @@
-package cn.tigger.im.core.ws.event;
+package cn.tigger.im.core.ws.event.res;
 
+import cn.tigger.im.enums.SessionType;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -23,5 +24,9 @@ public class ReceiverGroupMessageEventData extends ReceiverMessageEventData {
      */
     private String roomId;
 
+    @Override
+    public Integer getSessionType() {
+        return SessionType.CHAT_ROOM.getCode();
+    }
 
 }

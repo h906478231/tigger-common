@@ -3,10 +3,12 @@ package cn.tigger.im.service.impl;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.crypto.digest.DigestUtil;
 import cn.hutool.json.JSONUtil;
+import cn.tigger.im.common.ErrorEnums;
 import cn.tigger.im.core.exception.LoginException;
 import cn.tigger.im.core.exception.ResException;
 import cn.tigger.im.core.loggger.FriendLog;
 import cn.tigger.im.core.utils.UserUtil;
+import cn.tigger.im.core.ws.SocketClient;
 import cn.tigger.im.dao.RequestFriendRecordDao;
 import cn.tigger.im.dao.UserDao;
 import cn.tigger.im.domain.UserInfoVO;
@@ -19,18 +21,18 @@ import cn.tigger.im.domain.model.LoginUser;
 import cn.tigger.im.domain.user.UserRegisterDTO;
 import cn.tigger.im.domain.vo.ContactVO;
 import cn.tigger.im.domain.vo.SearchFriendVO;
-import cn.tigger.im.entity.Friend;
-import cn.tigger.im.entity.RequestFriendRecord;
-import cn.tigger.im.entity.User;
+import cn.tigger.im.entity.*;
 import cn.tigger.im.enums.AddFriendReqStatus;
 import cn.tigger.im.enums.FriendStatus;
 import cn.tigger.im.service.FriendService;
 import cn.tigger.im.service.SessionService;
 import cn.tigger.im.service.UserService;
+import com.alibaba.druid.wall.violation.ErrorCode;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -149,6 +151,23 @@ public class UserServiceImpl extends ServiceImpl<UserDao, User> implements UserS
 
         // 2.添加对方为好友
         friendService.addFriend(requestFriendRecord.getUserId(), requestFriendRecord.getFriendId());
+
+        // 3.推送验证消息
+        // 3.1 保存消息
+
+        // 3.2 推送
+        List<Session> sessions = sessionService.list(
+                new LambdaQueryWrapper<Session>()
+                        .and(i -> i.eq(Session::getUserId, requestFriendRecord.getUserId())
+                                .eq(Session::getContactId, requestFriendRecord.getFriendId())
+                                .or(j -> j.eq(Session::getUserId, requestFriendRecord.getFriendId())
+                                        .eq(Session::getContactId, requestFriendRecord.getUserId()))
+                        )
+        );
+        if (CollectionUtils.isEmpty(sessions) || sessions.size() != 2) {
+            throw new ResException(ErrorEnums.SESSION_ERROR);
+        }
+        SocketClient.agreeAddFriendHelloPush(requestFriendRecord.getUserId(), requestFriendRecord.getFriendId(), sessions);
     }
 
     @Transactional(rollbackFor = Exception.class)

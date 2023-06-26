@@ -1,22 +1,30 @@
 package cn.tigger.im.core.ws;
 
+import cn.tigger.im.core.ws.event.req.ReadMessageEventData;
 import com.corundumstudio.socketio.AckRequest;
 import com.corundumstudio.socketio.SocketIOClient;
 import com.corundumstudio.socketio.annotation.OnConnect;
 import com.corundumstudio.socketio.annotation.OnDisconnect;
 import com.corundumstudio.socketio.annotation.OnEvent;
+import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
 import java.util.Iterator;
 import java.util.Map;
 
+/**
+ * socket 接收处理类
+ *
+ * @author tigger
+ */
 @Slf4j
 @Component
+@AllArgsConstructor
 public class SocketIOHandler {
     private static final String USER_ID = "userId";
 
-    private SocketClient clients;
+    private final SocketService service;
 
 
     /**
@@ -56,12 +64,18 @@ public class SocketIOHandler {
      */
     @OnEvent("chatEvent")
     public void eventHandle(SocketIOClient client, AckRequest ackRequest, Object message) {
-        log.info("收到chatEvent事件，sessionId: {}, message:{}", client.getSessionId(), message);
-        Map<String, SocketIOClient> userClient = SocketClient.getUserClient("79");
-        Iterator<Map.Entry<String, SocketIOClient>> iterator = userClient.entrySet().iterator();
-        while (iterator.hasNext()) {
-            Map.Entry<String, SocketIOClient> next = iterator.next();
-            next.getValue().sendEvent("chatEvent", message);
-        }
+//        log.info("收到chatEvent事件，sessionId: {}, message:{}", client.getSessionId(), message);
+//        Map<String, SocketIOClient> userClient = SocketClient.getUserClient("79");
+//        Iterator<Map.Entry<String, SocketIOClient>> iterator = userClient.entrySet().iterator();
+//        while (iterator.hasNext()) {
+//            Map.Entry<String, SocketIOClient> next = iterator.next();
+//            next.getValue().sendEvent("chatEvent", message);
+//        }
+    }
+
+    @OnEvent("readMessage")
+    public void readMessage(SocketIOClient client, AckRequest ackRequest, ReadMessageEventData data) {
+        log.debug("收到readMessage事件，sessionId: {}, message:{}", client.getSessionId(), data);
+        service.readMessage(data);
     }
 }

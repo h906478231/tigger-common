@@ -32,6 +32,7 @@
                  LEFT JOIN im_user u ON ur.friend_id = u.id
                     left join im_session s on s.contact_id = u.id
         WHERE ur.user_id = #{userId} AND s.session_type = ${@cn.tigger.im.enums.SessionType@FRIEND.code}
+        AND ur.status <![CDATA[&]]> 1 = 1
     </select>
 
 </mapper>
