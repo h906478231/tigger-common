@@ -19,7 +19,8 @@ public enum ErrorEnums implements IErrorCode {
     NOT_LOGIN(401, "请先登录"),
     PARAM_ERROR(801, "参数缺失"),
     SESSION_ERROR(802, "会话异常"),
-    ;
+    USER_NOT_EXIST(803, "用户不存在"),
+    ILLEGAL_REQUEST(500, "非法请求");
     @Getter
     private final long bizCode;
     @Getter

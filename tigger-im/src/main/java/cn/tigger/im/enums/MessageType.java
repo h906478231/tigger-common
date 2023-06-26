@@ -51,7 +51,9 @@ public enum MessageType {
     /**
      * 系统消息 - 群成员邀请
      */
-    SYSTEM_INVITE_ROOM_MEMBER(99, SysMessageType.INVITE.getCode()),
+    SYSTEM_INVITE_ROOM_MEMBER(100, SysMessageType.INVITE.getCode()),
+    SYSTEM_BE_DELETE_FRIEND(101, SysMessageType.INVITE.getCode()),
+    SYSTEM_BE_BLACK_FRIEND(102, SysMessageType.INVITE.getCode()),
     ;
 
     @Getter

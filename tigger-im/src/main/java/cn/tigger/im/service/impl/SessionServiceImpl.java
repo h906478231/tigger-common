@@ -44,12 +44,12 @@ public class SessionServiceImpl extends ServiceImpl<SessionDao, Session> impleme
                 .build().delete(new LambdaQueryWrapper<Session>()
                 .eq(Session::getUserId, userId)
                 .eq(Session::getContactId, contactId));
-        Session.builder()
-                .sessionType(SessionType.FRIEND.getCode())
-                .build().delete(new LambdaQueryWrapper<Session>()
-                .eq(Session::getUserId, contactId)
-                .eq(Session::getContactId, contactId)
-        );
+//        Session.builder()
+//                .sessionType(SessionType.FRIEND.getCode())
+//                .build().delete(new LambdaQueryWrapper<Session>()
+//                .eq(Session::getUserId, contactId)
+//                .eq(Session::getContactId, contactId)
+//        );
 
     }
 

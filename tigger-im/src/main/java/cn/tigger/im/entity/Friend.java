@@ -66,5 +66,15 @@ public class Friend extends Model<Friend> {
     protected Serializable pkVal() {
         return this.id;
     }
+
+    public boolean isDelete() {
+
+        return FriendStatus.DELETE.getCode().equals(this.status);
+    }
+
+    public boolean isBlack() {
+
+        return FriendStatus.BLACK.getCode().equals(this.status);
+    }
 }
 

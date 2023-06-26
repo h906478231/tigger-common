@@ -27,7 +27,7 @@ public class ReceiverMessageEventData extends AbstractMessageEventData {
 
     private Integer messageType;
 
-    private String sendTime;
+    private Long sendTime;
 
     private String sender;
 

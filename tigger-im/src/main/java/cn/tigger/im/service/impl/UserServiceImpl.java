@@ -101,6 +101,9 @@ public class UserServiceImpl extends ServiceImpl<UserDao, User> implements UserS
     public SearchFriendVO search(SearchDTO searchDTO) {
         User user = this.baseMapper.selectOne(new LambdaQueryWrapper<User>()
                 .eq(User::getPhoneNumber, searchDTO.getPhoneNumber()));
+        if(null == user){
+            throw new ResException(ErrorEnums.USER_NOT_EXIST);
+        }
         return new SearchFriendVO(user);
     }
 

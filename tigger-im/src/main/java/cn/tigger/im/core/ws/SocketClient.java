@@ -2,6 +2,7 @@ package cn.tigger.im.core.ws;
 
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.extra.spring.SpringUtil;
+import cn.tigger.im.core.build.MessageBuilder;
 import cn.tigger.im.core.ws.event.res.AbstractSocketEventData;
 import cn.tigger.im.core.ws.event.res.ReceiverGroupMessageEventData;
 import cn.tigger.im.core.ws.event.res.ReceiverMessageEventData;
@@ -70,15 +71,18 @@ public class SocketClient {
      * @param data              数据data
      */
     public static void friendMessagePush(Long userId, Long friendId, Long senderSessionId, Long receiverSessionId, ReceiverMessageEventData data) {
-        if (userId == null || friendId == null) {
+        if ((userId == null || senderSessionId == null) && (friendId == null || receiverSessionId == null)) {
             log.debug("[推送socket消息] 没有可推送的客户端id列表");
             return;
         }
-
-        data.setSessionId(String.valueOf(senderSessionId));
-        emit(SocketEventType.RECEIVE_SESSION_MESSAGE, userId, data);
-        data.setSessionId(String.valueOf(receiverSessionId));
-        emit(SocketEventType.RECEIVE_SESSION_MESSAGE, friendId, data);
+        if (userId != null) {
+            data.setSessionId(String.valueOf(senderSessionId));
+            emit(SocketEventType.RECEIVE_SESSION_MESSAGE, userId, data);
+        }
+        if (friendId != null) {
+            data.setSessionId(String.valueOf(receiverSessionId));
+            emit(SocketEventType.RECEIVE_SESSION_MESSAGE, friendId, data);
+        }
     }
 
     /**
@@ -110,10 +114,12 @@ public class SocketClient {
         Long senderSessionId = userId.equals(sessions.get(0).getId()) ? sessions.get(0).getId() : sessions.get(1).getId();
         Long receiverSessionId = userId.equals(sessions.get(0).getId()) ? sessions.get(1).getId() : sessions.get(0).getId();
 
-        Message message = Message.buildAgreeAddFriendMessage(userId, senderSessionId);
+
+        Message message = MessageBuilder.builder().agreeAddFriendMessage(userId, senderSessionId).build();
         message.insert();
         ReceiverMessageEventData receiverMessageEventData = new ReceiverMessageEventData();
         BeanUtil.copyProperties(message, receiverMessageEventData);
+        receiverMessageEventData.setSendTime(message.getCreateTime().getTime() / 1000L);
         receiverMessageEventData.setMsgId(message.getId().toString());
         friendMessagePush(userId, friendId, senderSessionId, receiverSessionId, receiverMessageEventData);
     }

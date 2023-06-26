@@ -132,14 +132,11 @@ public class FriendServiceImpl extends ServiceImpl<FriendDao, Friend> implements
                         .eq(Friend::getUserId, friend.getUserId())
                         .eq(Friend::getFriendId, friend.getFriendId())
         );
-        if (null == one) {
+        if (null != one) {
+            friend.setId(one.getId());
             FriendLog.info("[添加或更新好友] 添加新的好友记录, friendId: {}", friend.getFriendId());
-            one = Friend.builder()
-                    .userId(friend.getUserId())
-                    .friendId(friend.getFriendId())
-                    .build();
         }
-        this.saveOrUpdate(one);
+        this.saveOrUpdate(friend);
     }
 }
 

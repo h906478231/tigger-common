@@ -2,6 +2,7 @@ package cn.tigger.im.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
 import cn.tigger.im.common.ErrorEnums;
+import cn.tigger.im.core.build.MessageBuilder;
 import cn.tigger.im.core.exception.ResException;
 import cn.tigger.im.core.utils.MessageUtil;
 import cn.tigger.im.core.utils.UserUtil;
@@ -14,11 +15,14 @@ import cn.tigger.im.domain.GetMessageDTO;
 import cn.tigger.im.domain.SendMessageDTO;
 import cn.tigger.im.domain.message.MessageVO;
 import cn.tigger.im.domain.model.ContactSessionIdQueryModel;
+import cn.tigger.im.entity.Friend;
 import cn.tigger.im.entity.Message;
 import cn.tigger.im.entity.RoomMessage;
 import cn.tigger.im.entity.Session;
 import cn.tigger.im.enums.SessionType;
+import cn.tigger.im.service.FriendService;
 import cn.tigger.im.service.MessageService;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import lombok.AllArgsConstructor;
@@ -40,6 +44,7 @@ public class MessageServiceImpl extends ServiceImpl<MessageDao, Message> impleme
 
     private final SessionDao sessionDao;
     private final MessageUtil messageUtil;
+    private final FriendService friendService;
 
 
     @Override
@@ -65,31 +70,68 @@ public class MessageServiceImpl extends ServiceImpl<MessageDao, Message> impleme
         Long msgId;
 
         SessionType sessionType = SessionType.validCode(sendMessageDTO.getSessionType());
+        // TODO: 2023/6/26 非正常好友关系或已经不在群聊
         switch (sessionType) {
             case FRIEND:
+                // 查询好友关系
+                Friend friend = Friend.builder().build().selectOne(
+                        new LambdaQueryWrapper<Friend>()
+                                .eq(Friend::getFriendId, UserUtil.getId())
+                                .eq(Friend::getUserId, Long.valueOf(sendMessageDTO.getContactId()))
+                );
+                if (Objects.isNull(friend)) {
+                    throw new ResException(ErrorEnums.ILLEGAL_REQUEST);
+                }
+                boolean deleteFlag = friend.isDelete();
+                boolean blackFlag = friend.isBlack();
+
                 // 查询会话id
-                List<Session> sessions = sessionDao.selectSessionIdsByFriend(UserUtil.getId(), Long.valueOf(sendMessageDTO.getContactId()), sendMessageDTO.getSessionType());
-                Long senderSessionId = Objects.equals(sessions.get(0).getUserId(), UserUtil.getId()) ? sessions.get(0).getId() : sessions.get(1).getId();
-                Long reveiverSessionId = Objects.equals(sessions.get(0).getUserId(), UserUtil.getId()) ? sessions.get(1).getId() : sessions.get(0).getId();
 
-                int sessionSize = 2;
-                if (CollectionUtils.isEmpty(sessions) || sessions.size() != sessionSize) {
-                    throw new ResException(ErrorEnums.SESSION_ERROR);
+                Long senderSessionId = null;
+                Long reveiverSessionId = null;
+                // TODO: 2023/6/26 非正常好友关系
+                Message message;
+                if (deleteFlag || blackFlag) {
+                    senderSessionId = Session.builder().build().selectOne(
+                            new LambdaQueryWrapper<Session>()
+                                    .eq(Session::getUserId, UserUtil.getId())
+                                    .eq(Session::getContactId, Long.valueOf(sendMessageDTO.getContactId()))
+                                    .eq(Session::getSessionType, sendMessageDTO.getSessionType())
+                    ).getId();
+                    // 保存系统消息
+                    if (deleteFlag) {
+                        message = MessageBuilder.builder().beDeleteMessage(senderSessionId).build();
+                    } else {
+                        message = MessageBuilder.builder().beBlackMessage(senderSessionId).build();
+                    }
+                    message.insert();
+                    msgId = message.getId();
+                    // 更新自己的会话最后一条消息
+                    // 对方把自己拉黑或者删除,自己的会话不会被删除
+                    Session.builder().id(senderSessionId).lastMsgId(msgId).build().updateById();
+                } else {
+                    List<Session> sessions = sessionDao.selectSessionIdsByFriend(UserUtil.getId(), Long.valueOf(sendMessageDTO.getContactId()), sendMessageDTO.getSessionType());
+                    senderSessionId = Objects.equals(sessions.get(0).getUserId(), UserUtil.getId()) ? sessions.get(0).getId() : sessions.get(1).getId();
+                    reveiverSessionId = Objects.equals(sessions.get(0).getUserId(), UserUtil.getId()) ? sessions.get(1).getId() : sessions.get(0).getId();
+
+                    // 正常好友关系session都要具备
+                    int sessionSize = 2;
+                    if (CollectionUtils.isEmpty(sessions) || sessions.size() != sessionSize) {
+                        throw new ResException(ErrorEnums.SESSION_ERROR);
+                    }
+
+                    message = new Message();
+                    BeanUtil.copyProperties(sendMessageDTO, message);
+                    message.setSessionId(senderSessionId);
+                    message.setSender(UserUtil.getId());
+                    this.baseMapper.insert(message);
+                    //
+                    msgId = message.getId();
+                    // 修改最近会话的最后一条消息id
+                    for (Session session : sessions) {
+                        Session.builder().id(session.getId()).lastMsgId(msgId).build().updateById();
+                    }
                 }
-
-                Message message = new Message();
-                BeanUtil.copyProperties(sendMessageDTO, message);
-                message.setSessionId(reveiverSessionId);
-                message.setSender(UserUtil.getId());
-                this.baseMapper.insert(message);
-                //
-                msgId = message.getId();
-                // 修改最近会话的最后一条消息id
-                for (Session session : sessions) {
-                    Session.builder().id(session.getId()).lastMsgId(msgId).build().updateById();
-                    Session.builder().id(session.getId()).lastMsgId(msgId).build().updateById();
-                }
-
 
                 // 推送socket
                 ReceiverMessageEventData receiverMessageEventData = new ReceiverMessageEventData();
@@ -123,6 +165,7 @@ public class MessageServiceImpl extends ServiceImpl<MessageDao, Message> impleme
             default:
                 throw new ResException(ErrorEnums.SYS_ERROR);
         }
+
     }
 
     @Override

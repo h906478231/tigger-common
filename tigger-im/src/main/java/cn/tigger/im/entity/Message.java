@@ -21,7 +21,6 @@ import java.util.Date;
 @AllArgsConstructor
 @TableName("im_message")
 public class Message extends Model<Message> {
-    private static final String AGREE_HELLO_CONTENT = "我通过了你的好友验证请求，现在我们可以开始聊天了";
     /**
      * id
      */
@@ -52,21 +51,7 @@ public class Message extends Model<Message> {
      */
     private Integer readFlag;
 
-    /**
-     * 接受好友申请推送的打招呼消息体
-     *
-     * @param userId          用户id
-     * @param senderSessionId 用户对好友的sessionId
-     */
-    public static Message buildAgreeAddFriendMessage(Long userId, Long senderSessionId) {
-        Message message = new Message();
-        message.setSender(userId);
-        message.setContent(AGREE_HELLO_CONTENT);
-        message.setMessageType(MessageType.TEXT.getCode());
-        message.setCreateTime(new Date());
-        message.setSessionId(senderSessionId);
-        return message;
-    }
+
 
 
     /**
