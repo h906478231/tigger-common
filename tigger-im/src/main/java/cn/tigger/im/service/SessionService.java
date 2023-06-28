@@ -30,5 +30,9 @@ public interface SessionService extends IService<Session> {
     void changeRemark(UpdateRemarkDTO updateDTO);
 
     void clearUnRead(UpdateUnReadDTO updateDTO);
+
+    List<Session> listFriendIgnoreDeleteFlag(Long userId, Long contactId);
+
+    void insertOrUpdateBatch(List<Session> updateSessions);
 }
 

@@ -19,8 +19,10 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import lombok.AllArgsConstructor;
+import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.stereotype.Service;
 
+import java.util.Date;
 import java.util.List;
 
 /**
@@ -127,10 +129,25 @@ public class SessionServiceImpl extends ServiceImpl<SessionDao, Session> impleme
                 .id(Long.valueOf(updateDTO.getSessionId()))
                 .build()
                 .selectById();
-        // TODO: 2023/6/24 好友的还未处理
-        Long contactId = session.getContactId();
         // 2.根据会话类型更新未读数
-        messageUtil.activeSession(contactId.toString(), UserUtil.getId().toString());
+        messageUtil.activeSession(session.getContactId().toString(), UserUtil.getId().toString(), updateDTO.getSessionType());
+    }
+
+    @Override
+    public List<Session> listFriendIgnoreDeleteFlag(Long userId, Long contactId) {
+        return this.baseMapper.selectIgnoreDeleteFlag(userId, contactId, SessionType.FRIEND.getCode());
+    }
+
+    @Override
+    public void insertOrUpdateBatch(List<Session> updateSessions) {
+        if (CollectionUtils.isEmpty(updateSessions)) {
+            return;
+        }
+        Date date = new Date();
+        updateSessions.forEach(it -> {
+            it.setUpdateTime(date);
+        });
+        this.baseMapper.insertOrUpdateBatch(updateSessions);
     }
 
 

@@ -56,6 +56,7 @@ public class RoomMessage extends Model<RoomMessage> {
      * 已读标志, 默认0: 未读
      */
     private Integer readFlag;
+    private String extra;
 
 
     /**

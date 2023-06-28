@@ -14,6 +14,10 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public abstract class AbstractSocketEventData {
+    // 错误code
+    public static final Integer ERROR_CODE = 1;
+    // 成功code
+    public static final Integer SUCCESS_CODE = 0;
 
     private Integer code = 0;
 

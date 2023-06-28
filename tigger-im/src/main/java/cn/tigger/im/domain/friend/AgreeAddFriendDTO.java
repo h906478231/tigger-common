@@ -17,12 +17,8 @@ public class AgreeAddFriendDTO {
     /**
      * 主键id
      */
-    private String id;
+    private Long id;
 
-    /**
-     * 联系人id
-     */
-    private String contactId;
     /**
      * 备注
      */

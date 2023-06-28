@@ -7,6 +7,7 @@ import cn.tigger.im.common.ErrorEnums;
 import cn.tigger.im.core.exception.LoginException;
 import cn.tigger.im.core.exception.ResException;
 import cn.tigger.im.core.loggger.FriendLog;
+import cn.tigger.im.core.utils.MessageUtil;
 import cn.tigger.im.core.utils.UserUtil;
 import cn.tigger.im.core.ws.SocketClient;
 import cn.tigger.im.dao.RequestFriendRecordDao;
@@ -24,10 +25,11 @@ import cn.tigger.im.domain.vo.SearchFriendVO;
 import cn.tigger.im.entity.*;
 import cn.tigger.im.enums.AddFriendReqStatus;
 import cn.tigger.im.enums.FriendStatus;
+import cn.tigger.im.enums.SessionType;
 import cn.tigger.im.service.FriendService;
+import cn.tigger.im.service.MessageService;
 import cn.tigger.im.service.SessionService;
 import cn.tigger.im.service.UserService;
-import com.alibaba.druid.wall.violation.ErrorCode;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import lombok.AllArgsConstructor;
@@ -53,6 +55,8 @@ public class UserServiceImpl extends ServiceImpl<UserDao, User> implements UserS
     private final RequestFriendRecordDao recordDao;
     private final FriendService friendService;
     private final SessionService sessionService;
+    private final MessageUtil messageUtil;
+    private final MessageService messageService;
 
 
     @Override
@@ -101,7 +105,7 @@ public class UserServiceImpl extends ServiceImpl<UserDao, User> implements UserS
     public SearchFriendVO search(SearchDTO searchDTO) {
         User user = this.baseMapper.selectOne(new LambdaQueryWrapper<User>()
                 .eq(User::getPhoneNumber, searchDTO.getPhoneNumber()));
-        if(null == user){
+        if (null == user) {
             throw new ResException(ErrorEnums.USER_NOT_EXIST);
         }
         return new SearchFriendVO(user);
@@ -141,7 +145,6 @@ public class UserServiceImpl extends ServiceImpl<UserDao, User> implements UserS
     public void agreeAddFriend(AgreeAddFriendDTO agreeAddFriendDTO) {
         // 1.修改请求记录状态
         RequestFriendRecord requestFriendRecord = recordDao.selectOne(new LambdaQueryWrapper<RequestFriendRecord>()
-                .eq(RequestFriendRecord::getUserId, agreeAddFriendDTO.getContactId())
                 .eq(RequestFriendRecord::getFriendId, UserUtil.getId())
                 .eq(RequestFriendRecord::getId, agreeAddFriendDTO.getId())
         );
@@ -173,6 +176,16 @@ public class UserServiceImpl extends ServiceImpl<UserDao, User> implements UserS
         SocketClient.agreeAddFriendHelloPush(requestFriendRecord.getUserId(), requestFriendRecord.getFriendId(), sessions);
     }
 
+
+    @Override
+    public void refuseAddFriend(AgreeAddFriendDTO agreeAddFriendDTO) {
+        RequestFriendRecord requestFriendRecord = new RequestFriendRecord();
+        requestFriendRecord.setId(agreeAddFriendDTO.getId());
+        requestFriendRecord.setStatus(AddFriendReqStatus.REJECT.getStatus());
+        recordDao.updateById(requestFriendRecord);
+    }
+
+
     @Transactional(rollbackFor = Exception.class)
     @Override
     public void deleteFriend(String contactId) {
@@ -180,6 +193,8 @@ public class UserServiceImpl extends ServiceImpl<UserDao, User> implements UserS
         friendService.deleteFriend(UserUtil.getId(), Long.valueOf(contactId));
         // 2.删除会话关系
         sessionService.deleteSession(UserUtil.getId(), Long.valueOf(contactId));
+        // 4.删除未读
+        messageUtil.activeSession(contactId, UserUtil.getId().toString(), SessionType.CHAT_ROOM.getCode());
     }
 
     @Override

@@ -4,6 +4,9 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import javax.validation.constraints.NotBlank;
+import javax.validation.constraints.NotNull;
+
 /**
  * 更新未读DTO
  *
@@ -18,5 +21,11 @@ public class UpdateUnReadDTO {
     /**
      * 会话id
      */
+    @NotBlank
     private String sessionId;
+    /**
+     * 会话类型
+     */
+    @NotNull
+    private Integer sessionType;
 }

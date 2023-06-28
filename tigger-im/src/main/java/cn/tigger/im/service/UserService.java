@@ -37,9 +37,13 @@ public interface UserService extends IService<User> {
 
     void agreeAddFriend(AgreeAddFriendDTO agreeAddFriendDTO);
 
+    void refuseAddFriend(AgreeAddFriendDTO agreeAddFriendDTO);
+
     void deleteFriend(String contactId);
 
 
     void register(UserRegisterDTO registerDTO);
+
+
 }
 

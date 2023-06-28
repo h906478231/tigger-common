@@ -2,12 +2,14 @@ package cn.tigger.im.core.ws;
 
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.extra.spring.SpringUtil;
+import cn.hutool.json.JSONUtil;
 import cn.tigger.im.core.build.MessageBuilder;
 import cn.tigger.im.core.ws.event.res.AbstractSocketEventData;
 import cn.tigger.im.core.ws.event.res.ReceiverGroupMessageEventData;
 import cn.tigger.im.core.ws.event.res.ReceiverMessageEventData;
 import cn.tigger.im.entity.Message;
 import cn.tigger.im.entity.Session;
+import cn.tigger.im.enums.SessionType;
 import cn.tigger.im.service.GroupMemberService;
 import com.alibaba.fastjson.JSON;
 import com.corundumstudio.socketio.SocketIOClient;
@@ -56,7 +58,7 @@ public class SocketClient {
 
     public static <T extends AbstractSocketEventData> void emit(SocketEventType eventType, Long userId, T data) {
         CLIENT_CONNECT_HOLDER.getOrDefault(userId, new HashMap<>()).forEach((sessionId, client) -> {
-            log.debug("推送socket消息，eventName: {}, userId: {}, data: {}", eventType, userId, data);
+            log.debug("推送socket消息，eventName: {}, userId: {}, data: {}", eventType, userId, JSONUtil.toJsonStr(data));
             client.sendEvent(eventType.getEventName(), JSON.toJSONString(data));
         });
     }
@@ -75,11 +77,11 @@ public class SocketClient {
             log.debug("[推送socket消息] 没有可推送的客户端id列表");
             return;
         }
-        if (userId != null) {
+        if (userId != null && senderSessionId != null) {
             data.setSessionId(String.valueOf(senderSessionId));
             emit(SocketEventType.RECEIVE_SESSION_MESSAGE, userId, data);
         }
-        if (friendId != null) {
+        if (friendId != null && receiverSessionId != null) {
             data.setSessionId(String.valueOf(receiverSessionId));
             emit(SocketEventType.RECEIVE_SESSION_MESSAGE, friendId, data);
         }
@@ -110,6 +112,13 @@ public class SocketClient {
         });
     }
 
+    /**
+     * 推送加好友通过消息
+     *
+     * @param userId   用户id
+     * @param friendId 好友id
+     * @param sessions 会话列表
+     */
     public static void agreeAddFriendHelloPush(Long userId, Long friendId, List<Session> sessions) {
         Long senderSessionId = userId.equals(sessions.get(0).getId()) ? sessions.get(0).getId() : sessions.get(1).getId();
         Long receiverSessionId = userId.equals(sessions.get(0).getId()) ? sessions.get(1).getId() : sessions.get(0).getId();

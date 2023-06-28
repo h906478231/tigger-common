@@ -15,7 +15,22 @@ import java.util.List;
  * @since 2023-06-08 16:09:38
  */
 public interface SessionDao extends BaseMapper<Session> {
+    /**
+     * 批量新增数据（MyBatis原生foreach方法）
+     *
+     * @param entities List<ImSession> 实例对象列表
+     * @return 影响行数
+     */
+    int insertBatch(@Param("entities") List<Session> entities);
 
+    /**
+     * 批量新增或按主键更新数据（MyBatis原生foreach方法）
+     *
+     * @param entities List<ImSession> 实例对象列表
+     * @return 影响行数
+     * @throws org.springframework.jdbc.BadSqlGrammarException 入参是空List的时候会抛SQL语句错误的异常，请自行校验入参
+     */
+    int insertOrUpdateBatch(@Param("entities") List<Session> entities);
 
     List<ContactSessionMessageVO> selectLastContactSessionList(@Param("userId") Long userId);
 
@@ -36,5 +51,7 @@ public interface SessionDao extends BaseMapper<Session> {
     void updateLastMsgIdByRoomId(@Param("roomId") Long roomId, @Param("msgId") Long msgId);
 
     List<Session> selectSessionIdsByFriend(@Param("userId") Long userId, @Param("contactId") Long contactId, @Param("sessionType") Integer sessionType);
+
+    List<Session> selectIgnoreDeleteFlag(@Param("userId") Long userId, @Param("contactId") Long contactId, @Param("sessionType") Integer sessionType);
 }
 

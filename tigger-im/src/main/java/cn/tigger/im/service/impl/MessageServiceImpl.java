@@ -7,6 +7,7 @@ import cn.tigger.im.core.exception.ResException;
 import cn.tigger.im.core.utils.MessageUtil;
 import cn.tigger.im.core.utils.UserUtil;
 import cn.tigger.im.core.ws.SocketClient;
+import cn.tigger.im.core.ws.event.res.AbstractSocketEventData;
 import cn.tigger.im.core.ws.event.res.ReceiverGroupMessageEventData;
 import cn.tigger.im.core.ws.event.res.ReceiverMessageEventData;
 import cn.tigger.im.dao.MessageDao;
@@ -19,6 +20,7 @@ import cn.tigger.im.entity.Friend;
 import cn.tigger.im.entity.Message;
 import cn.tigger.im.entity.RoomMessage;
 import cn.tigger.im.entity.Session;
+import cn.tigger.im.enums.MessageStatus;
 import cn.tigger.im.enums.SessionType;
 import cn.tigger.im.service.FriendService;
 import cn.tigger.im.service.MessageService;
@@ -29,6 +31,8 @@ import lombok.AllArgsConstructor;
 import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 import java.util.Objects;
 
@@ -73,72 +77,7 @@ public class MessageServiceImpl extends ServiceImpl<MessageDao, Message> impleme
         // TODO: 2023/6/26 非正常好友关系或已经不在群聊
         switch (sessionType) {
             case FRIEND:
-                // 查询好友关系
-                Friend friend = Friend.builder().build().selectOne(
-                        new LambdaQueryWrapper<Friend>()
-                                .eq(Friend::getFriendId, UserUtil.getId())
-                                .eq(Friend::getUserId, Long.valueOf(sendMessageDTO.getContactId()))
-                );
-                if (Objects.isNull(friend)) {
-                    throw new ResException(ErrorEnums.ILLEGAL_REQUEST);
-                }
-                boolean deleteFlag = friend.isDelete();
-                boolean blackFlag = friend.isBlack();
-
-                // 查询会话id
-
-                Long senderSessionId = null;
-                Long reveiverSessionId = null;
-                // TODO: 2023/6/26 非正常好友关系
-                Message message;
-                if (deleteFlag || blackFlag) {
-                    senderSessionId = Session.builder().build().selectOne(
-                            new LambdaQueryWrapper<Session>()
-                                    .eq(Session::getUserId, UserUtil.getId())
-                                    .eq(Session::getContactId, Long.valueOf(sendMessageDTO.getContactId()))
-                                    .eq(Session::getSessionType, sendMessageDTO.getSessionType())
-                    ).getId();
-                    // 保存系统消息
-                    if (deleteFlag) {
-                        message = MessageBuilder.builder().beDeleteMessage(senderSessionId).build();
-                    } else {
-                        message = MessageBuilder.builder().beBlackMessage(senderSessionId).build();
-                    }
-                    message.insert();
-                    msgId = message.getId();
-                    // 更新自己的会话最后一条消息
-                    // 对方把自己拉黑或者删除,自己的会话不会被删除
-                    Session.builder().id(senderSessionId).lastMsgId(msgId).build().updateById();
-                } else {
-                    List<Session> sessions = sessionDao.selectSessionIdsByFriend(UserUtil.getId(), Long.valueOf(sendMessageDTO.getContactId()), sendMessageDTO.getSessionType());
-                    senderSessionId = Objects.equals(sessions.get(0).getUserId(), UserUtil.getId()) ? sessions.get(0).getId() : sessions.get(1).getId();
-                    reveiverSessionId = Objects.equals(sessions.get(0).getUserId(), UserUtil.getId()) ? sessions.get(1).getId() : sessions.get(0).getId();
-
-                    // 正常好友关系session都要具备
-                    int sessionSize = 2;
-                    if (CollectionUtils.isEmpty(sessions) || sessions.size() != sessionSize) {
-                        throw new ResException(ErrorEnums.SESSION_ERROR);
-                    }
-
-                    message = new Message();
-                    BeanUtil.copyProperties(sendMessageDTO, message);
-                    message.setSessionId(senderSessionId);
-                    message.setSender(UserUtil.getId());
-                    this.baseMapper.insert(message);
-                    //
-                    msgId = message.getId();
-                    // 修改最近会话的最后一条消息id
-                    for (Session session : sessions) {
-                        Session.builder().id(session.getId()).lastMsgId(msgId).build().updateById();
-                    }
-                }
-
-                // 推送socket
-                ReceiverMessageEventData receiverMessageEventData = new ReceiverMessageEventData();
-                BeanUtil.copyProperties(message, receiverMessageEventData);
-                receiverMessageEventData.setMsgId(msgId.toString());
-                receiverMessageEventData.setMsgToken(sendMessageDTO.getMsgToken());
-                SocketClient.friendMessagePush(UserUtil.getId(), Long.valueOf(sendMessageDTO.getContactId()), senderSessionId, reveiverSessionId, receiverMessageEventData);
+                sendFriendMessage(sendMessageDTO);
                 break;
             case CHAT_ROOM:
                 RoomMessage roomMessage = new RoomMessage();
@@ -165,6 +104,104 @@ public class MessageServiceImpl extends ServiceImpl<MessageDao, Message> impleme
             default:
                 throw new ResException(ErrorEnums.SYS_ERROR);
         }
+
+    }
+
+    private void sendFriendMessage(SendMessageDTO sendMessageDTO) {
+
+
+        // 查询好友关系
+        Friend friend = Friend.builder().build().selectOne(
+                new LambdaQueryWrapper<Friend>()
+                        .eq(Friend::getFriendId, UserUtil.getId())
+                        .eq(Friend::getUserId, Long.valueOf(sendMessageDTO.getContactId()))
+        );
+        if (Objects.isNull(friend)) {
+            throw new ResException(ErrorEnums.ILLEGAL_REQUEST);
+        }
+        boolean deleteFlag = friend.isDelete();
+        boolean blackFlag = friend.isBlack();
+
+        ReceiverMessageEventData receiverMessageEventData = new ReceiverMessageEventData();
+
+
+        List<Session> sessions = sessionDao.selectSessionIdsByFriend(UserUtil.getId(), Long.valueOf(sendMessageDTO.getContactId()), sendMessageDTO.getSessionType());
+        Long senderSessionId = null;
+        Long reveiverSessionId = null;
+
+        if (deleteFlag) {
+            senderSessionId = sessions.get(0).getId();
+        } else {
+            senderSessionId = Objects.equals(sessions.get(0).getUserId(), UserUtil.getId()) ? sessions.get(0).getId() : sessions.get(1).getId();
+            reveiverSessionId = Objects.equals(sessions.get(0).getUserId(), UserUtil.getId()) ? sessions.get(1).getId() : sessions.get(0).getId();
+            // 没有删除session都要具备
+            int sessionSize = 2;
+            if (CollectionUtils.isEmpty(sessions) || sessions.size() != sessionSize) {
+                throw new ResException(ErrorEnums.SESSION_ERROR);
+            }
+        }
+
+        Message message = new Message();
+        if (deleteFlag || blackFlag) {
+            message.setStatus(MessageStatus.FAILED.getCode());
+
+        }else{
+            message.setStatus(MessageStatus.SUCCESS.getCode());
+        }
+
+        BeanUtil.copyProperties(sendMessageDTO, message);
+        message.setSessionId(senderSessionId);
+        message.setSender(UserUtil.getId());
+        message.setCreateTime(new Date());
+        this.baseMapper.insert(message);
+        //
+        Long msgId = message.getId();
+        // 修改最近会话的最后一条消息id
+        for (Session session : sessions) {
+            Session.builder().id(session.getId()).lastMsgId(msgId).build().updateById();
+        }
+
+
+        BeanUtil.copyProperties(message, receiverMessageEventData);
+        receiverMessageEventData.setMsgId(msgId.toString());
+        receiverMessageEventData.setMsgToken(sendMessageDTO.getMsgToken());
+        receiverMessageEventData.setSendTime(message.getCreateTime().getTime() / 1000L);
+        SocketClient.friendMessagePush(UserUtil.getId(), Long.valueOf(sendMessageDTO.getContactId()), senderSessionId, reveiverSessionId, receiverMessageEventData);
+        // 没有被拉黑或者删除, 则返回
+        if (!deleteFlag && !blackFlag) {
+            return;
+        }
+
+
+        //
+        receiverMessageEventData = new ReceiverMessageEventData();
+        senderSessionId = Session.builder().build().selectOne(
+                new LambdaQueryWrapper<Session>()
+                        .eq(Session::getUserId, UserUtil.getId())
+                        .eq(Session::getContactId, Long.valueOf(sendMessageDTO.getContactId()))
+                        .eq(Session::getSessionType, sendMessageDTO.getSessionType())
+        ).getId();
+        // 保存系统消息
+        if (deleteFlag) {
+            message = MessageBuilder.builder().beDeleteMessage(senderSessionId).build();
+        } else {
+            message = MessageBuilder.builder().beBlackMessage(senderSessionId).build();
+        }
+        // 系统消息
+        message.setStatus(MessageStatus.SUCCESS.getCode());
+
+        message.insert();
+        msgId = message.getId();
+        // 更新自己的会话最后一条消息
+        // 对方把自己拉黑或者删除,自己的会话不会被删除
+        Session.builder().id(senderSessionId).lastMsgId(msgId).build().updateById();
+
+        // 推送系统消息
+        BeanUtil.copyProperties(message, receiverMessageEventData);
+        receiverMessageEventData.setMsgId(msgId.toString());
+        receiverMessageEventData.setMsgToken(sendMessageDTO.getMsgToken());
+        receiverMessageEventData.setSendTime(message.getCreateTime().getTime() / 1000L);
+        SocketClient.friendMessagePush(UserUtil.getId(), Long.valueOf(sendMessageDTO.getContactId()), senderSessionId, null, receiverMessageEventData);
 
     }
 

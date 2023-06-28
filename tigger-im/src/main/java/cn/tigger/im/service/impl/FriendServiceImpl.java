@@ -63,14 +63,7 @@ public class FriendServiceImpl extends ServiceImpl<FriendDao, Friend> implements
 
 
         // 创建会话
-        List<Session> updateSessions = sessionService.list(
-                new LambdaQueryWrapper<Session>()
-                        .and(i -> i.eq(Session::getUserId, userId)
-                                .eq(Session::getContactId, contactId)
-                                .or(j -> j.eq(Session::getUserId, contactId)
-                                        .eq(Session::getContactId, userId))
-                        )
-        );
+        List<Session> updateSessions = sessionService.listFriendIgnoreDeleteFlag(userId, contactId);
 
         // 不存在会话则创建
         if (CollectionUtils.isEmpty(updateSessions)) {
@@ -91,7 +84,7 @@ public class FriendServiceImpl extends ServiceImpl<FriendDao, Friend> implements
             });
         }
 
-        sessionService.saveOrUpdateBatch(updateSessions);
+        sessionService.insertOrUpdateBatch(updateSessions);
     }
 
     @Override
@@ -103,6 +96,7 @@ public class FriendServiceImpl extends ServiceImpl<FriendDao, Friend> implements
                 .update(
                         new LambdaUpdateWrapper<Friend>()
                                 .set(Friend::getStatus, FriendStatus.DELETE.getCode())
+                                .set(Friend::getRemark, StrUtil.EMPTY)
                                 .eq(Friend::getUserId, userId)
                                 .eq(Friend::getFriendId, contactId)
                 );

@@ -16,8 +16,8 @@ import java.util.Date;
 @Data
 public class MessageBuilder {
     private static final String AGREE_HELLO_CONTENT = "我通过了你的好友验证请求，现在我们可以开始聊天了";
-    private static final String BE_DELETE_CONTENT = "对方已将你删除,你们已不是好友关系";
-    private static final String BE_BLACK_CONTENT = "对方拒收你的消息";
+    private static final String BE_DELETE_CONTENT = "对方开启了联系人验证, 你还不是他(她)的联系人.请先发送联系人验证请求, 对方验证通过后, 才能聊天.";
+    private static final String BE_BLACK_CONTENT = "对方已拒收你的消息";
 
 
     /**
@@ -54,6 +54,7 @@ public class MessageBuilder {
         this.content = BE_DELETE_CONTENT;
         this.messageType = MessageType.SYSTEM_BE_DELETE_FRIEND.getCode();
         this.sessionId = senderSessionId;
+        this.createTime = new Date();
         return this;
     }
 
@@ -61,6 +62,7 @@ public class MessageBuilder {
         this.content = BE_BLACK_CONTENT;
         this.messageType = MessageType.SYSTEM_BE_BLACK_FRIEND.getCode();
         this.sessionId = senderSessionId;
+        this.createTime = new Date();
         return this;
     }
 
@@ -69,6 +71,7 @@ public class MessageBuilder {
         this.content = AGREE_HELLO_CONTENT;
         this.messageType = MessageType.TEXT.getCode();
         this.sessionId = senderSessionId;
+        this.createTime = new Date();
         return this;
     }
 

@@ -14,46 +14,52 @@ public enum MessageType {
     /**
      * 文本
      */
-    TEXT(1, null),
+    TEXT(1, 1),
     /**
      * 图片
      */
-    IMAGE(2, null),
+    IMAGE(2, 2),
     /**
      * 文件
      */
-    FILE(3, null),
+    FILE(3, 3),
     /**
      * 视频
      */
-    VIDEO(4, null),
+    VIDEO(4, 4),
     /**
      * 语音消息
      */
-    VOICE(5, null),
+    VOICE(5, 5),
     /**
      * 名片消息
      */
-    ID_CARD(6, null),
+    ID_CARD(6, 6),
     /**
      * 小程序
      */
-    MINI_PROGRAM(7, null),
+    MINI_PROGRAM(7, 7),
     /**
      * 链接
      */
-    LINK(8, null),
+    LINK(8, 8),
 
     /**
      * 地址消息
      */
-    LOCATION(9, null),
+    LOCATION(9, 9),
     /**
      * 系统消息 - 群成员邀请
      */
-    SYSTEM_INVITE_ROOM_MEMBER(100, SysMessageType.INVITE.getCode()),
-    SYSTEM_BE_DELETE_FRIEND(101, SysMessageType.INVITE.getCode()),
-    SYSTEM_BE_BLACK_FRIEND(102, SysMessageType.INVITE.getCode()),
+    SYSTEM_INVITE_ROOM_MEMBER(99, SysMessageType.INVITE.getCode()),
+    /**
+     * 系统消息 - 被删除
+     */
+    SYSTEM_BE_DELETE_FRIEND(99, SysMessageType.BE_DELETE.getCode()),
+    /**
+     * 系统消息 - 被拉黑
+     */
+    SYSTEM_BE_BLACK_FRIEND(99, SysMessageType.BE_BLACK.getCode()),
     ;
 
     @Getter
@@ -100,6 +106,14 @@ public enum MessageType {
          * 邀请群成员
          */
         INVITE(1),
+        /**
+         * 被删除
+         */
+        BE_DELETE(2),
+        /**
+         * 被拉黑
+         */
+        BE_BLACK(3),
         ;
         @Getter
         private final Integer code;

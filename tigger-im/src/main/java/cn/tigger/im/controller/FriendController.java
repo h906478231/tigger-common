@@ -51,9 +51,14 @@ public class FriendController extends ApiController {
     }
 
 
-    @PostMapping("/agreeAddFriend")
+    @PostMapping("/agree")
     public R<String> agreeAddFriend(@Validated @RequestBody AgreeAddFriendDTO agreeAddFriendDTO) {
         this.userService.agreeAddFriend(agreeAddFriendDTO);
+        return success("ok");
+    }
+    @PostMapping("/refuse")
+    public R<String> refuseAddFriend(@Validated @RequestBody AgreeAddFriendDTO agreeAddFriendDTO) {
+        this.userService.refuseAddFriend(agreeAddFriendDTO);
         return success("ok");
     }
 
