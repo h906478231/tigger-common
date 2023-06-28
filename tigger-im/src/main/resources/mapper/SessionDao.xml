@@ -66,6 +66,11 @@
         WHERE session_type = ${@cn.tigger.im.enums.SessionType@CHAT_ROOM.code}
           AND contact_id = #{roomId}
     </update>
+    <update id="updateSessionDeleteFlag">
+        UPDATE im_session
+        SET delete_flag = #{deleteFlag}
+        WHERE id = #{sessionId}
+    </update>
 
     <select id="selectLastContactSessionList" resultType="cn.tigger.im.domain.vo.ContactSessionMessageVO">
         <include refid="selectSessionSql"/>
@@ -77,8 +82,10 @@
         WHERE user_id = #{userId}
           AND contact_id = #{contactId}
     </select>
-    <select id="selectSessionIds" resultType="java.lang.Long">
-        SELECT id
+    <select id="selectSessionModel" resultType="cn.tigger.im.domain.model.SessionContactModel">
+        SELECT id AS session_id,
+               user_id,
+               contact_id
         FROM im_session
         WHERE session_type = #{sessionType}
           AND (
@@ -112,6 +119,11 @@
                 user_id = #{userId} and contact_id = #{contactId}
                 OR contact_id = #{userId} and user_id = #{contactId}
             )
+    </select>
+    <select id="selectSessionByIdIgnoreDeleteFlag" resultType="cn.tigger.im.entity.Session">
+        SELECT *
+        FROM im_session
+        WHERE id = #{sessionId}
     </select>
 
 </mapper>

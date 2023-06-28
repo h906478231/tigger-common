@@ -5,11 +5,12 @@ import cn.hutool.extra.spring.SpringUtil;
 import cn.hutool.json.JSONUtil;
 import cn.tigger.im.core.build.MessageBuilder;
 import cn.tigger.im.core.ws.event.res.AbstractSocketEventData;
+import cn.tigger.im.core.ws.event.res.AddFriendReqEventData;
 import cn.tigger.im.core.ws.event.res.ReceiverGroupMessageEventData;
 import cn.tigger.im.core.ws.event.res.ReceiverMessageEventData;
 import cn.tigger.im.entity.Message;
+import cn.tigger.im.entity.RequestFriendRecord;
 import cn.tigger.im.entity.Session;
-import cn.tigger.im.enums.SessionType;
 import cn.tigger.im.service.GroupMemberService;
 import com.alibaba.fastjson.JSON;
 import com.corundumstudio.socketio.SocketIOClient;
@@ -79,11 +80,11 @@ public class SocketClient {
         }
         if (userId != null && senderSessionId != null) {
             data.setSessionId(String.valueOf(senderSessionId));
-            emit(SocketEventType.RECEIVE_SESSION_MESSAGE, userId, data);
+            emit(SocketEventType.PUSH_SESSION_MESSAGE, userId, data);
         }
         if (friendId != null && receiverSessionId != null) {
             data.setSessionId(String.valueOf(receiverSessionId));
-            emit(SocketEventType.RECEIVE_SESSION_MESSAGE, friendId, data);
+            emit(SocketEventType.PUSH_SESSION_MESSAGE, friendId, data);
         }
     }
 
@@ -107,9 +108,40 @@ public class SocketClient {
         GroupMemberService memberService = SpringUtil.getBean(GroupMemberService.class);
         memberService.listOnlineMemberIdByRoomId(roomId).forEach(memberId -> {
             if (onlineClientSet.contains(memberId)) {
-                emit(SocketEventType.RECEIVE_SESSION_MESSAGE, memberId, data);
+                emit(SocketEventType.PUSH_SESSION_MESSAGE, memberId, data);
             }
         });
+    }
+
+
+    /**
+     * 加粉请求推送
+     *
+     * @param contactId           联系人id
+     * @param requestFriendRecord 请求req记录
+     */
+    public static void addFriendRequestPush(String contactId, RequestFriendRecord requestFriendRecord) {
+        AddFriendReqEventData addFriendReqEventData = new AddFriendReqEventData();
+        addFriendReqEventData.setId(requestFriendRecord.getId());
+        addFriendReqEventData.setContactId(requestFriendRecord.getUserId());
+        addFriendReqEventData.setAvatar(requestFriendRecord.getAvatar());
+        addFriendReqEventData.setStatus(requestFriendRecord.getStatus());
+        addFriendReqEventData.setVerifiy(requestFriendRecord.getVerifiy());
+        addFriendReqEventData.setCreateTime(requestFriendRecord.getCreateTime().getTime() / 1000L);
+        emit(SocketEventType.PUSH_ADD_FRIEND_REQ, Long.valueOf(contactId), addFriendReqEventData);
+    }
+
+    /**
+     * 同意好友结果推送
+     *
+     * @param userId   同意的用户id
+     * @param friendId 好友id
+     * @param sessions 会话列表
+     */
+    public static void agreeAddFriendPush(Long userId, Long friendId, List<Session> sessions) {
+        agreeAddFriendHelloPush(userId, friendId, sessions);
+
+
     }
 
     /**
@@ -132,5 +164,4 @@ public class SocketClient {
         receiverMessageEventData.setMsgId(message.getId().toString());
         friendMessagePush(userId, friendId, senderSessionId, receiverSessionId, receiverMessageEventData);
     }
-
 }

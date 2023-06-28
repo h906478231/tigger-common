@@ -23,21 +23,42 @@ import java.util.Date;
 @TableName("im_request_friend_record")
 public class RequestFriendRecord extends Model<RequestFriendRecord> {
 
+    /**
+     * 主键id
+     */
     private Long id;
 
+    /**
+     * 申请用户id
+     */
     private Long userId;
-
+    /**
+     * 申请人头像
+     */
+    private String avatar;
+    /**
+     * 被申请用户id
+     */
     private Long friendId;
 
     /**
+     * 申请状态
      * {@link cn.tigger.im.enums.AddFriendReqStatus}
      */
     private Integer status;
-
+    /**
+     * 验证消息
+     */
     private String verifiy;
 
+    /**
+     * 创建时间
+     */
     private Date createTime;
 
+    /**
+     * 更新时间
+     */
     private Date updateTime;
 
 

@@ -7,7 +7,6 @@ import cn.tigger.im.core.exception.ResException;
 import cn.tigger.im.core.utils.MessageUtil;
 import cn.tigger.im.core.utils.UserUtil;
 import cn.tigger.im.core.ws.SocketClient;
-import cn.tigger.im.core.ws.event.res.AbstractSocketEventData;
 import cn.tigger.im.core.ws.event.res.ReceiverGroupMessageEventData;
 import cn.tigger.im.core.ws.event.res.ReceiverMessageEventData;
 import cn.tigger.im.dao.MessageDao;
@@ -16,6 +15,7 @@ import cn.tigger.im.domain.GetMessageDTO;
 import cn.tigger.im.domain.SendMessageDTO;
 import cn.tigger.im.domain.message.MessageVO;
 import cn.tigger.im.domain.model.ContactSessionIdQueryModel;
+import cn.tigger.im.domain.model.SessionContactModel;
 import cn.tigger.im.entity.Friend;
 import cn.tigger.im.entity.Message;
 import cn.tigger.im.entity.RoomMessage;
@@ -31,10 +31,10 @@ import lombok.AllArgsConstructor;
 import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Objects;
+import java.util.stream.Collectors;
 
 /**
  * 单聊记录(Message)表服务实现类
@@ -55,8 +55,10 @@ public class MessageServiceImpl extends ServiceImpl<MessageDao, Message> impleme
     public List<MessageVO> messageList(GetMessageDTO getMessageDTO) {
         SessionType sessionType = SessionType.validCode(getMessageDTO.getSessionType());
         if (SessionType.FRIEND == sessionType) {
-            List<Long> sessionIds = sessionDao.selectSessionIds(new ContactSessionIdQueryModel(UserUtil.getId(), Long.valueOf(getMessageDTO.getContactId()), getMessageDTO.getSessionType()));
-            return this.baseMapper.selectFriendMessages(sessionIds, getMessageDTO.getSessionType());
+            List<SessionContactModel> sessionModels = sessionDao.selectSessionModel(new ContactSessionIdQueryModel(UserUtil.getId(), Long.valueOf(getMessageDTO.getContactId()), getMessageDTO.getSessionType()));
+            Long mySessionId = sessionModels.get(0).getUserId().equals(UserUtil.getId()) ? sessionModels.get(0).getSessionId() : sessionModels.get(1).getSessionId();
+            return this.baseMapper.selectFriendMessages(sessionModels.stream().map(SessionContactModel::getSessionId).collect(Collectors.toList()),
+                    getMessageDTO.getSessionType(), UserUtil.getId(), mySessionId);
         }
         if (SessionType.CHAT_ROOM == sessionType) {
             Long roomId = Long.valueOf(getMessageDTO.getContactId());
@@ -145,7 +147,7 @@ public class MessageServiceImpl extends ServiceImpl<MessageDao, Message> impleme
         if (deleteFlag || blackFlag) {
             message.setStatus(MessageStatus.FAILED.getCode());
 
-        }else{
+        } else {
             message.setStatus(MessageStatus.SUCCESS.getCode());
         }
 

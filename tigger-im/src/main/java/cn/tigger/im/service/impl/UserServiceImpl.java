@@ -39,6 +39,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Date;
 import java.util.List;
 
 /**
@@ -130,9 +131,14 @@ public class UserServiceImpl extends ServiceImpl<UserDao, User> implements UserS
         // 我不是对方的正常好友,则发起好友申请
         RequestFriendRecord requestFriendRecord = new RequestFriendRecord();
         requestFriendRecord.setUserId(UserUtil.getId());
+        requestFriendRecord.setAvatar(UserUtil.getLoginUser().getAvatar());
         requestFriendRecord.setFriendId(Long.valueOf(reqeustAddFriendDTO.getContactId()));
+        requestFriendRecord.setStatus(AddFriendReqStatus.UN_HANDLE.getStatus());
         requestFriendRecord.setVerifiy(reqeustAddFriendDTO.getVerifiy());
+        requestFriendRecord.setCreateTime(new Date());
         recordDao.insert(requestFriendRecord);
+        // 推送socket请求
+        SocketClient.addFriendRequestPush(reqeustAddFriendDTO.getContactId(), requestFriendRecord);
     }
 
     @Override
@@ -173,7 +179,7 @@ public class UserServiceImpl extends ServiceImpl<UserDao, User> implements UserS
         if (CollectionUtils.isEmpty(sessions) || sessions.size() != 2) {
             throw new ResException(ErrorEnums.SESSION_ERROR);
         }
-        SocketClient.agreeAddFriendHelloPush(requestFriendRecord.getUserId(), requestFriendRecord.getFriendId(), sessions);
+        SocketClient.agreeAddFriendPush(requestFriendRecord.getUserId(), requestFriendRecord.getFriendId(), sessions);
     }
 
 

@@ -1,5 +1,6 @@
 package cn.tigger.im.service;
 
+import cn.tigger.im.domain.session.CreateSessionDTO;
 import cn.tigger.im.domain.session.UpdateRemarkDTO;
 import cn.tigger.im.domain.session.UpdateSessionStatusDTO;
 import cn.tigger.im.domain.session.UpdateUnReadDTO;
@@ -23,7 +24,7 @@ public interface SessionService extends IService<Session> {
 
     List<ContactSessionMessageVO> recentMsgList();
 
-    ContactSessionMessageVO createSession(String sessionId);
+    ContactSessionMessageVO createSession(CreateSessionDTO createSessionDTO);
 
     void updateSessionStatus(UpdateSessionStatusDTO updateDTO);
 

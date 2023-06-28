@@ -34,7 +34,7 @@ public class SessionController extends ApiController {
 
     @PostMapping("/create")
     public R<ContactSessionMessageVO> createSession(@Validated @RequestBody CreateSessionDTO createSessionDTO) {
-        return success(sessionService.createSession(createSessionDTO.getSessionId()));
+        return success(sessionService.createSession(createSessionDTO));
     }
 
     @PutMapping("/changeSessionStatus")

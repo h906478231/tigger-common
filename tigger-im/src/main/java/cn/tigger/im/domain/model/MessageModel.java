@@ -47,4 +47,9 @@ public class MessageModel {
      */
     private String sendTime;
 
+    /**
+     * 消息发送状态
+     */
+    private Integer status;
+
 }

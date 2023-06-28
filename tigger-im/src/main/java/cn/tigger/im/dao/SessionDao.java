@@ -1,6 +1,7 @@
 package cn.tigger.im.dao;
 
 import cn.tigger.im.domain.model.ContactSessionIdQueryModel;
+import cn.tigger.im.domain.model.SessionContactModel;
 import cn.tigger.im.domain.vo.ContactSessionMessageVO;
 import cn.tigger.im.entity.Session;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
@@ -43,7 +44,7 @@ public interface SessionDao extends BaseMapper<Session> {
     Long selectSessionId(ContactSessionIdQueryModel contactSessionIdQueryModel);
 
 
-    List<Long> selectSessionIds(ContactSessionIdQueryModel contactSessionIdQueryModel);
+    List<SessionContactModel> selectSessionModel(ContactSessionIdQueryModel contactSessionIdQueryModel);
 
 
     ContactSessionMessageVO selectSession(@Param("userId") Long userId, @Param("sessionId") Long sessionId);
@@ -53,5 +54,9 @@ public interface SessionDao extends BaseMapper<Session> {
     List<Session> selectSessionIdsByFriend(@Param("userId") Long userId, @Param("contactId") Long contactId, @Param("sessionType") Integer sessionType);
 
     List<Session> selectIgnoreDeleteFlag(@Param("userId") Long userId, @Param("contactId") Long contactId, @Param("sessionType") Integer sessionType);
+
+    Session selectSessionByIdIgnoreDeleteFlag(@Param("sessionId") Long sessionId);
+
+    void updateSessionDeleteFlag(@Param("sessionId") Long sessionId, @Param("deleteFlag") Integer deleteFlag);
 }
 

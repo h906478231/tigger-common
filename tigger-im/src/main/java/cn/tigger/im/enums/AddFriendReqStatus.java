@@ -18,7 +18,14 @@ public enum AddFriendReqStatus {
     /**
      * 已拒绝
      */
-    REJECT(2);
+    REJECT(2),
+
+    /**
+     * 过期得
+     * // TODO: 2023/6/28 定时处理过期请求
+     */
+    EXPIRED(3),
+    ;
 
     private final Integer status;
 

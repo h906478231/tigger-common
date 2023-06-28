@@ -6,6 +6,7 @@ import cn.tigger.im.core.exception.ResException;
 import cn.tigger.im.core.utils.MessageUtil;
 import cn.tigger.im.core.utils.UserUtil;
 import cn.tigger.im.dao.SessionDao;
+import cn.tigger.im.domain.session.CreateSessionDTO;
 import cn.tigger.im.domain.session.UpdateRemarkDTO;
 import cn.tigger.im.domain.session.UpdateSessionStatusDTO;
 import cn.tigger.im.domain.session.UpdateUnReadDTO;
@@ -69,18 +70,30 @@ public class SessionServiceImpl extends ServiceImpl<SessionDao, Session> impleme
     }
 
     @Override
-    public ContactSessionMessageVO createSession(String sessionId) {
+    public ContactSessionMessageVO createSession(CreateSessionDTO createSessionDTO) {
+        SessionType sessionType = SessionType.validCode(createSessionDTO.getSessionType());
+        Long sessionId;
+        Session session = this.baseMapper.selectSessionByIdIgnoreDeleteFlag(Long.valueOf(createSessionDTO.getSessionId()));
+
+        if (session != null) {
+            session.setDeleteFlag(BooleanFlag.FALSE.getCode());
+            this.baseMapper.updateSessionDeleteFlag(Long.valueOf(createSessionDTO.getSessionId()), BooleanFlag.FALSE.getCode());
+            sessionId = session.getId();
+        } else {
+
+            // 创建新session
+            session = Session.builder()
+                    .userId(UserUtil.getId())
+                    .contactId(Long.valueOf(createSessionDTO.getContactId()))
+                    .sessionType(sessionType.getCode())
+                    .createTime(new Date())
+                    .build();
+            session.insert();
+            sessionId = session.getId();
+        }
         // 1.更新session 为正常状态
-        Session.builder()
-                .build().update
-                (
-                        new LambdaUpdateWrapper<Session>()
-                                .set(Session::getDeleteFlag, BooleanFlag.FALSE.getCode())
-                                .eq(Session::getUserId, UserUtil.getId())
-                                .eq(Session::getId, sessionId)
-                );
         // 2.返回
-        return this.baseMapper.selectSession(UserUtil.getId(), Long.valueOf(sessionId));
+        return this.baseMapper.selectSession(UserUtil.getId(), sessionId);
     }
 
     @Override

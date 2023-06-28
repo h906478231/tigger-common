@@ -20,8 +20,13 @@
         m.create_time AS send_time,
         s.user_id AS sender,
         s.contact_id AS receiver,
-        m.read_flag
+        m.read_flag,
+        m.status
     </sql>
+    <!--
+    AND (m.sender != #{userId} AND m.status = 1) -> 排除对方发送失败的消息
+    AND (m.sender = 0 AND m.session_id = #{mySessionId}) -> 排除不属于自己的系统消息
+    -->
     <select id="selectFriendMessages" resultType="cn.tigger.im.domain.message.MessageVO">
         SELECT
         <include refid="messageParamSql"/>
@@ -31,6 +36,7 @@
         <foreach collection="sessionIds" item="id" open="(" separator="," close=")">
             #{id}
         </foreach>
+        AND (m.sender != #{userId} AND m.status = 1) AND (m.sender = 0 AND m.session_id = #{mySessionId})
     </select>
     <select id="selectRoomMessages" resultType="cn.tigger.im.domain.message.MessageVO">
         SELECT
