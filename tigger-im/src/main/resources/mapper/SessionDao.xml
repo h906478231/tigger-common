@@ -99,6 +99,7 @@
     <select id="selectSession" resultType="cn.tigger.im.domain.vo.ContactSessionMessageVO">
         <include refid="selectSessionSql"/>
         AND s.id = #{sessionId}
+        GROUP BY s.id
     </select>
     <select id="selectSessionIdsByFriend" resultType="cn.tigger.im.entity.Session">
         SELECT *

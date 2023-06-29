@@ -22,7 +22,10 @@ import cn.tigger.im.domain.model.LoginUser;
 import cn.tigger.im.domain.user.UserRegisterDTO;
 import cn.tigger.im.domain.vo.ContactVO;
 import cn.tigger.im.domain.vo.SearchFriendVO;
-import cn.tigger.im.entity.*;
+import cn.tigger.im.entity.Friend;
+import cn.tigger.im.entity.RequestFriendRecord;
+import cn.tigger.im.entity.Session;
+import cn.tigger.im.entity.User;
 import cn.tigger.im.enums.AddFriendReqStatus;
 import cn.tigger.im.enums.FriendStatus;
 import cn.tigger.im.enums.SessionType;
@@ -200,7 +203,7 @@ public class UserServiceImpl extends ServiceImpl<UserDao, User> implements UserS
         // 2.删除会话关系
         sessionService.deleteSession(UserUtil.getId(), Long.valueOf(contactId));
         // 4.删除未读
-        messageUtil.activeSession(contactId, UserUtil.getId().toString(), SessionType.CHAT_ROOM.getCode());
+        messageUtil.activeSession(Long.valueOf(contactId), UserUtil.getId(), SessionType.CHAT_ROOM.getCode());
     }
 
     @Override

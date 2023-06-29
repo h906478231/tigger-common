@@ -143,7 +143,7 @@ public class SessionServiceImpl extends ServiceImpl<SessionDao, Session> impleme
                 .build()
                 .selectById();
         // 2.根据会话类型更新未读数
-        messageUtil.activeSession(session.getContactId().toString(), UserUtil.getId().toString(), updateDTO.getSessionType());
+        messageUtil.activeSession(session.getContactId(), UserUtil.getId(), updateDTO.getSessionType());
     }
 
     @Override

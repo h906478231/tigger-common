@@ -56,7 +56,15 @@ public class RoomMessage extends Model<RoomMessage> {
      * 已读标志, 默认0: 未读
      */
     private Integer readFlag;
+
+    /**
+     * 消息额外内容
+     */
     private String extra;
+    /**
+     * 消息状态 1(默认): 发送成功 0: 发送失败
+     */
+    private Integer status;
 
 
     /**

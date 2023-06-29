@@ -24,7 +24,7 @@
                rm.remark AS remark
         FROM im_chat_room cr
                  left join im_room_member rm ON rm.room_id = cr.id
-                 left join im_session s on s.contact_id = rm.room_id
+                 left join im_session s on s.contact_id = rm.room_id AND s.user_id = rm.user_id
         WHERE rm.user_id = #{userId}
           AND s.session_type = ${@cn.tigger.im.enums.SessionType@CHAT_ROOM.code}
     </select>
