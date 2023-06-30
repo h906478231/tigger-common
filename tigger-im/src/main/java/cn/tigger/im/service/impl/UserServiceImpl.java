@@ -173,6 +173,7 @@ public class UserServiceImpl extends ServiceImpl<UserDao, User> implements UserS
         // 3.2 推送
         List<Session> sessions = sessionService.list(
                 new LambdaQueryWrapper<Session>()
+                        .and(i -> i.eq(Session::getSessionType, SessionType.FRIEND.getCode()))
                         .and(i -> i.eq(Session::getUserId, requestFriendRecord.getUserId())
                                 .eq(Session::getContactId, requestFriendRecord.getFriendId())
                                 .or(j -> j.eq(Session::getUserId, requestFriendRecord.getFriendId())
@@ -182,7 +183,7 @@ public class UserServiceImpl extends ServiceImpl<UserDao, User> implements UserS
         if (CollectionUtils.isEmpty(sessions) || sessions.size() != 2) {
             throw new ResException(ErrorEnums.SESSION_ERROR);
         }
-        SocketClient.agreeAddFriendPush(requestFriendRecord.getUserId(), requestFriendRecord.getFriendId(), sessions);
+        SocketClient.agreeAddFriendPush(requestFriendRecord.getFriendId(),requestFriendRecord.getUserId(), sessions);
     }
 
 

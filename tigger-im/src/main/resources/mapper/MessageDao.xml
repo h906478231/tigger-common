@@ -36,7 +36,14 @@
         <foreach collection="sessionIds" item="id" open="(" separator="," close=")">
             #{id}
         </foreach>
-        AND (m.sender != #{userId} AND m.status = 1) AND (m.sender = 0 AND m.session_id = #{mySessionId})
+        AND
+        (
+        (m.sender = #{userId})
+        OR
+        ( m.sender != ${@cn.tigger.im.common.UserConstants@SYSTEM_USER_ID}  AND m.session_id != #{mySessionId} AND m.STATUS = ${@cn.tigger.im.enums.MessageStatus@SUCCESS.code} )
+        OR
+        ( m.sender = ${@cn.tigger.im.common.UserConstants@SYSTEM_USER_ID} AND m.session_id = #{mySessionId} )
+        )
     </select>
     <select id="selectRoomMessages" resultType="cn.tigger.im.domain.message.MessageVO">
         SELECT
