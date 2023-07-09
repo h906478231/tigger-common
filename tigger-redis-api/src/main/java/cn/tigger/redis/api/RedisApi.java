@@ -130,6 +130,10 @@ public class RedisApi implements ApplicationContextAware, InitializingBean {
      * @param value
      */
     public void setObj(String key, Object value) {
+        if (value == null) {
+            log.error("redis设置null值, key: {}", key);
+            return;
+        }
         redisTemplate.opsForValue().set(key, value);
     }
 
@@ -184,6 +188,10 @@ public class RedisApi implements ApplicationContextAware, InitializingBean {
         redisTemplate.opsForHash().put(key, hashKey, value);
     }
 
+    // hash delete
+    public void hDel(String key, String hashKey) {
+        redisTemplate.opsForHash().delete(key, hashKey);
+    }
     /**
      * -- 定义Lua脚本
      * local value = redis.call('GET', 'key1')
