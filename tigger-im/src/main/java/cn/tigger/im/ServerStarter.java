@@ -20,6 +20,7 @@ public class ServerStarter implements ApplicationListener<ContextRefreshedEvent>
 
     @Override
     public void onApplicationEvent(ContextRefreshedEvent event) {
+        // 启动socket.io服务,
         server.start();
     }
 }

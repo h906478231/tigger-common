@@ -16,12 +16,8 @@ import lombok.NoArgsConstructor;
 @EqualsAndHashCode(callSuper = true)
 @Data
 @NoArgsConstructor
-@AllArgsConstructor
 public class MessageVO extends MessageModel {
 
-    /**
-     * 是否已读
-     */
-    private Boolean readFlag;
+
 
 }

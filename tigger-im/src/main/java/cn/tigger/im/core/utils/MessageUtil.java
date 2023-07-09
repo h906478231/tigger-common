@@ -68,11 +68,6 @@ public class MessageUtil {
         switch (type) {
             case CHAT_ROOM:
                 // 1.成员offset = 群消息总数
-//                Object value = redisApi.hGet(getRoomMessageTotalKey(), contactId);
-//                if (value != null) {
-//                    redisApi.hSet(getRoomMemberMessageOffsetPrefixKey(contactId), userId, value);
-//                }
-
                 // 创建DefaultRedisScript对象
                 DefaultRedisScript<Integer> redisScript = new DefaultRedisScript<>();
                 redisScript.setScriptText(ROOM_MEMBER_OFFSET_LUA);

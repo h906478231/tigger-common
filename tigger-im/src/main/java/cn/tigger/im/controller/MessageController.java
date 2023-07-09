@@ -4,6 +4,7 @@ package cn.tigger.im.controller;
 import cn.tigger.im.domain.GetMessageDTO;
 import cn.tigger.im.domain.SendMessageDTO;
 import cn.tigger.im.domain.message.MessageVO;
+import cn.tigger.im.domain.message.ScrollMessageVO;
 import cn.tigger.im.domain.model.MessageModel;
 import cn.tigger.im.domain.vo.ContactSessionMessageVO;
 import cn.tigger.im.service.MessageService;
@@ -32,7 +33,7 @@ public class MessageController extends ApiController {
 
 
     @GetMapping
-    public R<List<MessageVO>> getMessage(GetMessageDTO getMessageDTO) {
+    public R<ScrollMessageVO> getMessage(GetMessageDTO getMessageDTO) {
         return success(messageService.messageList(getMessageDTO));
     }
 

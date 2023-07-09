@@ -14,6 +14,7 @@ import cn.tigger.im.dao.SessionDao;
 import cn.tigger.im.domain.GetMessageDTO;
 import cn.tigger.im.domain.SendMessageDTO;
 import cn.tigger.im.domain.message.MessageVO;
+import cn.tigger.im.domain.message.ScrollMessageVO;
 import cn.tigger.im.domain.model.ContactSessionIdQueryModel;
 import cn.tigger.im.domain.model.SessionContactModel;
 import cn.tigger.im.entity.Friend;
@@ -31,6 +32,7 @@ import lombok.AllArgsConstructor;
 import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Objects;
@@ -52,17 +54,20 @@ public class MessageServiceImpl extends ServiceImpl<MessageDao, Message> impleme
 
 
     @Override
-    public List<MessageVO> messageList(GetMessageDTO getMessageDTO) {
+    public ScrollMessageVO messageList(GetMessageDTO getMessageDTO) {
         SessionType sessionType = SessionType.validCode(getMessageDTO.getSessionType());
+        List<MessageVO> messages = new ArrayList<>();
         if (SessionType.FRIEND == sessionType) {
             List<SessionContactModel> sessionModels = sessionDao.selectSessionModel(new ContactSessionIdQueryModel(UserUtil.getId(), Long.valueOf(getMessageDTO.getContactId()), getMessageDTO.getSessionType()));
             Long mySessionId = sessionModels.get(0).getUserId().equals(UserUtil.getId()) ? sessionModels.get(0).getSessionId() : sessionModels.get(1).getSessionId();
-            return this.baseMapper.selectFriendMessages(sessionModels.stream().map(SessionContactModel::getSessionId).collect(Collectors.toList()),
+            messages = this.baseMapper.selectFriendMessages(sessionModels.stream().map(SessionContactModel::getSessionId).collect(Collectors.toList()),
                     getMessageDTO.getSessionType(), UserUtil.getId(), mySessionId);
+            return new ScrollMessageVO(messages, 0);
         }
         if (SessionType.CHAT_ROOM == sessionType) {
             Long roomId = Long.valueOf(getMessageDTO.getContactId());
-            return this.baseMapper.selectRoomMessages(roomId);
+            messages = this.baseMapper.selectRoomMessages(roomId);
+            return new ScrollMessageVO(messages, 0);
         }
         throw new ResException(ErrorEnums.SESSION_ERROR);
     }

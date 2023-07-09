@@ -52,4 +52,9 @@ public class MessageModel {
      */
     private Integer status;
 
+    /**
+     * 是否已读
+     */
+    private Boolean readFlag;
+
 }
