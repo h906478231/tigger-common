@@ -33,7 +33,6 @@ public class UpdateRemarkDTO {
     /**
      * 备注
      */
-    @NotBlank(message = "备注不能为空")
     private String remark;
 
 }
