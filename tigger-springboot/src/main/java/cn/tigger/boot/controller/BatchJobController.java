@@ -43,8 +43,8 @@ public class BatchJobController {
         }
 
         JobParameters jobParameters = new JobParametersBuilder()
-                .addString(JobConstants.START_ID, "2023-03-15")
-                .addString(JobConstants.END_ID, "2023-03-16")
+                .addString(JobConstants.START_ID, "0")
+                .addString(JobConstants.END_ID, "2000")
                 .toJobParameters();
         jobLauncher.run(job, jobParameters);
         return ResponseEntity.ok("ok");

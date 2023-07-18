@@ -2,11 +2,19 @@ package cn.tigger.boot.core.spring_batch;
 
 import cn.tigger.boot.core.druid.dynamic_ds.DynamicDataSouceType;
 import cn.tigger.boot.core.druid.dynamic_ds.DynamicDruidDataSource;
+import cn.tigger.boot.core.spring_batch.biz.grouptask.GroupMessageTask;
+import cn.tigger.boot.core.spring_batch.biz.grouptask.GroupTaskUinRefJobExecutionListener;
+import cn.tigger.boot.core.spring_batch.biz.grouptask.UinRefBatchItemWriter;
+import cn.tigger.boot.core.spring_batch.biz.grouptask.UinRefModel;
 import cn.tigger.boot.core.spring_batch.es.ElasticSearchBatchWriter;
 import cn.tigger.boot.core.spring_batch.es.ElasticSearchBatchWriterBuilder;
 import cn.tigger.boot.core.spring_batch.listener.DataMigrationJobListener;
 import cn.tigger.boot.domin.entity.Customer;
 import cn.tigger.boot.domin.entity.OrderCreateRecord;
+import com.alibaba.fastjson.JSON;
+import com.alibaba.fastjson.JSONArray;
+import com.alibaba.fastjson.JSONObject;
+import org.apache.commons.lang3.StringUtils;
 import org.apache.shardingsphere.shardingjdbc.jdbc.core.datasource.ShardingDataSource;
 import org.springframework.batch.core.Job;
 import org.springframework.batch.core.configuration.annotation.EnableBatchProcessing;
@@ -32,7 +40,10 @@ import org.springframework.core.io.Resource;
 import org.springframework.data.elasticsearch.core.ElasticsearchOperations;
 
 import javax.sql.DataSource;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
 
 /**
  * @author tigger
@@ -69,26 +80,6 @@ public class BatchConfig {
 
         }
 
-        /**
-         * 热库的job
-         */
-        @Bean
-        public Job hotJob(final DataSource ds,
-                          final JobBuilderFactory jbf,
-                          final StepBuilderFactory sbf
-        ) {
-
-            TaskletStep step = sbf.get("hotFile-db")
-                    .<Customer, Customer>chunk(1000)
-                    .reader(hotFileReader())
-                    .writer(hotJdbcWriter(ds))
-                    .build();
-            return jbf
-                    .get("hot-job")
-                    .incrementer(new RunIdIncrementer())
-                    .start(step).build();
-
-        }
 
         /**
          * 默认库job的 reader
@@ -115,6 +106,28 @@ public class BatchConfig {
                     .sql("INSERT INTO customer(cust_name,cust_address,cust_city,cust_state,cust_country,cust_contact,cust_email) VALUES (:custName, :custAddress, :custCity, :custState, :custCountry, :custContact, :custEmail)")
                     .beanMapped()
                     .build();
+        }
+
+
+        /**
+         * 热库的job
+         */
+        @Bean
+        public Job hotJob(final DataSource ds,
+                          final JobBuilderFactory jbf,
+                          final StepBuilderFactory sbf
+        ) {
+
+            TaskletStep step = sbf.get("hotFile-db")
+                    .<Customer, Customer>chunk(1000)
+                    .reader(hotFileReader())
+                    .writer(hotJdbcWriter(ds))
+                    .build();
+            return jbf
+                    .get("hot-job")
+                    .incrementer(new RunIdIncrementer())
+                    .start(step).build();
+
         }
 
         /**
@@ -153,6 +166,97 @@ public class BatchConfig {
                     .sql("INSERT INTO customer(cust_name,cust_address,cust_city,cust_state,cust_country,cust_contact,cust_email) VALUES (:custName, :custAddress, :custCity, :custState, :custCountry, :custContact, :custEmail)")
                     .beanMapped()
                     .build();
+        }
+
+
+        /**
+         * 群发任务uin迁移job
+         */
+        @Bean
+        public Job groupTaskUinTransferJob(final JobBuilderFactory jbf,
+                                           final StepBuilderFactory sbf,
+                                           final GroupTaskUinRefJobExecutionListener listener,
+                                           @Qualifier("groupTaskUinTransferReader") ItemReader<GroupMessageTask> reader,
+                                           @Qualifier("groupTaskUinTransferWriter") ItemWriter<List<UinRefModel>> writer
+        ) {
+
+            TaskletStep step = sbf.get("groupTaskUinTransfer-step")
+                    .<GroupMessageTask, List<UinRefModel>>chunk(1000)
+                    .reader(reader)
+                    .processor((Function<? super GroupMessageTask, ? extends List<UinRefModel>>) t -> {
+                        List<UinRefModel> refList = new ArrayList<>();
+                        if (StringUtils.isBlank(t.getUins())) {
+                            Map res = (Map) JSONObject.parse(t.getWechatContactUserNames());
+                            for (Object o : res.keySet()) {
+                                String uin = String.valueOf(o);
+                                refList.add(new UinRefModel(t.getTaskId(), uin));
+                            }
+
+                        } else {
+                            JSONArray jsonArray = JSON.parseArray(t.getUins());
+                            String[] uins = jsonArray.toArray(new String[]{});
+                            for (String uin : uins) {
+                                refList.add(new UinRefModel(t.getTaskId(), uin));
+
+                            }
+                        }
+                        return refList;
+                    })
+                    .writer(writer)
+                    .build();
+            return jbf
+                    .get("groupTaskUinTransferJob")
+                    .incrementer(new RunIdIncrementer())
+                    .listener(listener)
+                    .start(step)
+                    .build();
+
+        }
+
+        /**
+         * 热库job的reader
+         */
+        @StepScope
+        @Bean
+        public JdbcCursorItemReader<GroupMessageTask> groupTaskUinTransferReader(final DataSource ds,
+                                                                                 @Value("#{jobParameters[startId]}") String startId,
+                                                                                 @Value("#{jobParameters[endId]}") String endId
+        ) {
+            return new JdbcCursorItemReaderBuilder<GroupMessageTask>()
+                    .name("groupTaskUinTransfer-reader")
+                    .dataSource(ds)
+                    .sql("SELECT task_id, Wechat_Contact_User_Names, uins from group_message_task WHERE task_Id > " + startId + " AND task_Id <= " + endId)
+//                    .queryArguments(100)
+                    .beanRowMapper(GroupMessageTask.class)
+                    // 设置读取的最大实例条数
+//                    .maxItemCount(10)
+                    .build();
+
+        }
+
+        /**
+         * 热库job的writer
+         */
+        @Bean
+        public ItemWriter<List<UinRefModel>> groupTaskUinTransferWriter(final DataSource ds) {
+            DataSource target;
+            if (ds instanceof DynamicDruidDataSource) {
+                Map<Object, DataSource> resolvedDataSources = ((DynamicDruidDataSource) ds).getResolvedDataSources();
+                DataSource dataSource = resolvedDataSources.get(DynamicDataSouceType.HOT.getCode());
+                if (dataSource != null) {
+                    target = dataSource;
+                } else {
+                    target = ds;
+                }
+            } else {
+                target = ds;
+            }
+            return new UinRefBatchItemWriter(ds);
+//            return new JdbcBatchItemWriterBuilder<List<UinRefModel>>()
+//                    .dataSource(target)
+//                    .sql("INSERT INTO group_message_task_uin_ref(Task_Id,uin) VALUES (:taskId, :uin)")
+//                    .beanMapped()
+//                    .build();
         }
     }
 
@@ -235,7 +339,7 @@ public class BatchConfig {
                                                  @Qualifier("orderRecordOriginReader") ItemReader<OrderCreateRecord> reader,
                                                  @Qualifier("orderRecordOriginWriter") ItemWriter<OrderCreateRecord> writer
         ) {
-            TaskletStep step = sbf.get("shardingDataMigrationBatchJob-setp")
+            TaskletStep step = sbf.get("shardingDataMigrationBatchJob-step")
                     // 指定一个循环处理的最大数量
                     .<OrderCreateRecord, OrderCreateRecord>chunk(500)
                     .reader(reader)
