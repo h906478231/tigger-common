@@ -9,7 +9,10 @@ im:
     expireTime: ${LOGIN_EXPIRE_TIME:99999999999999}
     anonUris:
       - /user/login
-
+  resource:
+    accessKey: F0s8nNbhUVTHltsPOFglngxgYDmJrUWCMCulvjJh
+    secretKey: pw2UiORPBV8bx4mU7g6NVR8sjTUZhnEEIuOEtu3u
+    bucket: tiggerhu
 
 spring:
   application:
@@ -64,12 +67,12 @@ spring:
         slf4j:
           enabled: ${MYSQL_SERVICE_FILTER_SLF4J_ENABLED:true}
   redis:
-    host: 43.139.45.205
-#    host: 42.193.146.70
-    port: 6379
-#    port: 6389
+#    host: 43.139.45.205
+    host: 42.193.146.70
+#    port: 6379
+    port: 6389
 #    password: hs19981211
-#    password: lianluoyi
+    password: lianluoyi
     database: 7
 # mybatis-plus
 mybatis-plus:

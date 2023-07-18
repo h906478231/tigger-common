@@ -57,4 +57,6 @@ public class MessageModel {
      */
     private Boolean readFlag;
 
+    private String extra;
+
 }

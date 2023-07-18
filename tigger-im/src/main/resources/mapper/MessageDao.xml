@@ -21,7 +21,8 @@
         s.user_id AS sender,
         s.contact_id AS receiver,
         m.read_flag,
-        m.status
+        m.status,
+        m.extra
     </sql>
     <!--
     AND (m.sender != #{userId} AND m.status = 1) -> 排除对方发送失败的消息

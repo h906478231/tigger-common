@@ -46,6 +46,8 @@ public class SendMessageDTO {
     @NotBlank
     private String msgToken;
 
+    private String extra;
+
     public void valid() {
 
         SessionType.validCode(this.sessionType);
