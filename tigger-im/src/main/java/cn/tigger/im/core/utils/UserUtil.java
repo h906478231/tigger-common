@@ -39,7 +39,7 @@ public class UserUtil {
     public static LoginUser getLoginUser() {
         ImConfigManager imConfig = SpringUtil.getBean("imConfigManager", ImConfigManager.class);
         String authorization = ((ServletRequestAttributes) RequestContextHolder.getRequestAttributes()).getRequest().getHeader("Authorization");
-        log.info("authorization: {}", authorization);
+        log.debug("authorization: {}", authorization);
         String tokenUuid = "";
         if (StringUtils.isBlank(authorization)) {
             throw new ResException(NOT_LOGIN);

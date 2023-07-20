@@ -17,9 +17,5 @@ public class ResourceVO {
 
     private String fileUrl;
     private String fileName;
-    private String thumbUrl;
-    private String fileType;
-
-    private boolean success;
 
 }

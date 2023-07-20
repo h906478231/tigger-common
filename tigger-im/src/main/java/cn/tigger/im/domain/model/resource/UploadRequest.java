@@ -4,8 +4,6 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.io.InputStream;
-
 /**
  * 资源文件model
  *
@@ -15,10 +13,12 @@ import java.io.InputStream;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-public class UploadResourceModel {
+public class UploadRequest {
 
     private String fileName;
 
     private byte[] data;
+
+
 
 }

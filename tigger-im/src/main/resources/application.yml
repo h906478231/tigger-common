@@ -1,20 +1,23 @@
 server:
   port: ${SERVER_PORT:8080}
 
-
-
 im:
   login:
     jwtSecret: ${LOGIN_SECRET:tigger}
     expireTime: ${LOGIN_EXPIRE_TIME:99999999999999}
     anonUris:
       - /user/login
-  resource:
-    accessKey: F0s8nNbhUVTHltsPOFglngxgYDmJrUWCMCulvjJh
-    secretKey: pw2UiORPBV8bx4mU7g6NVR8sjTUZhnEEIuOEtu3u
-    bucket: tiggerhu
+  upload:
+    qiniu:
+      accessKey: F0s8nNbhUVTHltsPOFglngxgYDmJrUWCMCulvjJh
+      secretKey: pw2UiORPBV8bx4mU7g6NVR8sjTUZhnEEIuOEtu3u
+      bucket: tiggerhu
 
 spring:
+  servlet:
+    multipart:
+      # 最大20MB
+      max-file-size: 20MB
   application:
     name: tigger-im
   datasource:
@@ -79,9 +82,9 @@ mybatis-plus:
   config-location:
   type-aliases-package: cn.tigger.boot.domin.entity
     # 打开日志调试
-  configuration:
-    log-impl:
-      org.apache.ibatis.logging.stdout.StdOutImpl
+#  configuration:
+#    log-impl:
+#      org.apache.ibatis.logging.stdout.StdOutImpl
 
 
 
@@ -90,7 +93,7 @@ mybatis-plus:
 # 日志配置
 logging:
   level:
-    cn.tigger: ${SYS_LOG_LEVEL:debug}
+    cn.tigger: ${SYS_LOG_LEVEL:info}
     org.springframework: ${ORG_SPRING_FRAMEWORK_LOG_LEVEL:WARN}
   file:
     name: /im.log
