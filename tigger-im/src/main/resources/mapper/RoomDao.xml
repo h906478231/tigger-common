@@ -29,13 +29,13 @@
           AND s.session_type = ${@cn.tigger.im.enums.SessionType@CHAT_ROOM.code}
     </select>
     <select id="selectRoomMembersByRoomIdExcluedSelf" resultType="cn.tigger.im.domain.vo.RoomMemberVO">
-        SELECT u.id                                                                               AS contact_id,
-               u.username                                                                         AS contact_name,
+        SELECT u.id                                                                               AS user_id,
+               u.username                                                                         AS username,
                u.avatar,
                rm.remark                                                                          AS remark,
                if(rm.member_type = ${@cn.tigger.im.enums.RoomMemberType@OWNER.code}, TRUE, FALSE) AS master_flag
         FROM im_chat_room cr
-                 LEFT JOIN im_room_member rm on rm.room_id = cr.id AND rm.user_id != #{userId}
+                 LEFT JOIN im_room_member rm on rm.room_id = cr.id
                  LEFT JOIN im_user u on u.id = rm.user_id
         WHERE cr.id = #{roomId}
     </select>

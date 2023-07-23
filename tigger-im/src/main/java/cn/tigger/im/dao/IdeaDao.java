@@ -31,5 +31,6 @@ public interface IdeaDao extends BaseMapper<Idea> {
      */
     int insertOrUpdateBatch(@Param("entities") List<Idea> entities);
 
+    List<Idea> selectIdeas(Idea idea);
 }
 

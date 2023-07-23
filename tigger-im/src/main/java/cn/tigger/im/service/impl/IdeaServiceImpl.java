@@ -6,6 +6,8 @@ import cn.tigger.im.entity.Idea;
 import cn.tigger.im.service.IdeaService;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+
 /**
  * 好友(Idea)表服务实现类
  *
@@ -15,5 +17,10 @@ import org.springframework.stereotype.Service;
 @Service("ideaService")
 public class IdeaServiceImpl extends ServiceImpl<IdeaDao, Idea> implements IdeaService {
 
+    @Override
+    public List<Idea> listIdeas(Idea idea) {
+
+        return this.baseMapper.selectIdeas(idea);
+    }
 }
 

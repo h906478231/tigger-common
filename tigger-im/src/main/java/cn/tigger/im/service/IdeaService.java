@@ -3,6 +3,8 @@ package cn.tigger.im.service;
 import com.baomidou.mybatisplus.extension.service.IService;
 import cn.tigger.im.entity.Idea;
 
+import java.util.List;
+
 /**
  * 好友(Idea)表服务接口
  *
@@ -11,5 +13,6 @@ import cn.tigger.im.entity.Idea;
  */
 public interface IdeaService extends IService<Idea> {
 
+    List<Idea> listIdeas(Idea idea);
 }
 

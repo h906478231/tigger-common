@@ -32,6 +32,11 @@ public class Idea {
      * 账号id
      */
     private Long userId;
+
+    /**
+     * 分组id
+     */
+    private Long categoryId;
     /**
      * 标题
      */

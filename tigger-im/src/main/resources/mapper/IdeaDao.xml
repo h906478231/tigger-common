@@ -30,6 +30,31 @@
         title = values(title) , content = values(content) , remark = values(remark) , create_time = values(create_time)
         , update_time = values(update_time)
     </insert>
+    <select id="selectIdeas" resultType="cn.tigger.im.entity.Idea">
+        SELECT i.*
+        FROM im_idea i
+        LEFT JOIN im_idea_category ic ON i.category_id = ic.id
+        <where>
+            AND ic.user_id = #{userId}
+            AND i.category_id = #{categoryId}
+            <if test="title != null and title != ''">
+                and i.title like concat('%', #{title}, '%')
+            </if>
+            <if test="content != null and content != ''">
+                and i.content like concat('%', #{content}, '%')
+            </if>
+            <if test="remark != null and remark != ''">
+                and i.remark like concat('%', #{remark}, '%')
+            </if>
+            <if test="createTime != null">
+                and i.create_time = #{createTime}
+            </if>
+            <if test="updateTime != null">
+                and i.update_time = #{updateTime}
+            </if>
+        </where>
+
+    </select>
 
 </mapper>
 

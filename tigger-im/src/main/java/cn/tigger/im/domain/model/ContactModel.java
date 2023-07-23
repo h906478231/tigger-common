@@ -12,26 +12,18 @@ import org.springframework.stereotype.Repository;
  * @author tigger
  * 2023/6/8 15:31
  **/
+@EqualsAndHashCode(callSuper = true)
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-public class ContactModel {
+public class ContactModel extends UserInfo{
     /**
      * 对象id
      */
-    private String contactId;
+    protected String contactId;
     /**
      * 用户名
      */
-    private String contactName;
-    /**
-     * 头像
-     */
-    private String avatar;
-
-    /**
-     * 好友备注
-     */
-    private String remark;
+    protected String contactName;
 
 }

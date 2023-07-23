@@ -1,12 +1,12 @@
 package cn.tigger.im.controller;
 
 
+import cn.tigger.im.core.utils.UserUtil;
+import cn.tigger.im.entity.IdeaCategory;
+import cn.tigger.im.service.IdeaCategoryService;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.api.ApiController;
 import com.baomidou.mybatisplus.extension.api.R;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import cn.tigger.im.entity.IdeaCategory;
-import cn.tigger.im.service.IdeaCategoryService;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
@@ -20,7 +20,7 @@ import java.util.List;
  * @since 2023-07-23 01:20:12
  */
 @RestController
-@RequestMapping("ideaCategory")
+@RequestMapping("/idea/category")
 public class IdeaCategoryController extends ApiController {
     /**
      * 服务对象
@@ -31,13 +31,13 @@ public class IdeaCategoryController extends ApiController {
     /**
      * 分页查询所有数据
      *
-     * @param page         分页对象
      * @param ideaCategory 查询实体
      * @return 所有数据
      */
     @GetMapping
-    public R selectAll(Page<IdeaCategory> page, IdeaCategory ideaCategory) {
-        return success(this.ideaCategoryService.page(page, new QueryWrapper<>(ideaCategory)));
+    public R<List<IdeaCategory>> selectList(IdeaCategory ideaCategory) {
+        ideaCategory.setUserId(UserUtil.getId());
+        return success(this.ideaCategoryService.list(new QueryWrapper<>(ideaCategory)));
     }
 
     /**
