@@ -1,0 +1,20 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: tigger_im
+  profiles:
+    active: dev
+
+  cloud:
+    nacos:
+      config:
+        # dataId = ${prefix}-${spring.profiles.active}.${file-extension} ,没有spring.profiles.active则 => ${prefix}.${file-extension}
+        server-addr: 43.139.45.205:8848
+        namespace: d163c344-6b10-4bfb-93bc-4eb900857e57
+        prefix: tigger_im
+        file-extension: yml
+      discovery:
+        server-addr: 43.139.45.205:8848
+        namespace: d163c344-6b10-4bfb-93bc-4eb900857e57
