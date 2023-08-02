@@ -1,5 +1,7 @@
 package cn.tigger.im.core.ws;
 
+import cn.tigger.im.core.utils.MessageUtil;
+import cn.tigger.im.core.ws.event.req.ClearUnReadEventData;
 import cn.tigger.im.core.ws.event.req.ReadMessageEventData;
 import com.corundumstudio.socketio.AckRequest;
 import com.corundumstudio.socketio.SocketIOClient;
@@ -77,5 +79,20 @@ public class SocketIOHandler {
     public void readMessage(SocketIOClient client, AckRequest ackRequest, ReadMessageEventData data) {
         log.debug("收到readMessage事件，sessionId: {}, message:{}", client.getSessionId(), data);
         service.readMessage(data);
+    }
+
+    /**
+     * 清楚会话未读数
+     * {
+     * 群聊：
+     * 1. 将对当前联系人的消息索引更新为消息总数
+     * 联系人：
+     * 1. 直接删除未读数
+     * }
+     */
+    @OnEvent("clearMessageUnread")
+    public void clearMessageUnread(SocketIOClient client, AckRequest ackRequest, ClearUnReadEventData data) {
+        log.debug("收到clearMessageUnread事件，sessionId: {}, message:{}", client.getSessionId(), data);
+        service.clearMessageUnread(data);
     }
 }

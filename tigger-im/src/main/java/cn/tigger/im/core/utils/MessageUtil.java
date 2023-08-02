@@ -3,6 +3,7 @@ package cn.tigger.im.core.utils;
 import cn.tigger.im.enums.SessionType;
 import cn.tigger.redis.api.RedisApi;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.redis.connection.ReactiveHashCommands;
 import org.springframework.data.redis.core.script.DefaultRedisScript;
 import org.springframework.stereotype.Component;
 

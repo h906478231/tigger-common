@@ -64,7 +64,7 @@ public class SessionServiceImpl extends ServiceImpl<SessionDao, Session> impleme
         contactSessionMessages.forEach(contactSessionMessageVO -> {
             // 1.查询未读数
 //            Map<> messageOffsets = messageUtil.getAllMessageOffset();
-//            contactSessionMessages.setUnReadCount(unReadCount);
+//            contactSessionMessageVO.setUnReadNum();
         });
         return contactSessionMessages;
     }
