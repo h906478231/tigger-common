@@ -15,9 +15,10 @@ public enum SocketEventType {
     /**
      * 接受好友消息事件
      */
-    PUSH_SESSION_MESSAGE(1, "receiveSessionMessage"),
-    PUSH_ADD_FRIEND_REQ(2, "receiveAddFriendReq"),
-    PUSH_AGREE_FRIEND(3, "receiveAgreeFriend"),
+    PUSH_MESSAGE(1, "receiveMessage"),
+    RECEIVE_SESSION_MESSAGE(2, "receiveSessionMessage"),
+    PUSH_ADD_FRIEND_REQ(3, "receiveAddFriendReq"),
+    PUSH_AGREE_FRIEND(4, "receiveAgreeFriend"),
     ;
     @Getter
     private final Integer code;

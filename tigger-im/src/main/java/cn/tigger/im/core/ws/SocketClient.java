@@ -80,11 +80,11 @@ public class SocketClient {
         }
         if (userId != null && senderSessionId != null) {
             data.setSessionId(String.valueOf(senderSessionId));
-            emit(SocketEventType.PUSH_SESSION_MESSAGE, userId, data);
+            emit(SocketEventType.PUSH_MESSAGE, userId, data);
         }
         if (friendId != null && receiverSessionId != null) {
             data.setSessionId(String.valueOf(receiverSessionId));
-            emit(SocketEventType.PUSH_SESSION_MESSAGE, friendId, data);
+            emit(SocketEventType.PUSH_MESSAGE, friendId, data);
         }
     }
 
@@ -108,7 +108,7 @@ public class SocketClient {
         GroupMemberService memberService = SpringUtil.getBean(GroupMemberService.class);
         memberService.listOnlineMemberIdByRoomId(roomId).forEach(memberId -> {
             if (onlineClientSet.contains(memberId)) {
-                emit(SocketEventType.PUSH_SESSION_MESSAGE, memberId, data);
+                emit(SocketEventType.PUSH_MESSAGE, memberId, data);
             }
         });
     }
