@@ -199,3 +199,10 @@ management:
     tags:
       # 必须加上对应的应用名，因为需要以应用的维度来查看对应的监控
       application: ${spring.application.name}
+
+
+
+zookeeper:
+  connectString: localhost:2181
+  sessionTimeout: 5000
+  connectionTimeout: 5000
