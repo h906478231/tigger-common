@@ -25,7 +25,7 @@ public class LockContext implements GenDataContext {
     /**
      * 每个企业下多少个企微号
      */
-    private Integer perCorpUinSize = 100;
+    private Integer perCorpUinSize = 500;
 
     /**
      * 企微号数据
@@ -34,7 +34,7 @@ public class LockContext implements GenDataContext {
     /**
      * 每个企微号对应的联系人数量
      */
-    private Integer perUinContactSize = 5000;
+    private Integer perUinContactSize = 20000;
 
     /**
      * 账号id

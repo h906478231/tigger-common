@@ -80,11 +80,13 @@ public class WechatUserReader implements GenDataItemReader<WechatUser> {
     }
 
     public static String getUinUserName(int corpIndex, int userIndex) {
-        return "user_" + corpIndex + "_" + userIndex;
+//        return "user_" + corpIndex + "_" + userIndex;
+        return String.valueOf(userIndex);
     }
 
     public static int unBoxUinUserName(String uin) {
-        return Integer.parseInt(uin.split("_")[2]);
+        return Integer.parseInt(uin);
+//        return Integer.parseInt(uin.split("_")[2]);
     }
 
 

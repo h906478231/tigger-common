@@ -103,9 +103,9 @@ public class LockJobConfig {
         return jbf
                 .get("lockJob")
                 .incrementer(new RunIdIncrementer())
-                .start(createWechatWorkLabelStep)
-//                .next(createWechatUserStep)
-//                .next(createWechatContactStep)
+                .start(createWechatCorpStep)
+                .next(createWechatUserStep)
+                .next(createWechatContactStep)
 //                .next(createGroupTaskStep)
 //                .next(createWechatWorkLabelStep)
                 .build();

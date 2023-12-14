@@ -80,11 +80,10 @@ public class WechatContactReader implements GenDataItemReader<WechatContact> {
         int corpIndex = this.corpIncr.get();
         int userIndex = this.userIncr.get();
         int contactIndex = contactIncr.getAndIncrement();
-
         WechatContact contact = new WechatContact();
         contact.setWechatContactId(this.primary.getAndIncrement());
         contact.setWechatUserId(getWechatUserIdByCorpId(corpIndex, context.getPerCorpUinSize(), userIndex));
-        contact.setUin("0");
+        contact.setUin(getUinUserName(corpIndex, userIndex));
         contact.setUserName(getContactUserName(corpIndex, userIndex, contactIndex));
         contact.setNickName(getContactNickName(corpIndex, userIndex, contactIndex));
         contact.setHeadImgUrl("http://wework.qpic.cn/wwpic/33183_X1lCzQDgReebY8j_1650907252/0");
@@ -92,10 +91,11 @@ public class WechatContactReader implements GenDataItemReader<WechatContact> {
         contact.setWechatUserName(getUinUserName(corpIndex, userIndex));
         contact.setContactFlag("1");
         contact.setWechatUserUin(getUinUserName(corpIndex, userIndex));
+        // 内部联系人使用corpId = 企微号的corpId作为条件
         contact.setCorpId(contact.getCorpId());
+        // 外部联系人使用isOutContact作为条件
         contact.setIsOutContact(1);
         contact.setExternalUserId(getExternalUserId(corpIndex, userIndex, contactIndex));
-        log.info("wechatContact read, data: {}", contact);
         return contact;
     }
 
