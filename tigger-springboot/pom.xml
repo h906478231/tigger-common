@@ -68,7 +68,12 @@
             <groupId>org.springframework</groupId>
             <artifactId>spring-aspects</artifactId>
         </dependency>
-
+        <!--redis-->
+        <dependency>
+            <groupId>cn.tigger</groupId>
+            <artifactId>tigger-redis-api</artifactId>
+            <version>1.0.0</version>
+        </dependency>
         <!--es-->
         <dependency>
             <groupId>cn.tigger</groupId>

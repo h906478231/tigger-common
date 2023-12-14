@@ -1,4 +1,4 @@
-package cn.tigger.boot.core.spring_batch.es;
+package cn.tigger.boot.core.spring_batch.support.es;
 
 import lombok.Data;
 import org.springframework.data.elasticsearch.core.ElasticsearchOperations;

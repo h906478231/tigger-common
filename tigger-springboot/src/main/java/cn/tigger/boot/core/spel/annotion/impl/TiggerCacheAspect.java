@@ -44,7 +44,7 @@ public class TiggerCacheAspect {
      */
     private final StandardEvaluationContext context;
 
-    @Pointcut("@annotation(cn.tigger.boot.core.spel.annotion.TiggerCache)")
+    @Pointcut("@annotation(cn.tigger.boot.core.spel.annotion.TiggerCache) || @within(cn.tigger.boot.core.spel.annotion.TiggerCache)")
     public void pointcut() {
     }
 

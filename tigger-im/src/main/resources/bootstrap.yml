@@ -11,10 +11,10 @@ spring:
     nacos:
       config:
         # dataId = ${prefix}-${spring.profiles.active}.${file-extension} ,没有spring.profiles.active则 => ${prefix}.${file-extension}
-        server-addr: 43.139.45.205:8848
-        namespace: d163c344-6b10-4bfb-93bc-4eb900857e57
+        server-addr: 172.16.40.227:8848
+        namespace: dev
         prefix: tigger_im
         file-extension: yml
       discovery:
-        server-addr: 43.139.45.205:8848
-        namespace: d163c344-6b10-4bfb-93bc-4eb900857e57
+        server-addr: 172.16.40.227:8848
+        namespace: dev

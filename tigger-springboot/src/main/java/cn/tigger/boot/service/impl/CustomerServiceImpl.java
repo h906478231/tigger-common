@@ -3,6 +3,7 @@ package cn.tigger.boot.service.impl;
 import cn.tigger.boot.core.druid.dynamic_ds.DynamicDataSouceType;
 import cn.tigger.boot.core.druid.dynamic_ds.annotation.DataSource;
 import cn.tigger.boot.dao.CustomerMapper;
+import cn.tigger.boot.domin.dto.CustomerDTO;
 import cn.tigger.boot.domin.entity.Customer;
 import cn.tigger.boot.service.CustomerService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
@@ -79,5 +80,11 @@ public class CustomerServiceImpl extends ServiceImpl<CustomerMapper, Customer> i
         Customer customer = this.baseMapper.selectById(id);
         log.info("hot: {}", customer.toString());
         return customer;
+    }
+
+    @Override
+    public int saveCustomer(CustomerDTO customerDTO) {
+        return this.baseMapper.saveCustomer(customerDTO);
+
     }
 }

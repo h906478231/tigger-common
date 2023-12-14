@@ -24,9 +24,8 @@ public class Customer {
     private String custName;
     private String custAddress;
     private String custCity;
-    private String custState;
+    private Integer custState;
     private String custCountry;
     private String custContact;
     private String custEmail;
-    private Integer networkId;
 }

@@ -35,7 +35,9 @@ public class BatchJobController {
     private final JobLauncher jobLauncher;
 
     @GetMapping
-    public ResponseEntity<String> doJob(@RequestParam("jobName") String jobName) throws JobInstanceAlreadyCompleteException, JobExecutionAlreadyRunningException, JobParametersInvalidException, JobRestartException {
+    public ResponseEntity<String> doJob(@RequestParam("jobName") String jobName,
+                                        @RequestParam(name = "beginId", required = false) String beginId,
+                                        @RequestParam(name = "endId", required = false) String endId) throws JobInstanceAlreadyCompleteException, JobExecutionAlreadyRunningException, JobParametersInvalidException, JobRestartException {
         Job job = jobMap.get(jobName);
         if (job == null) {
             log.warn("job 不存在, name: {}", jobName);
@@ -43,8 +45,8 @@ public class BatchJobController {
         }
 
         JobParameters jobParameters = new JobParametersBuilder()
-                .addString(JobConstants.START_ID, "0")
-                .addString(JobConstants.END_ID, "2000")
+                .addString(JobConstants.START_ID, beginId == null ? "0" : beginId)
+                .addString(JobConstants.END_ID, endId == null ? "2000" : endId)
                 .toJobParameters();
         jobLauncher.run(job, jobParameters);
         return ResponseEntity.ok("ok");

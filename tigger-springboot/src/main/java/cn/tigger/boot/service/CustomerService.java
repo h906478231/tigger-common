@@ -1,7 +1,9 @@
 package cn.tigger.boot.service;
 
+import cn.tigger.boot.domin.dto.CustomerDTO;
 import cn.tigger.boot.domin.entity.Customer;
 import com.baomidou.mybatisplus.extension.service.IService;
+import org.apache.ibatis.annotations.Param;
 import org.springframework.retry.annotation.Backoff;
 import org.springframework.retry.annotation.Recover;
 import org.springframework.retry.annotation.Retryable;
@@ -46,4 +48,6 @@ public interface CustomerService extends IService<Customer> {
     Customer getCustomerByIdWithHotSource(Integer id);
 
     Customer getCustomerByIdWithColdSource(Integer id);
+
+    int saveCustomer(CustomerDTO customerDTO);
 }

@@ -25,7 +25,7 @@
 2. ItemProcessor
 3. ItemWriter
 
-![img.png](img.png)
+![img.png](img/img.png/../java/cn/tigger/boot/core/spring_batch/img.png)
 
 # 疑惑问题
 > 首先数据迁移大体上分为离线迁移和在线迁移两种方式，最终方案也要看具体的业务需求，这里举几个例子说明:

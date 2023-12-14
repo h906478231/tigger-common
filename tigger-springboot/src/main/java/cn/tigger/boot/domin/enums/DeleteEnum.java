@@ -1,4 +1,4 @@
-package cn.tigger.boot.domin.entity.enums;
+package cn.tigger.boot.domin.enums;
 
 /**
  * Class Description

@@ -12,12 +12,15 @@
         <result column="cust_country" property="custCountry"/>
         <result column="cust_contact" property="custContact"/>
         <result column="cust_email" property="custEmail"/>
-        <result column="network_id" property="networkId"/>
     </resultMap>
+    <insert id="saveCustomer" keyProperty="custId" useGeneratedKeys="true">
+        INSERT INTO customer
+        (cust_name, cust_address, cust_city, cust_state, cust_country, cust_contact, cust_email)
+        VALUES (#{entity.custName}, #{entity.custAddress}, #{entity.custCity}, #{entity.custState}, #{entity.custCountry}, #{entity.custContact}, #{entity.custEmail})
+    </insert>
 
     <select id="selectByNetworkAndCustId" resultType="cn.tigger.boot.domin.entity.Customer">
         select * from customer where cust_id = #{id} and network_id = #{networkId}
     </select>
-
 
 </mapper>

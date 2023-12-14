@@ -41,6 +41,7 @@
         <module>tigger-activemq-api</module>
         <module>tigger-websocket-api</module>
         <module>tigger-rocketmq-api</module>
+        <module>tigger-tool</module>
     </modules>
 
 </project>

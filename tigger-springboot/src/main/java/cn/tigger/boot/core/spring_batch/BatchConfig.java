@@ -6,9 +6,12 @@ import cn.tigger.boot.core.spring_batch.biz.grouptask.GroupMessageTask;
 import cn.tigger.boot.core.spring_batch.biz.grouptask.GroupTaskUinRefJobExecutionListener;
 import cn.tigger.boot.core.spring_batch.biz.grouptask.UinRefBatchItemWriter;
 import cn.tigger.boot.core.spring_batch.biz.grouptask.UinRefModel;
-import cn.tigger.boot.core.spring_batch.es.ElasticSearchBatchWriter;
-import cn.tigger.boot.core.spring_batch.es.ElasticSearchBatchWriterBuilder;
+import cn.tigger.boot.core.spring_batch.biz.lastcontact.LastContactJobExecutionListener;
+import cn.tigger.boot.core.spring_batch.biz.lastcontact.LastContactModel;
+import cn.tigger.boot.core.spring_batch.support.es.ElasticSearchBatchWriter;
+import cn.tigger.boot.core.spring_batch.support.es.ElasticSearchBatchWriterBuilder;
 import cn.tigger.boot.core.spring_batch.listener.DataMigrationJobListener;
+import cn.tigger.boot.core.spring_batch.biz.lastcontact.LastContactRedisBatchWriter;
 import cn.tigger.boot.domin.entity.Customer;
 import cn.tigger.boot.domin.entity.OrderCreateRecord;
 import com.alibaba.fastjson.JSON;
@@ -38,6 +41,8 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.core.io.PathResource;
 import org.springframework.core.io.Resource;
 import org.springframework.data.elasticsearch.core.ElasticsearchOperations;
+import org.springframework.data.redis.core.RedisTemplate;
+import org.springframework.jdbc.core.JdbcTemplate;
 
 import javax.sql.DataSource;
 import java.util.ArrayList;
@@ -58,6 +63,8 @@ public class BatchConfig {
      */
     @Configuration
     public static class MysqlBatchJobConfig {
+
+
 
         /**
          * 默认库的job
@@ -225,7 +232,8 @@ public class BatchConfig {
             return new JdbcCursorItemReaderBuilder<GroupMessageTask>()
                     .name("groupTaskUinTransfer-reader")
                     .dataSource(ds)
-                    .sql("SELECT task_id, Wechat_Contact_User_Names, uins from group_message_task WHERE task_Id > " + startId + " AND task_Id <= " + endId)
+//                    .sql("SELECT task_id, Wechat_Contact_User_Names, uins from group_message_task WHERE task_Id > " + startId + " AND task_Id <= " + endId)
+                    .sql("SELECT * FROM `ts_order_2310_9` WHERE create_time BETWEEN '2023-10-18 00:00:00' AND '2023-10-18 23:59:59' AND network_id = 1001")
 //                    .queryArguments(100)
                     .beanRowMapper(GroupMessageTask.class)
                     // 设置读取的最大实例条数
@@ -404,5 +412,70 @@ public class BatchConfig {
                     .build();
         }
 
+    }
+
+
+    /**
+     * mysql数据库batchjob配置
+     */
+    @Configuration
+    public static class MysqlWechatContactToRedisLastContactJobConfig {
+
+
+        /**
+         * 群发任务uin迁移job
+         */
+        @Bean
+        public Job lastContactJob(final JobBuilderFactory jbf,
+                                  final StepBuilderFactory sbf,
+                                  final LastContactJobExecutionListener listener,
+                                  @Qualifier("lastContactReader") ItemReader<LastContactModel> reader,
+                                  @Qualifier("lastContactWriter") ItemWriter<LastContactModel> writer
+        ) {
+
+            TaskletStep step = sbf.get("lastContact-step")
+                    .<LastContactModel, LastContactModel>chunk(1000)
+                    .reader(reader)
+                    .processor((Function<? super LastContactModel, ? extends LastContactModel>) t -> t)
+                    .writer(writer)
+                    .build();
+            return jbf
+                    .get("lastContactJob")
+                    .incrementer(new RunIdIncrementer())
+                    .listener(listener)
+                    .start(step)
+                    .build();
+
+        }
+
+        /**
+         * 热库job的reader
+         */
+        @StepScope
+        @Bean
+        public JdbcCursorItemReader<LastContactModel> lastContactReader(final DataSource ds,
+                                                                        @Value("#{jobParameters[startId]}") String startId,
+                                                                        @Value("#{jobParameters[endId]}") String endId
+        ) {
+            return new JdbcCursorItemReaderBuilder<LastContactModel>()
+                    .name("lastContact-reader")
+                    .dataSource(ds)
+//                    .sql("SELECT wechat_user_uin, wechat_user_name, user_name from wechat_contact WHERE Wechat_Contact_Id > " + Integer.valueOf(startId) + " AND Wechat_Contact_Id <= " + Integer.valueOf(endId) + " and (user_name like '%@chatroom' or user_name like '%@im.chatroom')")
+                    .sql("SELECT wechat_user_uin, wechat_user_name, user_name from wechat_contact WHERE Wechat_Contact_Id > " + Integer.valueOf(startId) + " AND Wechat_Contact_Id <= " + Integer.valueOf(endId))
+//                    .queryArguments(100)
+                    .beanRowMapper(LastContactModel.class)
+                    // 设置读取的最大实例条数
+//                    .maxItemCount(10)
+                    .build();
+
+        }
+
+        /**
+         * 热库job的writer
+         */
+        @Bean
+        public LastContactRedisBatchWriter lastContactWriter(final RedisTemplate<String, String> redisTemplate) {
+            return new LastContactRedisBatchWriter(redisTemplate);
+        }
     }
 }
