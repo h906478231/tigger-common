@@ -1,0 +1,390 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.tigger.batchjob.core.datagen.biz.lock.support.LockMapper">
+
+    <update id="initWechatCorpTable">
+        DROP TABLE IF EXISTS `wechat_corp`;
+        CREATE TABLE `wechat_corp`
+        (
+            `corp_id`        varchar(64) COLLATE utf8mb4_unicode_ci  NOT NULL DEFAULT '' COMMENT '企业ID',
+            `corp_name`      varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '' COMMENT '企业简称',
+            `corp_full_name` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '' COMMENT '企业全称',
+            PRIMARY KEY (`corp_id`) USING BTREE
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='企业信息表';
+    </update>
+    <select id="batchWechatCorp">
+        insert ignore into wechat_corp(
+        corp_id,
+        corp_name,
+        corp_full_name
+        )
+        values
+        <foreach collection="list" item="item" separator=",">
+            (#{item.corpId},
+            #{item.corpName},
+            #{item.corpFullName}
+        </foreach>
+    </select>
+
+    <update id="initUserTable">
+        DROP TABLE IF EXISTS `wechat_user`;
+        CREATE TABLE `wechat_user`
+        (
+            `Wechat_User_Id`     int(11) NOT NULL AUTO_INCREMENT,
+            `Uin`                varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '用户微信ID',
+            `User_Name`          varchar(255) COLLATE utf8mb4_unicode_ci          DEFAULT NULL COMMENT '微信加密ID',
+            `Nick_Name`          varchar(1000) COLLATE utf8mb4_unicode_ci         DEFAULT NULL COMMENT '昵称',
+            `Head_Img_Url`       varchar(255) COLLATE utf8mb4_unicode_ci          DEFAULT NULL COMMENT '头像',
+            `Remark_Name`        varchar(255) COLLATE utf8mb4_unicode_ci          DEFAULT NULL COMMENT '备注',
+            `PY_Initial`         varchar(255) COLLATE utf8mb4_unicode_ci          DEFAULT NULL COMMENT '拼音简拼',
+            `PY_Quan_Pin`        varchar(255) COLLATE utf8mb4_unicode_ci          DEFAULT NULL COMMENT '拼音全拼',
+            `Remark_PY_Initial`  varchar(255) COLLATE utf8mb4_unicode_ci          DEFAULT NULL COMMENT '备注拼音简拼',
+            `Remark_PY_Quan_Pin` varchar(255) COLLATE utf8mb4_unicode_ci          DEFAULT NULL COMMENT '备注拼音全拼',
+            `Sex`                tinyint(4) DEFAULT NULL COMMENT '性别',
+            `Verify_Flag`        varchar(255) COLLATE utf8mb4_unicode_ci          DEFAULT NULL COMMENT '微信号类型',
+            `Admin_User_Id`      int(11) DEFAULT NULL COMMENT '归属账户',
+            `Status`             tinyint(4) DEFAULT NULL COMMENT '状态:0--不在线;1--在线;',
+            `Create_Time`        datetime                                         DEFAULT NULL COMMENT '创建时间',
+            `Last_Login_Time`    datetime                                         DEFAULT NULL COMMENT '最后登录时间',
+            `Last_Login_IP`      varchar(255) COLLATE utf8mb4_unicode_ci          DEFAULT NULL COMMENT '最后一次登录IP',
+            `Sec_Name`           varchar(255) COLLATE utf8mb4_unicode_ci          DEFAULT NULL COMMENT '备注名',
+            `flag`               varchar(4) COLLATE utf8mb4_unicode_ci            DEFAULT NULL COMMENT '删除标志',
+            `Protocol`           varchar(255) COLLATE utf8mb4_unicode_ci          DEFAULT NULL COMMENT '协议类型',
+            `server_id`          varchar(32) COLLATE utf8mb4_unicode_ci           DEFAULT NULL COMMENT '微信号心跳所在服务器ID',
+            `child_id`           varchar(32) COLLATE utf8mb4_unicode_ci           DEFAULT NULL COMMENT '微信号心跳所在服务器子ID',
+            `mq_server_id`       varchar(32) COLLATE utf8mb4_unicode_ci           DEFAULT NULL COMMENT '微信号消息队列使用的后缀',
+            `meta`               text COLLATE utf8mb4_unicode_ci COMMENT '微信号其他信息',
+            `sns_bg`             varchar(255) COLLATE utf8mb4_unicode_ci          DEFAULT NULL COMMENT '朋友圈背景图',
+            `area`               varchar(255) COLLATE utf8mb4_unicode_ci          DEFAULT NULL COMMENT '地区',
+            `signature`          varchar(255) COLLATE utf8mb4_unicode_ci          DEFAULT NULL COMMENT '个性签名',
+            `phone`              varchar(255) COLLATE utf8mb4_unicode_ci          DEFAULT NULL COMMENT '绑定手机号',
+            `qrcode_url`         varchar(255) COLLATE utf8mb4_unicode_ci          DEFAULT NULL COMMENT '二维码图片',
+            `style`              varchar(255) COLLATE utf8mb4_unicode_ci          DEFAULT NULL COMMENT '二维码样式',
+            `bind_qq`            varchar(255) COLLATE utf8mb4_unicode_ci          DEFAULT NULL COMMENT '绑定QQ',
+            `corp_id`            varchar(64) COLLATE utf8mb4_unicode_ci  NOT NULL DEFAULT '' COMMENT '公司id',
+            `corp_id_str`        varchar(64) COLLATE utf8mb4_unicode_ci  NOT NULL DEFAULT '' COMMENT '加密公司id',
+            `acct_id`            varchar(64) COLLATE utf8mb4_unicode_ci  NOT NULL DEFAULT '' COMMENT '账号acctId',
+            `last_region`        varchar(50) COLLATE utf8mb4_unicode_ci  NOT NULL DEFAULT '' COMMENT '上次登录区划',
+            PRIMARY KEY (`Wechat_User_Id`),
+            UNIQUE KEY `index_wechat_user_uin` (`Uin`) USING BTREE,
+            KEY                  `index_wechat_user_adminId` (`Admin_User_Id`) USING BTREE,
+            KEY                  `index_wechat_user_name` (`User_Name`) USING BTREE
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+    </update>
+    <insert id="batchWechatUser">
+        insert ignore into wechat_user(
+        Wechat_User_Id,
+        uin,
+        User_Name,
+        Nick_Name,
+        Head_Img_Url,
+        status,
+        Verify_Flag,
+        Admin_User_Id,
+        corp_id
+        )
+        values
+        <foreach collection="list" item="item" separator=",">
+            (#{item.wechatUserId},
+            #{item.uin},
+            #{item.userName},
+            #{item.nickName},
+            #{item.headImgUrl},
+            #{item.status},
+            #{item.verifyFlag},
+            #{item.adminUserId},
+            #{item.corpId})
+        </foreach>
+    </insert>
+
+    <update id="initWechatContactTable">
+        DROP TABLE IF EXISTS `wechat_contact`;
+        CREATE TABLE `wechat_contact`
+        (
+            `Wechat_Contact_Id`  int(11) NOT NULL AUTO_INCREMENT COMMENT '微信联系人ID',
+            `Wechat_User_Id`     int(11) NOT NULL COMMENT '归属微信号ID',
+            `Uin`                varchar(32) COLLATE utf8mb4_unicode_ci  NOT NULL COMMENT '微信号',
+            `User_Name`          varchar(200) COLLATE utf8mb4_unicode_ci          DEFAULT NULL COMMENT '加密后的微信ID',
+            `Nick_Name`          varchar(1500) COLLATE utf8mb4_unicode_ci         DEFAULT NULL COMMENT '昵称',
+            `Head_Img_Url`       varchar(1024) COLLATE utf8mb4_unicode_ci         DEFAULT NULL COMMENT '头像',
+            `Remark_Name`        varchar(1500) COLLATE utf8mb4_unicode_ci         DEFAULT NULL COMMENT '备注名',
+            `PY_Initial`         varchar(1500) COLLATE utf8mb4_unicode_ci         DEFAULT NULL COMMENT '拼音',
+            `PY_Quan_Pin`        varchar(1500) COLLATE utf8mb4_unicode_ci         DEFAULT NULL COMMENT '拼音全拼',
+            `Remark_PY_Initial`  varchar(1500) COLLATE utf8mb4_unicode_ci         DEFAULT NULL COMMENT '备注名拼音',
+            `Remark_PY_Quan_Pin` varchar(1500) COLLATE utf8mb4_unicode_ci         DEFAULT NULL COMMENT '备注名拼音全拼',
+            `Sex`                tinyint(4) DEFAULT NULL COMMENT '性别',
+            `Verify_Flag`        varchar(255) COLLATE utf8mb4_unicode_ci          DEFAULT '0' COMMENT '账号类型(@Deprecated)',
+            `Is_Saving`          tinyint(4) DEFAULT NULL COMMENT '会话保存状态:0---未保存；1---已保存',
+            `Is_Delete`          tinyint(4) DEFAULT NULL COMMENT '是否已删除:0---未删除；1---已删除',
+            `Group_Id`           int(11) DEFAULT NULL COMMENT '分组ID---关联wechat_contact_group表',
+            `Wechat_User_Name`   varchar(255) COLLATE utf8mb4_unicode_ci          DEFAULT NULL COMMENT '归属微信号加密ID',
+            `Alias`              varchar(255) COLLATE utf8mb4_unicode_ci          DEFAULT NULL COMMENT '微信号(部分微信号有此信息)',
+            `Contact_Flag`       int(11) DEFAULT NULL COMMENT '是否通讯录标识 1:是 2:否 (暂时无需用到 22-5-19)',
+            `Province`           varchar(255) COLLATE utf8mb4_unicode_ci          DEFAULT NULL COMMENT '省',
+            `City`               varchar(255) COLLATE utf8mb4_unicode_ci          DEFAULT NULL COMMENT '市',
+            `wechat_user_uin`    varchar(32) COLLATE utf8mb4_unicode_ci           DEFAULT NULL COMMENT 'user的uin',
+            `op`                 tinyint(4) DEFAULT NULL COMMENT '置顶状态',
+            `chat_room_settings` tinyint(4) DEFAULT '0' COMMENT '0:默认；1：屏蔽；2：提醒不接收；3：星标，4=1+3；5=2+3',
+            `Contact_Type`       tinyint(4) DEFAULT '0' COMMENT '0:默认 1:免打扰 3:星标',
+            `Last_Read_Time`     datetime                                NOT NULL DEFAULT '0000-00-00 00:00:00' COMMENT '最后阅读时间',
+            `Seq`                varchar(255) COLLATE utf8mb4_unicode_ci          DEFAULT NULL COMMENT '标识符',
+            `Delete_Time`        datetime                                         DEFAULT NULL COMMENT '删除时间',
+            `create_time`        datetime                                         DEFAULT NULL,
+            `member_count`       int(11) DEFAULT NULL,
+            `corp_id`            varchar(64) COLLATE utf8mb4_unicode_ci           DEFAULT '' COMMENT '公司id',
+            `mobile`             varchar(32) COLLATE utf8mb4_unicode_ci  NOT NULL DEFAULT '' COMMENT '手机号',
+            `desc`               varchar(160) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '' COMMENT '描述',
+            `is_out_contact`     tinyint(1) NOT NULL DEFAULT '0' COMMENT '是否是外部联系人(1外部 2内部) ',
+            `add_friend_source`  int(11) NOT NULL DEFAULT '0' COMMENT '好友添加来源',
+            `remark_company`     varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '' COMMENT '备注公司',
+            `is_admin`           tinyint(1) NOT NULL DEFAULT '0' COMMENT '所属企微号是否是群管理员(1[true]是 0[false]否）',
+            `is_owner`           tinyint(1) NOT NULL DEFAULT '0' COMMENT '所属企微号是否是群主（1[ture]是 0 [false]否) ',
+            `is_customer`        tinyint(1) NOT NULL DEFAULT '0' COMMENT '是否是客户群(1[true]是 0[false]否）',
+            `union_id`           varchar(50) COLLATE utf8mb4_unicode_ci  NOT NULL DEFAULT '' COMMENT 'unionId',
+            `external_user_id`   varchar(60) COLLATE utf8mb4_unicode_ci  NOT NULL DEFAULT '' COMMENT 'external_user_id',
+            `loss_time`          datetime                                NOT NULL DEFAULT '0000-00-00 00:00:00' COMMENT '流失时间',
+            PRIMARY KEY (`Wechat_Contact_Id`),
+            UNIQUE KEY `index_wechatUserUin_userName` (`wechat_user_uin`,`User_Name`) USING BTREE,
+            KEY                  `index_userName_lastReadTime` (`User_Name`,`Last_Read_Time`) USING BTREE,
+            KEY                  `index_externalUserId` (`external_user_id`) USING BTREE COMMENT '外部联系人id索引'
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+    </update>
+    <insert id="batchWechatContact">
+        insert ignore into wechat_contact(
+        Wechat_User_Id,
+        uin,
+        User_Name,
+        Nick_Name,
+        Head_Img_Url,
+        Is_Delete,
+        Wechat_User_Name,
+        Contact_Flag,
+        wechat_user_uin,
+        corp_id,
+        is_out_contact,
+        external_user_id
+        )
+        values
+        <foreach collection="list" item="item" separator=",">
+            (
+            #{item.wechatUserId},
+            #{item.uin},
+            #{item.userName},
+            #{item.nickName},
+            #{item.headImgUrl},
+            #{item.isDelete},
+            #{item.wechatUserName},
+            #{item.contactFlag},
+            #{item.wechatUserUin},
+            #{item.corpId},
+            #{item.isOutContact},
+            #{item.externalUserId}
+            )
+        </foreach>
+    </insert>
+
+    <update id="initGroupTaskTable">
+        CREATE TABLE `group_message_task`
+        (
+            `Task_Id`                   int(11) NOT NULL AUTO_INCREMENT COMMENT '任务ID',
+            `Task_Name`                 varchar(255) COLLATE utf8mb4_unicode_ci  NOT NULL DEFAULT '' COMMENT '任务名称',
+            `Content`                   text COLLATE utf8mb4_unicode_ci COMMENT '内容',
+            `Task_Time`                 datetime                                          DEFAULT NULL COMMENT '任务执行时间',
+            `Create_Time`               datetime                                 NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+            `Task_Complete_Time`        datetime                                          DEFAULT NULL COMMENT '任务完成时间',
+            `Admin_User_Id`             int(11) NOT NULL DEFAULT '0' COMMENT '操作人ID',
+            `Wechat_Contact_User_Names` longtext COLLATE utf8mb4_unicode_ci COMMENT '接收者ID',
+            `Is_Immediately`            tinyint(4) NOT NULL DEFAULT '1' COMMENT '是否立即执行(0:定时发送 1立即发送)',
+            `Send_Status`               tinyint(4) NOT NULL DEFAULT '0' COMMENT '任务执行状态(0待发送;1发送中;2发送成功;4:发送失败;9:暂停发送)',
+            `Is_Stop`                   tinyint(4) NOT NULL DEFAULT '0' COMMENT '群发任务是否标记为暂停(0:未停止 1:停止)',
+            `Send_Wechat_User_Info`     varchar(1000) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '' COMMENT '发送微信号---用于展示',
+            `Send_Target`               varchar(1000) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '' COMMENT '发送对象---用于展示',
+            `Is_NeedNick`               tinyint(4) NOT NULL DEFAULT '0' COMMENT '是否带称呼（0不带称呼 1带个性称呼 2带微信昵称）',
+            `audit_status`              int(11) NOT NULL DEFAULT '0' COMMENT '审核状态(0自动审核 1自动审核未通过 2人工审核 3人工审核未通过 4审核通过)',
+            `audit_reason`              varchar(1000) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '' COMMENT '编辑原因',
+            `audit_Time`                datetime                                          DEFAULT NULL COMMENT '编辑时间',
+            `stop_time`                 varchar(500) COLLATE utf8mb4_unicode_ci  NOT NULL DEFAULT '' COMMENT '停止时间',
+            `job_info_id`               int(11) NOT NULL DEFAULT '0' COMMENT 'xxljob定时任务id',
+            `msg_list`                  text COLLATE utf8mb4_unicode_ci          NOT NULL COMMENT '群发消息组',
+            `interval_time`             int(11) NOT NULL DEFAULT '10' COMMENT '群发间隔时间',
+            `send_contact_type`         tinyint(1) NOT NULL DEFAULT '0' COMMENT '群发对象类型 1:好友 2:群聊',
+            `send_scope_type`           tinyint(1) NOT NULL DEFAULT '0' COMMENT '发送范围类型 1:指定 2:所有',
+            `task_config`               varchar(1024) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '' COMMENT '群发配置 参考对应实体model',
+            `uins`                      text COLLATE utf8mb4_unicode_ci          NOT NULL COMMENT '企微号 uin列表json',
+            `version`                   int(11) NOT NULL DEFAULT '0' COMMENT '乐观锁版本号',
+            `task_type`                 tinyint(1) NOT NULL DEFAULT '0' COMMENT '群发类型 0:无限群发 1:极速群发',
+            `total_cnt`                 int(11) NOT NULL DEFAULT '0' COMMENT '群发总人数',
+            PRIMARY KEY (`Task_Id`),
+            KEY                         `index_taskId_createTime` (`Task_Id`,`Create_Time`) USING BTREE COMMENT '任务id和创建时间索引'
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='群发任务表';
+    </update>
+
+    <insert id="batchGroupTask">
+        INSERT INTO group_message_task
+        (
+        task_id,
+        Task_Name,
+        Task_Time,
+        Admin_User_Id,
+        Wechat_Contact_User_Names,
+        Is_Immediately,
+        Send_Status,
+        audit_status,
+        Send_Wechat_User_Info,
+        Send_Target,
+        msg_list,
+        interval_time
+        , send_contact_type
+        , send_scope_type
+        , task_config
+        , uins
+        , task_type
+        , total_cnt)
+        VALUES
+        <foreach collection="list" item="item" index="index" separator=",">
+            (
+            #{item.taskId},
+            #{item.taskName},
+            #{item.taskTime},
+            #{item.adminUserId},
+            #{item.wechatContactUserNames},
+            #{item.isImmediately},
+            #{item.sendStatus},
+            #{item.auditStatus},
+            #{item.sendWechatUserInfo},
+            #{item.sendTarget},
+            #{item.msgList},
+            #{item.intervalTime}
+            , #{item.sendContactType}
+            , #{item.sendScopeType}
+            , #{item.taskConfig}
+            , #{item.uins}
+            , #{item.taskType}
+            , #{item.totalCnt})
+        </foreach>
+    </insert>
+
+    <update id="initGroupTaskDetailTable">
+        CREATE TABLE `group_message_task_detail`
+        (
+            `Task_Detail_id` int(11) NOT NULL AUTO_INCREMENT COMMENT '群发详情Id',
+            `Task_Id`        int(11) NOT NULL DEFAULT '0' COMMENT '群发任务ID',
+            `Uin`            varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '' COMMENT '微信号UIN',
+            `To_User_Name`   varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '' COMMENT '接收人userName',
+            `Send_Status`    tinyint(4) NOT NULL DEFAULT '0' COMMENT '发送状态，0--未发送；1--正在发送；2--发送成功；4--失败发送；9--取消发送',
+            `Start_Time`     datetime                                         DEFAULT NULL COMMENT '开始时间',
+            `End_Time`       datetime                                         DEFAULT NULL COMMENT '结束时间',
+            `Nick_Name`      varchar(500) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '' COMMENT '个性化昵称',
+            `total_num`      tinyint(2) NOT NULL DEFAULT '0' COMMENT '消息总数',
+            `success_num`    tinyint(2) NOT NULL DEFAULT '0' COMMENT '成功发送总数',
+            `failure_num`    tinyint(2) NOT NULL DEFAULT '0' COMMENT '失败发送总数',
+            `contact_type`   tinyint(1) NOT NULL DEFAULT '0' COMMENT '联系人类型 1:外部 2:内部',
+            `error_code`     tinyint(1) NOT NULL DEFAULT '0' COMMENT '错误异常code',
+            `error_msg`      varchar(64) COLLATE utf8mb4_unicode_ci  NOT NULL DEFAULT '' COMMENT '错误异常msg',
+            `create_task_id` bigint(20) NOT NULL DEFAULT '0' COMMENT '创建群发任务id',
+            PRIMARY KEY (`Task_Detail_id`) USING BTREE,
+            UNIQUE KEY `un_taskId-Uin-toUserName` (`Task_Id`,`Uin`,`To_User_Name`) USING BTREE,
+            KEY              `index_createTaskId_uin_toUserName` (`create_task_id`,`Uin`,`To_User_Name`) USING BTREE COMMENT '企微任务id和联系人索引',
+            KEY              `index_taskId_StartTime` (`Task_Id`,`Start_Time`) USING BTREE COMMENT '任务id和开始时间排序索引'
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='群发详情';
+    </update>
+
+
+    <insert id="batchGroupTaskDetail">
+        INSERT INTO group_message_task_detail(Task_Id, Uin,To_User_Name, total_num, contact_type)
+        VALUES
+        <foreach collection="list" item="item" index="index" separator=",">
+            (
+            #{item.taskId,jdbcType=VARCHAR},
+            #{item.uin,jdbcType=VARCHAR},
+            #{item.toUserName,jdbcType=VARCHAR},
+            #{item.totalNum},
+            #{item.contactType}
+            )
+        </foreach>
+    </insert>
+
+    <update id="initGroupTaskUinRefTable">
+        CREATE TABLE `group_message_task_uin_ref`
+        (
+            `task_Id` int(11) NOT NULL DEFAULT '0' COMMENT '任务ID',
+            `uin`     varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '' COMMENT '关联uin',
+            PRIMARY KEY (`task_Id`, `uin`) USING BTREE
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='群发任务与企微号关系表';
+    </update>
+
+
+    <insert id="batchGroupTaskUinRef">
+        INSERT IGNORE INTO group_message_task_uin_ref(`task_id`,`uin`)
+        VALUES
+        <foreach collection="list" item="entity" separator=",">
+            (#{entity.taskId},#{entity.uin})
+        </foreach>
+    </insert>
+
+
+    <update id="initWechatWorkLabelTable">
+        CREATE TABLE `${tableName}`
+        (
+            `id`         int(11) NOT NULL AUTO_INCREMENT,
+            `label_id`   varchar(32) COLLATE utf8mb4_unicode_ci  NOT NULL,
+            `label_name` varchar(64) COLLATE utf8mb4_unicode_ci  NOT NULL,
+            `label_type` tinyint(2) NOT NULL,
+            `group_id`   varchar(32) COLLATE utf8mb4_unicode_ci  NOT NULL,
+            `uin`        varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+            PRIMARY KEY (`id`),
+            UNIQUE KEY `uniq_uin_label_id_group_id` (`label_id`,`group_id`,`uin`) USING BTREE,
+            KEY          `index_group_id` (`group_id`) USING BTREE COMMENT '标签分组id索引'
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='企微标签表';
+    </update>
+
+    <insert id="batchLabelGroupOrLabel">
+        INSERT INTO `${tableName}`(
+        label_id,
+        label_name,
+        label_type,
+        group_id,
+        uin
+        ) VALUES
+        <foreach collection="list" index="index" item="item" separator=",">
+            (
+            #{item.labelId},
+            #{item.labelName},
+            #{item.labelType},
+            #{item.groupId},
+            #{item.uin}
+            )
+        </foreach>
+    </insert>
+
+
+    <update id="initWechatWorkLabelRefTable">
+        CREATE TABLE `${tableName}`
+        (
+            `uin`       varchar(32) COLLATE utf8mb4_unicode_ci  NOT NULL DEFAULT '' COMMENT '企微号uin',
+            `user_name` varchar(200) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '' COMMENT '联系人username',
+            `label_id`  varchar(32) COLLATE utf8mb4_unicode_ci  NOT NULL DEFAULT '' COMMENT '标签id',
+            PRIMARY KEY (`uin`, `user_name`, `label_id`),
+            KEY         `index_uin_labelId` (`uin`,`label_id`) USING BTREE COMMENT '企微号uin和标签id索引, 用于关联标签表'
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='企微联系人标签关系表';
+    </update>
+
+
+    <insert id="batchLabelRef">
+        INSERT INTO `${tableName}`(
+        uin,
+        user_name,
+        label_id
+        ) VALUES
+        <foreach collection="list" index="index" item="item" separator=",">
+            (
+            #{item.uin},
+            #{item.userName},
+            #{item.labelId}
+            )
+        </foreach>
+    </insert>
+
+</mapper>
