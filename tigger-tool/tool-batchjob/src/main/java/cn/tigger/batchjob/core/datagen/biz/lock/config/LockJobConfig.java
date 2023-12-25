@@ -17,6 +17,7 @@ import cn.tigger.batchjob.core.datagen.biz.lock.job.wechat.wecahtcorp.WechatCorp
 import cn.tigger.batchjob.core.datagen.biz.lock.job.wechat.wecahtcorp.WechatCorpWriter;
 import cn.tigger.batchjob.core.datagen.biz.lock.job.wechat.wechatcontact.WechatContactDataSaveExecute;
 import cn.tigger.batchjob.core.datagen.biz.lock.job.wechat.wechatcontact.WechatContactReader;
+import cn.tigger.batchjob.core.datagen.biz.lock.job.wechat.wechatcontact.WechatContactWrapper;
 import cn.tigger.batchjob.core.datagen.biz.lock.job.wechat.wechatcontact.WechatContactWriter;
 import cn.tigger.batchjob.core.datagen.biz.lock.job.wechat.wechatuser.WechatUserDataSaveExecute;
 import cn.tigger.batchjob.core.datagen.biz.lock.job.wechat.wechatuser.WechatUserReader;
@@ -54,8 +55,8 @@ public class LockJobConfig {
             final StepBuilderFactory sbf,
             @Qualifier("wechatUserReader") ItemReader<WechatUser> wechatUserReader,
             @Qualifier("wechatUserWriter") ItemWriter<WechatUser> wechatUserWriter,
-            @Qualifier("wechatContactReader") ItemReader<WechatContact> wechatContactReader,
-            @Qualifier("wechatContactWriter") ItemWriter<WechatContact> wechatContactWriter,
+            @Qualifier("wechatContactReader") ItemReader<WechatContactWrapper> wechatContactReader,
+            @Qualifier("wechatContactWriter") ItemWriter<WechatContactWrapper> wechatContactWriter,
             @Qualifier("wechatCorpReader") ItemReader<WechatCorp> wechatCorpReader,
             @Qualifier("wechatCorpWriter") ItemWriter<WechatCorp> wechatCorpWriter,
             @Qualifier("groupTaskReader") ItemReader<GroupTaskWrapper> groupTaskReader,
@@ -76,7 +77,7 @@ public class LockJobConfig {
                 .writer(wechatUserWriter)
                 .build();
         TaskletStep createWechatContactStep = sbf.get("createWechatContactStep")
-                .<WechatContact, WechatContact>chunk(500)
+                .<WechatContactWrapper, WechatContactWrapper>chunk(1)
                 .reader(wechatContactReader)
                 .writer(wechatContactWriter)
                 .build();
@@ -130,7 +131,7 @@ public class LockJobConfig {
     /**
      */
     @Bean
-    public GenDataItemReader<WechatContact> wechatContactReader(
+    public GenDataItemReader<WechatContactWrapper> wechatContactReader(
     ) {
         return new WechatContactReader(new LockContext());
     }
@@ -138,7 +139,7 @@ public class LockJobConfig {
     /**
      */
     @Bean
-    public GenDataItemWriter<WechatContact> wechatContactWriter(WechatContactDataSaveExecute execute) {
+    public GenDataItemWriter<WechatContactWrapper> wechatContactWriter(WechatContactDataSaveExecute execute) {
         return new WechatContactWriter(execute);
     }
 

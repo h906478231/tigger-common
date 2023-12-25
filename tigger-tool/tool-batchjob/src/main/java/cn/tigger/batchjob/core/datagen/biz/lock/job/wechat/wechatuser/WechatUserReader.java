@@ -75,7 +75,6 @@ public class WechatUserReader implements GenDataItemReader<WechatUser> {
         wechatUser.setVerifyFlag(String.valueOf(0));
         wechatUser.setAdminUserId(context.getAdminUserId());
         wechatUser.setCorpId(WechatCorpReader.getCorpId(corpIndex));
-        log.info("WechatUserWriter read, data: {}", wechatUser);
         return wechatUser;
     }
 

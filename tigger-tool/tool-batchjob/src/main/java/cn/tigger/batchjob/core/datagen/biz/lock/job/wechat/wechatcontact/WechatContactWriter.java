@@ -12,15 +12,15 @@ import java.util.List;
  * 2023/11/29 15:26
  **/
 @Slf4j
-public class WechatContactWriter extends AbstractGenDataItemWriter<WechatContactDataSaveExecute, WechatContact> {
+public class WechatContactWriter extends AbstractGenDataItemWriter<WechatContactDataSaveExecute, WechatContactWrapper> {
 
     public WechatContactWriter(WechatContactDataSaveExecute execute) {
         super(execute);
     }
 
     @Override
-    public void write(List<? extends WechatContact> items) {
-        super.writeData((List<WechatContact>) items);
+    public void write(List<? extends WechatContactWrapper> items) {
+        super.writeData((List<WechatContactWrapper>) items);
         log.info("WechatContactWriter write, paramsSize: {}", items.size());
     }
 }

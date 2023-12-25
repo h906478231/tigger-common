@@ -5,6 +5,8 @@ import cn.tigger.batchjob.core.datagen.biz.lock.domain.WechatContact;
 import cn.tigger.batchjob.core.datagen.common.GenDataItemReader;
 import lombok.extern.slf4j.Slf4j;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static cn.tigger.batchjob.core.datagen.biz.lock.job.wechat.wechatuser.WechatUserReader.getUinUserName;
@@ -15,7 +17,7 @@ import static cn.tigger.batchjob.core.datagen.biz.lock.job.wechat.wechatuser.Wec
  * 2023/11/29 15:26
  **/
 @Slf4j
-public class WechatContactReader implements GenDataItemReader<WechatContact> {
+public class WechatContactReader implements GenDataItemReader<WechatContactWrapper> {
 
     private final AtomicInteger primary = new AtomicInteger(1);
     private final AtomicInteger corpIncr = new AtomicInteger(1);
@@ -31,76 +33,44 @@ public class WechatContactReader implements GenDataItemReader<WechatContact> {
 
     @Override
     public boolean isExist(LockContext context) {
-        int corpIncr = this.corpIncr.get();
-        int userIncr = this.userIncr.get();
-        int contactIncr = this.contactIncr.get();
-        boolean corpLimit = corpLimit(context, corpIncr);
-        boolean uinLimit = uinLimit(context, userIncr);
-        boolean contactLimit = contactLimit(context, contactIncr);
+        return context.getUinSize() < userIncr.get();
 
-        if (corpLimit && uinLimit && contactLimit) {
-            // 结束
-            return true;
-        }
-        // 联系人下标满了,初始化为1
-        if (contactLimit) {
-            this.contactIncr.set(1);
-            this.userIncr.incrementAndGet();
-            return uinLimit(context, this.userIncr.get()) || corpLimit(context, this.corpIncr.get());
-        } else if (uinLimit) {
-            // 初始化企微号下标
-            this.userIncr.set(1);
-            this.corpIncr.incrementAndGet();
-            return corpLimit(context, this.corpIncr.get());
-        }
-        return corpLimit(context, this.corpIncr.get());
     }
-
-    private boolean contactLimit(LockContext context, int contactIncr) {
-        return context.getPerUinContactSize() < contactIncr;
-    }
-
-    private static boolean uinLimit(LockContext context, int userIncr) {
-        return context.getUinSize() < userIncr;
-    }
-
-    private static boolean corpLimit(LockContext context, int corpIncr) {
-        return context.getCorpSize() < corpIncr;
-    }
-
 
     @Override
-    public WechatContact read() {
+    public WechatContactWrapper read() {
         context.passCheck(true);
 
         if (isExist(context)) {
             return null;
         }
 
+        // TODO: 2023/12/14 只创建一个企业
         int corpIndex = this.corpIncr.get();
-        int userIndex = this.userIncr.get();
-        int contactIndex = contactIncr.getAndIncrement();
-        WechatContact contact = new WechatContact();
-        contact.setWechatContactId(this.primary.getAndIncrement());
-        contact.setWechatUserId(getWechatUserIdByCorpId(corpIndex, context.getPerCorpUinSize(), userIndex));
-        contact.setUin(getUinUserName(corpIndex, userIndex));
-        contact.setUserName(getContactUserName(corpIndex, userIndex, contactIndex));
-        contact.setNickName(getContactNickName(corpIndex, userIndex, contactIndex));
-        contact.setHeadImgUrl("http://wework.qpic.cn/wwpic/33183_X1lCzQDgReebY8j_1650907252/0");
-        contact.setIsDelete(0);
-        contact.setWechatUserName(getUinUserName(corpIndex, userIndex));
-        contact.setContactFlag("1");
-        contact.setWechatUserUin(getUinUserName(corpIndex, userIndex));
-        // 内部联系人使用corpId = 企微号的corpId作为条件
-        contact.setCorpId(contact.getCorpId());
-        // 外部联系人使用isOutContact作为条件
-        contact.setIsOutContact(1);
-        contact.setExternalUserId(getExternalUserId(corpIndex, userIndex, contactIndex));
-        return contact;
-    }
+        int userIndex = this.userIncr.getAndIncrement();
+        List<WechatContact> contactList = new ArrayList<>();
+        for (Integer contactIndex = 1; contactIndex <= context.getPerUinContactSize(); contactIndex++) {
+            WechatContact contact = new WechatContact();
+            contact.setWechatContactId(this.primary.getAndIncrement());
+            contact.setWechatUserId(userIndex);
+            contact.setUin(getUinUserName(corpIndex, userIndex));
+            contact.setUserName(getContactUserName(corpIndex, userIndex, contactIndex));
+            contact.setNickName(getContactNickName(corpIndex, userIndex, contactIndex));
+            contact.setHeadImgUrl("http://wework.qpic.cn/wwpic/33183_X1lCzQDgReebY8j_1650907252/0");
+            contact.setIsDelete(0);
+            contact.setWechatUserName(getUinUserName(corpIndex, userIndex));
+            contact.setContactFlag("1");
+            contact.setWechatUserUin(getUinUserName(corpIndex, userIndex));
+            // 内部联系人使用corpId = 企微号的corpId作为条件
+            contact.setCorpId(contact.getCorpId());
+            // 外部联系人使用isOutContact作为条件
+            contact.setIsOutContact(1);
+            contact.setExternalUserId(getExternalUserId(corpIndex, userIndex, contactIndex));
+            contactList.add(contact);
+        }
 
-    private Integer getWechatUserIdByCorpId(int corpIncr, Integer perCorpUinSize, int userIncr) {
-        return corpIncr * perCorpUinSize + userIncr;
+
+        return new WechatContactWrapper(contactList);
     }
 
     private String getExternalUserId(int corpIndex, int userIndex, int contactIndex) {
