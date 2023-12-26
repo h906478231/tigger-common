@@ -2,6 +2,7 @@ package cn.tigger.batchjob.core.datagen.biz.lock.job.wechat.wechatcontact;
 
 import cn.tigger.batchjob.core.datagen.biz.lock.LockContext;
 import cn.tigger.batchjob.core.datagen.biz.lock.domain.WechatContact;
+import cn.tigger.batchjob.core.datagen.biz.lock.job.wechat.wecahtcorp.WechatCorpReader;
 import cn.tigger.batchjob.core.datagen.common.GenDataItemReader;
 import lombok.extern.slf4j.Slf4j;
 
@@ -62,7 +63,7 @@ public class WechatContactReader implements GenDataItemReader<WechatContactWrapp
             contact.setContactFlag("1");
             contact.setWechatUserUin(getUinUserName(corpIndex, userIndex));
             // 内部联系人使用corpId = 企微号的corpId作为条件
-            contact.setCorpId(contact.getCorpId());
+            contact.setCorpId(WechatCorpReader.getCorpId(corpIndex));
             // 外部联系人使用isOutContact作为条件
             contact.setIsOutContact(1);
             contact.setExternalUserId(getExternalUserId(corpIndex, userIndex, contactIndex));

@@ -1,7 +1,6 @@
 package cn.tigger.batchjob.core.datagen.biz.lock.config;
 
 import cn.tigger.batchjob.core.datagen.biz.lock.LockContext;
-import cn.tigger.batchjob.core.datagen.biz.lock.domain.WechatContact;
 import cn.tigger.batchjob.core.datagen.biz.lock.domain.WechatUser;
 import cn.tigger.batchjob.core.datagen.biz.lock.job.grouptask.GroupTaskDataSaveExecute;
 import cn.tigger.batchjob.core.datagen.biz.lock.job.grouptask.GroupTaskReader;
@@ -33,8 +32,6 @@ import org.springframework.batch.core.launch.support.RunIdIncrementer;
 import org.springframework.batch.core.step.tasklet.TaskletStep;
 import org.springframework.batch.item.ItemReader;
 import org.springframework.batch.item.ItemWriter;
-import org.springframework.batch.repeat.RepeatContext;
-import org.springframework.batch.repeat.exception.ExceptionHandler;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -93,12 +90,8 @@ public class LockJobConfig {
                 .<WechatWorkLabelWrapper, WechatWorkLabelWrapper>chunk(500)
                 .reader(wechatWorkLabelReader)
                 .writer(wechatWorkLabelWriter)
-                .exceptionHandler(new ExceptionHandler() {
-                    @Override
-                    public void handleException(RepeatContext context, Throwable throwable) throws Throwable {
-                        log.error("createWechatWorkLabelStep error: {}", ExceptionUtils.getStackTrace(throwable));
-                    }
-                })
+                .exceptionHandler((context, throwable) -> log.error("createWechatWorkLabelStep error: {}",
+                        ExceptionUtils.getStackTrace(throwable)))
                 .build();
 
         return jbf
@@ -107,8 +100,8 @@ public class LockJobConfig {
                 .start(createWechatCorpStep)
                 .next(createWechatUserStep)
                 .next(createWechatContactStep)
-//                .next(createGroupTaskStep)
-//                .next(createWechatWorkLabelStep)
+                .next(createGroupTaskStep)
+                .next(createWechatWorkLabelStep)
                 .build();
 
     }
