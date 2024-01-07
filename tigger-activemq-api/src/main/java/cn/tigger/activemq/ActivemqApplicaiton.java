@@ -11,7 +11,9 @@ import org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration;
  * 2022/10/27 16:44
  **/
 @Slf4j
-@SpringBootApplication(exclude = {DruidDataSourceAutoConfigure.class, DataSourceAutoConfiguration.class})
+@SpringBootApplication(exclude = {DruidDataSourceAutoConfigure.class, DataSourceAutoConfiguration.class},
+        scanBasePackages = {"cn.tigger", "cn.hutool"}
+)
 public class ActivemqApplicaiton {
     public static void main(String[] args) {
         SpringApplication.run(ActivemqApplicaiton.class, args);

@@ -2,11 +2,13 @@ package cn.tigger.activemq.controller;
 
 import lombok.AllArgsConstructor;
 import org.springframework.http.ResponseEntity;
-import org.springframework.jms.core.JmsMessagingTemplate;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.jms.core.JmsTemplate;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+
+import javax.annotation.Resource;
 
 /**
  * @author hu
@@ -17,13 +19,14 @@ import org.springframework.web.bind.annotation.RestController;
 @AllArgsConstructor
 public class ActiveMqController {
 
-    private final JmsMessagingTemplate messagingTemplate;
+    @Resource(name = "internalJmsMessagingTemplate")
+    private final JmsTemplate template;
 
 
-    @PostMapping("/ack")
-    public ResponseEntity<String> testAck(@RequestBody String msg) {
+    @GetMapping("/ack")
+    public ResponseEntity<String> testAck(@RequestParam(name = "msg") String msg) {
 
-        messagingTemplate.convertAndSend("queue.testAck",msg);
+        template.convertAndSend("queue.testAck", msg);
         return ResponseEntity.ok("ok");
     }
 }
