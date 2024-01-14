@@ -24,9 +24,9 @@ public class ActiveMqController {
 
 
     @GetMapping("/ack")
-    public ResponseEntity<String> testAck(@RequestParam(name = "msg") String msg) {
+    public ResponseEntity<String> testClientAck(@RequestParam(name = "msg") String msg) {
 
-        template.convertAndSend("queue.testAck", msg);
+        template.convertAndSend("queue.testClientAck", msg);
         return ResponseEntity.ok("ok");
     }
 }

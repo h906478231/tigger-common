@@ -1,13 +1,11 @@
 package cn.tigger.activemq.core.pull;
 
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.springframework.jms.annotation.JmsListener;
 import org.springframework.stereotype.Component;
 
 import javax.jms.JMSException;
 import javax.jms.Message;
-import javax.jms.Session;
 import javax.jms.TextMessage;
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -28,31 +26,29 @@ public class ManualAckQueueReceiver {
      * 1.只要是抛给mq的异常,则会重新尝试
      *
      * @param message message
-     * @param session session
      * @throws JMSException ex
      */
-    @JmsListener(destination = "queue.testAck", containerFactory = "internalJmsQueueListener", concurrency = "1")
-    public void onMessage(final Message message, Session session) throws JMSException {
+    @JmsListener(destination = "queue.testClientAck", containerFactory = "internalJmsQueueListener", concurrency = "1")
+    public void onMessage(final Message message) throws JMSException {
         ONE.incrementAndGet();
 //        try {
         String body = ((TextMessage) message).getText();
-        log.info("[receiver1] data: {}, thread: {}, class: {}", body, Thread.currentThread().getName(), Thread.currentThread().getId());
+        log.info("[queue.testClientAck] data: {}, thread: {}, class: {}", body, Thread.currentThread().getName(), Thread.currentThread().getId());
+        log.info("[queue.testSessionRecover] begin sleep");
+        // 测试抛出异常是否重试
+//        log.info("10/0", 10 / 0);
+
         try {
-            Thread.sleep(3000);
+            Thread.sleep(6000L);
         } catch (InterruptedException e) {
-            log.error("error: {}", ExceptionUtils.getStackTrace(e));
+            log.error("Thread.sleep()");
         }
-        if (body.contains("error")) {
-            session.recover();
-            throw new JMSException("故意抛出的异常");
-        }
-
-
+        log.info("[queue.testSessionRecover] end sleep");
     }
 
     @JmsListener(destination = "ActiveMQ.DLQ", containerFactory = "internalJmsQueueListener")
     public void onMessage2(final Message message) throws JMSException {
         String body = ((TextMessage) message).getText();
-        log.info("[dql] data: {}, thread: {}, class: {}", body, Thread.currentThread().getName(), Thread.currentThread().getId());
+        log.info("[dql-testClientAck] data: {}, thread: {}, class: {}", body, Thread.currentThread().getName(), Thread.currentThread().getId());
     }
 }
