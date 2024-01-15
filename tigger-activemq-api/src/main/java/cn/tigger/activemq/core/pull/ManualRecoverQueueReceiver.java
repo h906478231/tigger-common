@@ -28,7 +28,9 @@ public class ManualRecoverQueueReceiver {
      * @param session session
      * @throws JMSException ex
      */
-    @JmsListener(destination = "queue.testSessionRecover", containerFactory = "internalJmsQueueListener", concurrency = "1")
+    @JmsListener(destination = "queue.testSessionRecover",
+            containerFactory = "internalJmsQueueListener",
+            concurrency = "2")
     public void onMessage(final Message message, Session session) throws JMSException {
 //        try {
         String body = ((TextMessage) message).getText();

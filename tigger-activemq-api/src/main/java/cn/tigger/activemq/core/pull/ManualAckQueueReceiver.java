@@ -28,27 +28,31 @@ public class ManualAckQueueReceiver {
      * @param message message
      * @throws JMSException ex
      */
-    @JmsListener(destination = "queue.testClientAck", containerFactory = "internalJmsQueueListener", concurrency = "1")
+    @JmsListener(destination = "queue.testClientAck",
+            containerFactory = "internalJmsQueueListener",
+            concurrency = "2")
     public void onMessage(final Message message) throws JMSException {
         ONE.incrementAndGet();
 //        try {
         String body = ((TextMessage) message).getText();
         log.info("[queue.testClientAck] data: {}, thread: {}, class: {}", body, Thread.currentThread().getName(), Thread.currentThread().getId());
-        log.info("[queue.testSessionRecover] begin sleep");
-        // 测试抛出异常是否重试
-//        log.info("10/0", 10 / 0);
+        log.info("[queue.testClientAck] begin sleep");
 
         try {
-            Thread.sleep(6000L);
+            Thread.sleep(10000L);
         } catch (InterruptedException e) {
             log.error("Thread.sleep()");
         }
-        log.info("[queue.testSessionRecover] end sleep");
+
+        // 测试抛出异常是否重试
+        log.info("10/0", 10 / 0);
+        log.info("[queue.testClientAck] end sleep");
     }
 
     @JmsListener(destination = "ActiveMQ.DLQ", containerFactory = "internalJmsQueueListener")
     public void onMessage2(final Message message) throws JMSException {
         String body = ((TextMessage) message).getText();
         log.info("[dql-testClientAck] data: {}, thread: {}, class: {}", body, Thread.currentThread().getName(), Thread.currentThread().getId());
+        log.info("10/0", 10 / 0);
     }
 }
