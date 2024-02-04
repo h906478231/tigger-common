@@ -107,43 +107,19 @@ spring:
           # 节点总数
           actual-data-nodes: master.order_create_record_$->{0..15}_$->{0..15}
     datasource:
-      names: master, message-test
-      message-test:
-        type: com.alibaba.druid.pool.DruidDataSource
-        username: root
-        password: XMLLYsupersecret!!
-        url: jdbc:mysql://42.193.146.70:3306/testsql?useUnicode=true&characterEncoding=utf8&autoReconnect=true&rewriteBatchedStatements=TRUE&useSSL=false&allowMultiQueries=true&zeroDateTimeBehavior=convertToNull
-        driver-class-name: com.mysql.cj.jdbc.Driver
-      order-pressure:
-        type: com.alibaba.druid.pool.DruidDataSource
-        username: airoot
-        password: 6Ai#B37yAzRKXvBK
-        url: jdbc:mysql://36.137.23.213:36666/ticketsystem?useUnicode=true&characterEncoding=utf8&autoReconnect=true&rewriteBatchedStatements=TRUE&useSSL=false&allowMultiQueries=true&zeroDateTimeBehavior=convertToNull
-        driver-class-name: com.mysql.cj.jdbc.Driver
+      names: master, order-dev
       order-dev:
         type: com.alibaba.druid.pool.DruidDataSource
         username: root
         password: XMLLYsupersecret!!
-        url: jdbc:mysql://42.193.146.70:7777/ticket_system_hs_new?useUnicode=true&characterEncoding=utf8&autoReconnect=true&rewriteBatchedStatements=TRUE&useSSL=false&allowMultiQueries=true&zeroDateTimeBehavior=convertToNull
-        driver-class-name: com.mysql.cj.jdbc.Driver
-      hot-tigger:
-        type: com.alibaba.druid.pool.DruidDataSource
-        username: root
-        password: hs19981211
-        url: jdbc:mysql://172.16.40.227:3306/hot-tigger?useUnicode=true&characterEncoding=utf8&autoReconnect=true&rewriteBatchedStatements=TRUE&useSSL=false&allowMultiQueries=true&zeroDateTimeBehavior=convertToNull
-        driver-class-name: com.mysql.cj.jdbc.Driver
-      cold-tigger:
-        type: com.alibaba.druid.pool.DruidDataSource
-        username: root
-        password: hs19981211
-        url: jdbc:mysql://172.16.40.227:3306/cold-tigger?useUnicode=true&characterEncoding=utf8&autoReconnect=true&rewriteBatchedStatements=TRUE&useSSL=false&allowMultiQueries=true&zeroDateTimeBehavior=convertToNull
+        url: jdbc:mysql://42.193.146.70:7777/ticket_system_jitu?useUnicode=true&characterEncoding=utf8&autoReconnect=true&rewriteBatchedStatements=TRUE&useSSL=false&allowMultiQueries=true&zeroDateTimeBehavior=convertToNull
         driver-class-name: com.mysql.cj.jdbc.Driver
       master:
         type: com.alibaba.druid.pool.DruidDataSource
         driver-class-name: com.mysql.cj.jdbc.Driver
-        url: jdbc:mysql://172.16.40.227:3306/tigger?useUnicode=true&characterEncoding=utf8&autoReconnect=true&rewriteBatchedStatements=TRUE&useSSL=false&allowMultiQueries=true&zeroDateTimeBehavior=convertToNull
+        url: jdbc:mysql://42.193.146.70:7777/ticket_system_jitu?useUnicode=true&characterEncoding=utf8&autoReconnect=true&rewriteBatchedStatements=TRUE&useSSL=false&allowMultiQueries=true&zeroDateTimeBehavior=convertToNull
         username: root
-        password: hs19981211
+        password: XMLLYsupersecret!!
   redis:
     host: 172.16.40.227
     port: 6379
