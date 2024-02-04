@@ -21,7 +21,7 @@ public class MyBatchConfigurer extends BasicBatchConfigurer implements BatchConf
      * @param transactionManagerCustomizers transaction manager customizers (or
      *                                      {@code null})
      */
-    protected MyBatchConfigurer(BatchProperties properties, DataSource dataSource, TransactionManagerCustomizers transactionManagerCustomizers) {
+    public MyBatchConfigurer(BatchProperties properties, DataSource dataSource, TransactionManagerCustomizers transactionManagerCustomizers) {
         super(properties, dataSource, transactionManagerCustomizers);
     }
 }
