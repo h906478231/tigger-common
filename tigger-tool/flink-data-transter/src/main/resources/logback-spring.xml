@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+    <contextName>logback-spring</contextName>
+    <!--线程增强器-->
+    <!--    <contextListener class="com.ofpay.logback.TtlMdcListener"/>-->
+    <springProperty scope="context" name="LOG_MAX_SIZE" source="logging.file.max-size"/>
+    <springProperty scope="context" name="LOG_NAME" source="logging.file.name"/>
+    <springProperty scope="context" name="LOG_MAX_HISTORY" source="logging.file.max-history"/>
+
+    <include resource="org/springframework/boot/logging/logback/defaults.xml"/>
+    <include resource="logback-file.xml"/>
+    <include resource="logback-console.xml"/>
+
+    <!--这里单独对cn.tigger配置日志级别和日志策略,这里的会覆盖下面根日志对象的策略,更好的应对日志文件写入的变动-->
+    <logger name="cn.tigger" level="${logging.level.cn.tigger:info}" additivity="false">
+        <appender-ref ref="GenConsole"/>
+        <appender-ref ref="GenAsync"/>
+    </logger>
+
+
+    <!--配置[根]日志级别为info, 当所有包路径都没有配置level的默认日志级别-->
+    <root level="INFO">
+        <!--控制台兜底的日志级别-->
+<!--        <appender-ref ref="GenConsole"/>-->
+        <!--所有的日志文件默认打印info-->
+        <appender-ref ref="GenAsync"/>
+    </root>
+
+</configuration>

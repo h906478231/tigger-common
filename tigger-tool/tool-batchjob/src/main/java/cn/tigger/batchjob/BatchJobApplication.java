@@ -29,4 +29,6 @@ public class BatchJobApplication {
             log.error("BatchJobApplication run failure, e: {}", ExceptionUtils.getStackTrace(e));
         }
     }
+
+
 }
