@@ -21,7 +21,7 @@
     <!--配置[根]日志级别为info, 当所有包路径都没有配置level的默认日志级别-->
     <root level="INFO">
         <!--控制台兜底的日志级别-->
-<!--        <appender-ref ref="GenConsole"/>-->
+        <appender-ref ref="GenConsole"/>
         <!--所有的日志文件默认打印info-->
         <appender-ref ref="GenAsync"/>
     </root>

@@ -11,9 +11,9 @@ logging:
     cn.tigger: ${SYS_LOG_LEVEL:info}
     org.springframework: ${ORG_SPRING_FRAMEWORK_LOG_LEVEL:info}
     com.zaxxer.hikari: ${SYS_LOG_LEVEL:INFO}
-    io.debezium.connector.base: ${IO_DEBEZIUM_LOG_LEVEL:debug}
+    com.ververica.cdc.debezium: warn
   file:
-    name: /boot.log
+    name: /data-transfer.log
     path: ./log
 
 management:

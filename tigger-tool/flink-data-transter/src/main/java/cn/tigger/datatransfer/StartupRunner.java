@@ -1,12 +1,29 @@
 package cn.tigger.datatransfer;
 
+import cn.tigger.datatransfer.config.CheckpointProperties;
+import cn.tigger.datatransfer.config.DataSourceProperties;
 import cn.tigger.datatransfer.core.FetchOrderToEsSink;
 import cn.tigger.datatransfer.core.JSONDebeziumDeserializationSchema;
+import cn.tigger.datatransfer.util.SavepointUtils;
 import com.ververica.cdc.connectors.mysql.MySqlSource;
 import com.ververica.cdc.connectors.mysql.table.StartupOptions;
 import com.ververica.cdc.debezium.DebeziumSourceFunction;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.exception.ExceptionUtils;
+import org.apache.flink.api.common.JobExecutionResult;
+import org.apache.flink.api.common.eventtime.WatermarkStrategy;
+import org.apache.flink.api.common.typeinfo.TypeInformation;
+import org.apache.flink.configuration.Configuration;
+import org.apache.flink.connector.file.src.FileSource;
+import org.apache.flink.connector.file.src.reader.FileRecordFormat;
+import org.apache.flink.core.execution.JobClient;
+import org.apache.flink.core.execution.JobListener;
+import org.apache.flink.core.fs.Path;
+import org.apache.flink.runtime.jobgraph.SavepointRestoreSettings;
+import org.apache.flink.streaming.api.CheckpointingMode;
+import org.apache.flink.streaming.api.TimeCharacteristic;
+import org.apache.flink.streaming.api.datastream.DataStreamSink;
+import org.apache.flink.streaming.api.environment.CheckpointConfig;
 import org.apache.flink.streaming.api.environment.StreamExecutionEnvironment;
 import org.apache.flink.streaming.connectors.elasticsearch7.ElasticsearchSink;
 import org.apache.flink.table.api.EnvironmentSettings;
@@ -22,7 +39,12 @@ import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.stereotype.Component;
 
+import javax.annotation.Nullable;
+import java.io.File;
+import java.io.IOException;
 import java.util.Collections;
+import java.util.Properties;
+import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * @author : limeizi
@@ -31,6 +53,8 @@ import java.util.Collections;
 @Slf4j
 @Component
 public class StartupRunner implements ApplicationRunner {
+
+    public static final AtomicInteger Numbers = new AtomicInteger();
 
     /**
      * 连接超时时间
@@ -63,17 +87,21 @@ public class StartupRunner implements ApplicationRunner {
     private final static int MAX_CLIENT_KEEP_ALIVE_SECONDS = 60 * 1000;
 
     private final FetchOrderToEsSink fetchOrderToEsSink;
+    private final CheckpointProperties checkPointProperties;
+    private final DataSourceProperties dataSourceProperties;
 
-    public StartupRunner(FetchOrderToEsSink fetchOrderToEsSink) {
+    public StartupRunner(FetchOrderToEsSink fetchOrderToEsSink, CheckpointProperties checkPointProperties, DataSourceProperties dataSourceProperties) {
         this.fetchOrderToEsSink = fetchOrderToEsSink;
+        this.checkPointProperties = checkPointProperties;
+        this.dataSourceProperties = dataSourceProperties;
     }
-
 
     @Override
     public void run(ApplicationArguments args) throws Exception {
         new Thread(() -> {
             try {
                 flinkCdc();
+                fileCDC();
             } catch (Exception e) {
                 log.info("cdc error : {}", ExceptionUtils.getStackTrace(e));
             }
@@ -81,33 +109,69 @@ public class StartupRunner implements ApplicationRunner {
 //        flinkSqlCdc();
     }
 
-    private void flinkCdc() throws Exception {
-        StreamExecutionEnvironment env = StreamExecutionEnvironment.getExecutionEnvironment();
+    private void fileCDC() {
 
+    }
+
+    private void flinkCdc() throws Exception {
+
+        // 故障恢复设置
+        // 获取配置的恢复点路径, 首次运行不存在会默认进行创建
+        String saveDir = checkPointProperties.getSaveDir();
+        File folder = new File(saveDir);
+        if (!folder.exists() && !folder.isDirectory()) {
+            if (!folder.mkdirs()) {
+                throw new IllegalStateException("文件夹创建失败");
+            }
+        }
+        String dataSourceType = dataSourceProperties.getType().name().toLowerCase();
+        String dataSourceSaveDir = saveDir + File.separator + dataSourceType;
+        String savepointDir = SavepointUtils.getSavepointRestore(dataSourceSaveDir);
+        Configuration configuration = new Configuration();
+        if (savepointDir != null) {
+            // 设置恢复点路径
+            log.info("设置恢复点路径: {}", savepointDir);
+            SavepointRestoreSettings savepointRestoreSettings = SavepointRestoreSettings.forPath(savepointDir);
+            SavepointRestoreSettings.toConfiguration(savepointRestoreSettings, configuration);
+        }
+
+        StreamExecutionEnvironment env = StreamExecutionEnvironment.getExecutionEnvironment(configuration);
+
+        // // 设置事件时间和水印生成器
+        env.setStreamTimeCharacteristic(TimeCharacteristic.EventTime);
+
+        // 启用检查点并设置检查点的保存路径
+        env.enableCheckpointing(checkPointProperties.getInterval(), CheckpointingMode.EXACTLY_ONCE);
+        CheckpointConfig checkpointConfig = env.getCheckpointConfig();
+        checkpointConfig.setCheckpointStorage(checkPointProperties.getStorageType().getPrefix() + dataSourceSaveDir);
+
+        DebeziumSourceFunction<String> source = MySqlSource.<String>builder()
+                .hostname("42.193.146.70")
+                .port(3306)
+                .username("root")
+                .password("XMLLYsupersecret!!")
+                .databaseList("tigger") //数据库用逗号分隔
+                .tableList("tigger.ts_order_2307_1")//库.表 逗号分隔
+                .deserializer(
+                        new JSONDebeziumDeserializationSchema()) // converts SourceRecord to JSON String
+                .startupOptions(StartupOptions.latest())
+//                .startupOptions(StartupOptions.timestamp(1710966776000L))
+                .build();
+
+        // ai配置系统开发
 //        DebeziumSourceFunction<String> source = MySqlSource.<String>builder()
 //                .hostname("42.193.146.70")
-//                .port(3306)
+//                .port(7777)
 //                .username("root")
 //                .password("XMLLYsupersecret!!")
-//                .databaseList("hs-test") //数据库用逗号分隔
-//                .tableList("hs-test.wechat_contact")//库.表 逗号分隔
+//                .databaseList("ticket_system_jitu") //数据库用逗号分隔
+//                .tableList("ticket_system_jitu.ts_order_2.*")//库.表 逗号分隔
 //                .deserializer(
 //                        new JSONDebeziumDeserializationSchema()) // converts SourceRecord to JSON String
 //                .startupOptions(StartupOptions.latest())
 //                .build();
 
-        // ai配置系统开发
-        DebeziumSourceFunction<String> source = MySqlSource.<String>builder()
-                .hostname("42.193.146.70")
-                .port(7777)
-                .username("root")
-                .password("XMLLYsupersecret!!")
-                .databaseList("ticket_system_jitu") //数据库用逗号分隔
-                .tableList("ticket_system_jitu.ts_order_2.*")//库.表 逗号分隔
-                .deserializer(
-                        new JSONDebeziumDeserializationSchema()) // converts SourceRecord to JSON String
-                .startupOptions(StartupOptions.latest())
-                .build();
+
 
         // 工单测试环境
 //        DebeziumSourceFunction<String> source = MySqlSource.<String>builder()
@@ -142,7 +206,6 @@ public class StartupRunner implements ApplicationRunner {
 
         ElasticsearchSink.Builder<String> esB = new ElasticsearchSink.Builder<String>(
                 Collections.singletonList(new HttpHost("192.168.8.93", 30444, "http")), fetchOrderToEsSink);
-
         esB.setBulkFlushMaxActions(1);
         esB.setFailureHandler(new EsActionRequestFailureHandler());
         //设置用户名密码
@@ -166,84 +229,59 @@ public class StartupRunner implements ApplicationRunner {
                 }
         );
 
+
         env
                 .addSource(source)
                 .setParallelism(1)
 //                .addSink(new MyEsSink())
                 .addSink(esB.build());
 
-        env.executeAsync("localCDC");
+
+
+
+        env.registerJobListener(new JobListener() {
+            @Override
+            public void onJobSubmitted(@Nullable JobClient jobClient, @Nullable Throwable throwable) {
+                System.out.println("onJobSubmitted = " + jobClient.toString());
+            }
+
+            @Override
+            public void onJobExecuted(@Nullable JobExecutionResult jobExecutionResult, @Nullable Throwable throwable) {
+                System.out.println("onJobExecuted = " + jobExecutionResult.toString());
+            }
+        });
+
+        JobClient Jobclient = env.executeAsync("localCDC");
+
         log.info("flinkCdc doing !!!");
 //        env.execute("localCDC");
     }
 
 
     public void flinkSqlCdc() throws Exception {
-
-        String url = "jdbc:mysql://42.193.146.70:3306/hs-test";
-        String userName = "root";
-        String password = "XMLLYsupersecret!!";
-        String mysqlSinkTable = "test_cdc_sink";
-
-        EnvironmentSettings fsSettings = EnvironmentSettings.newInstance()
-                .useBlinkPlanner()
-                .inStreamingMode()
-                .build();
-        StreamExecutionEnvironment env = StreamExecutionEnvironment.getExecutionEnvironment();
-        env.setParallelism(1);
-        StreamTableEnvironment tableEnv = StreamTableEnvironment.create(env, fsSettings);
-
-
-        tableEnv.getConfig().setSqlDialect(SqlDialect.DEFAULT);
-
-
-        // 数据源表
-        String sourceDDL =
-                "CREATE TABLE mysql_binlog (  id INT NOT NULL,  name STRING,  description STRING,  weight DECIMAL(10,3),  PRIMARY KEY(id) NOT ENFORCED) WITH (  'connector' = 'mysql-cdc',  'hostname' = '42.193.146.70',  'port' = '3306',  'username' = 'root',  'password' = 'XMLLYsupersecret!!',  'database-name' = 'hs-test',  'table-name' = 'hs-test.');";
-        String sourceDDL2 = "CREATE TABLE orders (\n" +
-                "  order_id INT,\n" +
-                "  order_date TIMESTAMP(0),\n" +
-                "  customer_name STRING,\n" +
-                "  price DECIMAL(10, 5),\n" +
-                "  product_id INT,\n" +
-                "  order_status BOOLEAN\n" +
-                ") WITH (\n" +
-                "  'connector' = 'mysql-cdc',\n" +
-                "  'hostname' = '42.193.146.70',\n" +
-                "  'port' = '3306',\n" +
-                "  'username' = 'root',\n" +
-                "  'password' = 'XMLLYsupersecret!!',\n" +
-                "  'database-name' = 'hs-test',\n" +
-                "  'table-name' = 'orders'\n" +
-                ");\n";
-
-
-        // 输出目标表
-        String sinkDDL =
-                "CREATE TABLE test_cdc_sink (\n" +
-                        " id INT NOT NULL,\n" +
-                        " name STRING,\n" +
-                        " description STRING,\n" +
-                        " PRIMARY KEY (id) NOT ENFORCED \n " +
-                        ") WITH (\n" +
-                        " 'connector' = 'jdbc',\n" +
-                        " 'driver' = 'com.mysql.cj.jdbc.Driver',\n" +
-                        " 'url' = '" + url + "',\n" +
-                        " 'username' = '" + userName + "',\n" +
-                        " 'password' = '" + password + "',\n" +
-                        " 'table-name' = '" + mysqlSinkTable + "'\n" +
-                        ")";
-        // 简单的聚合处理
-        String transformSQL =
-                "insert into wechat_user_copy1 select * from wechat_user";
-
-        tableEnv.executeSql(sourceDDL);
-        tableEnv.executeSql(sinkDDL);
-        TableResult result = tableEnv.executeSql(transformSQL);
-
-        // 等待flink-cdc完成快照
-        result.print();
-        env.execute("sync-flink-cdc");
+//        DebeziumSourceFunction<String> mySqlSource = MySqlSource.<String>builder()
+//                .hostname("42.193.146.70")
+//                .port(7777)
+//                .username("root")
+//                .password("XMLLYsupersecret!!")
+//                .databaseList("ticket_system_jitu") //数据库用逗号分隔
+//                .tableList("ticket_system_jitu.ts_order_2.*")//库.表 逗号分隔
+//                .deserializer(
+//                        new JSONDebeziumDeserializationSchema()) // converts SourceRecord to JSON String
+//                .build();
+//
+//        StreamExecutionEnvironment env = StreamExecutionEnvironment.getExecutionEnvironment();
+//
+//        // enable checkpoint
+//        env.enableCheckpointing(3000);
+//
+//        env
+//                .fromSource(mySqlSource, WatermarkStrategy.noWatermarks(), "MySQL Source")
+//                // set 4 parallel source tasks
+//                .setParallelism(4)
+//                .print().setParallelism(1); // use parallelism 1 for sink to keep message ordering
+//
+//        env.execute("Print MySQL Snapshot + Binlog");
     }
 
 }

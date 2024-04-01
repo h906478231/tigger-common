@@ -1,5 +1,6 @@
 package cn.tigger.datatransfer.core;
 
+import cn.tigger.datatransfer.StartupRunner;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 import lombok.extern.slf4j.Slf4j;
@@ -16,7 +17,6 @@ import org.javers.core.Javers;
 import org.javers.core.JaversBuilder;
 import org.javers.core.diff.Change;
 import org.javers.core.diff.Diff;
-import org.javers.core.diff.changetype.map.EntryChange;
 import org.javers.core.diff.changetype.map.EntryValueChange;
 import org.javers.core.diff.changetype.map.MapChange;
 import org.springframework.stereotype.Component;
@@ -33,6 +33,10 @@ import java.util.Map;
 @Slf4j
 @Component
 public class FetchOrderToEsSink implements ElasticsearchSinkFunction<String>, Serializable {
+
+    private static final Javers javers = JaversBuilder.javers()
+            .build();
+
     @Override
     public void open() throws Exception {
         ElasticsearchSinkFunction.super.open();
@@ -51,14 +55,16 @@ public class FetchOrderToEsSink implements ElasticsearchSinkFunction<String>, Se
         String type = jsonObject.getString("type").toUpperCase();
         JSONObject before = jsonObject.getJSONObject("before");
         JSONObject after = jsonObject.getJSONObject("after");
+        StartupRunner.Numbers.incrementAndGet();
+        String indexName = "order_tigger_0";
         if (type.equals(TypeEnum.CREATE.name())) {
             IndexRequest source = Requests.indexRequest()
                     .id(after.getString("network_id").concat("_").concat(after.getString("id")))
-                    .index("order_tigger")
+                    .index(indexName)
                     .source(after.toJSONString(), XContentType.JSON);
             requestIndexer.add(source);
         } else if (type.equals(TypeEnum.UPDATE.name())) {
-            UpdateRequest updateRequest = new UpdateRequest("my-index",
+            UpdateRequest updateRequest = new UpdateRequest(indexName,
                     after.getString("network_id").concat("_").concat(after.getString("id")));
             Map<String, Object> changeData = getChangeData(before, after);
             // 这里需要对比算法,确认变更得数据
@@ -66,7 +72,7 @@ public class FetchOrderToEsSink implements ElasticsearchSinkFunction<String>, Se
             updateRequest.detectNoop(true);
             requestIndexer.add(updateRequest);
         } else if (type.equals(TypeEnum.DELETE.name())) {
-            DeleteRequest deleteRequest = Requests.deleteRequest("my-index");
+            DeleteRequest deleteRequest = Requests.deleteRequest(indexName);
             deleteRequest.id(before.getString("network_id").concat("_").concat(before.getString("id")));
             requestIndexer.add(deleteRequest);
         }
@@ -75,8 +81,7 @@ public class FetchOrderToEsSink implements ElasticsearchSinkFunction<String>, Se
     }
 
     private Map<String, Object> getChangeData(JSONObject before, JSONObject after) {
-        Javers javers = JaversBuilder.javers()
-                .build();
+
 
         JSONObject changeData = new JSONObject();
         Diff compare = javers.compare(before, after);
