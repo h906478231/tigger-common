@@ -47,4 +47,9 @@ public class SyncResponse extends AbstractIndexEntity {
         this.code = code;
         this.description = description;
     }
+
+    @Override
+    public String getIndex() {
+        return null;
+    }
 }

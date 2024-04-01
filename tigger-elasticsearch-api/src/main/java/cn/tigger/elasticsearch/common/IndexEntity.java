@@ -8,4 +8,7 @@ package cn.tigger.elasticsearch.common;
  * 2022/8/30 13:33
  **/
 public interface IndexEntity {
+
+    String getId();
+    String getIndex();
 }

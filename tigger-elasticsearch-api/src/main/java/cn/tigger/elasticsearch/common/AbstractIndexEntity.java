@@ -22,7 +22,7 @@ import java.util.Date;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class AbstractIndexEntity implements IndexEntity {
+public abstract class AbstractIndexEntity implements IndexEntity {
 
     @CreatedBy
     @Field(
