@@ -29,7 +29,7 @@ import java.util.concurrent.atomic.AtomicLong;
  * 2023/11/29 15:26
  **/
 @Slf4j
-public class GroupTaskReader implements GenDataItemReader<GroupTaskWrapper> {
+public class GroupTaskReader implements GenDataItemReader<GroupTaskWrapper, LockContext> {
 
     private final AtomicLong primary = new AtomicLong(1);
     private final LockContext context;

@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.tigger.batchjob.core.datagen.biz.ticketsystem.support.TicketSystemMapper">
+
+    <update id="initOrderTable">
+        DROP TABLE IF EXISTS `${tableName}`;
+        CREATE TABLE `${tableName}`
+        (
+            `id`               bigint(20) NOT NULL DEFAULT '0' COMMENT '工单id',
+            `network_id`       bigint(20) NOT NULL DEFAULT '0' COMMENT '网点ID',
+            `express_num`      varchar(768)                                           NOT NULL DEFAULT '' COMMENT '快递单号，多个则用，号隔开',
+            `customer_id`      varchar(64)                                            NOT NULL DEFAULT '' COMMENT '客户id',
+            `customer_name`    varchar(64)                                            NOT NULL DEFAULT '' COMMENT '客户名称（做冗余）',
+            `level`            tinyint(1) NOT NULL DEFAULT '0' COMMENT '是否是重点客户的工单,作冗余（1是 0 否）',
+            `type`             int(11) NOT NULL DEFAULT '0' COMMENT '工单类型\n        （-1:默认,0:知识库,1000:取消拦截,2:转人工,5775:催件,5776:签收未收到,5778:拦截退回,5806:拦截改地址,5808:遗失,5810:未识别,5812:签收未收到改地址,5815:查询重量,5817:查询快递,5818:核实是否揽收,5819:核实退回）',
+            `status`           tinyint(11) NOT NULL DEFAULT '0' COMMENT '工单状态（0待处理，1处理中 ，2已处理） ',
+            `urgency`          varchar(4)                                             NOT NULL DEFAULT '一般' COMMENT '紧急程度（可延后，一般，紧急）',
+            `handle_type`      tinyint(1) NOT NULL DEFAULT '0' COMMENT '处理方式（0未知1自动处理2人工处理）',
+            `handle_user_id`   varchar(128) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL DEFAULT '' COMMENT '跟进客服id,如有多个用逗号隔开',
+            `handle_user_name` varchar(128)                                           NOT NULL DEFAULT '' COMMENT '跟进客服姓名，如有多个用逗号隔开',
+            `create_time`      datetime                                               NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+            `finish_user_id`   varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin  NOT NULL DEFAULT '' COMMENT '完结客服id',
+            `finish_user_name` varchar(64)                                            NOT NULL DEFAULT '',
+            `finish_time`      datetime                                               NOT NULL DEFAULT '0000-00-00 00:00:00',
+            `update_by`        varchar(64)                                            NOT NULL DEFAULT '' COMMENT '更新人的userid',
+            `update_time`      datetime                                               NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '更新时间',
+            `is_arbitration`   tinyint(1) NOT NULL DEFAULT '0' COMMENT '是否为仲裁工单,0:否，1:是',
+            `arbitrate_type`   tinyint(11) NOT NULL DEFAULT '0' COMMENT '仲裁类型（0无需仲裁 1破损 2短少 3空包 4遗失）',
+            `feedback_type`    tinyint(1) NOT NULL DEFAULT '0' COMMENT '反馈的类型（0未知1企微2qq3个微4钉钉5客服发起)',
+            `version`          int(11) NOT NULL DEFAULT '0' COMMENT '版本号',
+            `feedback_cnt`     int(11) NOT NULL DEFAULT '1' COMMENT '反馈次数',
+            `hit_msg`          varchar(768)                                           NOT NULL DEFAULT '' COMMENT '触发创建工单的消息内容',
+            `order_source`     tinyint(1) NOT NULL DEFAULT '1' COMMENT '工单来源 1:正常工单生成 2:导入生成',
+            PRIMARY KEY (`id`) USING BTREE,
+            KEY                `idx_order_source_create_time` (`network_id`,`order_source`,`create_time`) USING BTREE,
+            KEY                `idx_express_num` (`network_id`,`express_num`(64)) USING BTREE,
+            KEY                `idx_order_type` (`network_id`,`type`) USING BTREE,
+            KEY                `idx_handle_list` (`network_id`,`status`,`handle_type`,`order_source`,`customer_id`,`level`) USING BTREE
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='工单表';
+    </update>
+    <select id="batchOrder">
+        INSERT INTO `${tableName}`(
+        id,
+        network_id,
+        express_num,
+        customer_id,
+        customer_name,
+        level,
+        type,
+        status,
+        urgency,
+        handle_type,
+        handle_user_id,
+        handle_user_name,
+        create_time,
+        finish_user_id,
+        finish_user_name,
+        finish_time,
+        update_by,
+        update_time,
+        is_arbitration,
+        arbitrate_type,
+        feedback_type,
+        version,
+        feedback_cnt,
+        hit_msg,
+        order_source
+        ) VALUES
+        <foreach collection="list" index="index" item="item" separator=",">
+            (
+            #{item.id},
+            #{item.networkId},
+            #{item.expressNum},
+            #{item.customerId},
+            #{item.customerName},
+            #{item.level},
+            #{item.type},
+            #{item.status},
+            #{item.urgency},
+            #{item.handleType},
+            #{item.handleUserId},
+            #{item.handleUserName},
+            #{item.createTime},
+            #{item.finishUserId},
+            #{item.finishUserName},
+            #{item.finishTime},
+            #{item.updateBy},
+            #{item.updateTime},
+            #{item.isArbitration},
+            #{item.arbitrateType},
+            #{item.feedbackType},
+            #{item.version},
+            #{item.feedbackCnt},
+            #{item.hitMsg},
+            #{item.orderSource}
+            )
+        </foreach>
+    </select>
+    <select id="selectOrderLimit" resultType="cn.tigger.batchjob.core.dataaudit.biz.order.domain.MysqlOrder">
+        SELECT * FROM ts_order_2307_1 limit #{offset}, #{limit}
+    </select>
+
+</mapper>

@@ -20,7 +20,7 @@ import java.util.concurrent.atomic.AtomicInteger;
  * 2023/11/29 15:26
  **/
 @Slf4j
-public class WechatWorkLabelReader implements GenDataItemReader<WechatWorkLabelWrapper> {
+public class WechatWorkLabelReader implements GenDataItemReader<WechatWorkLabelWrapper, LockContext> {
 
     private final AtomicInteger groupIncr = new AtomicInteger(1);
     private final AtomicInteger labelIncr = new AtomicInteger(1);

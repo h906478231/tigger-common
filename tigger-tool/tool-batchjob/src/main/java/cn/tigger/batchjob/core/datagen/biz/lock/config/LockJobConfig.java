@@ -109,7 +109,7 @@ public class LockJobConfig {
     /**
      */
     @Bean
-    public GenDataItemReader<WechatUser> wechatUserReader(
+    public GenDataItemReader<WechatUser, LockContext> wechatUserReader(
     ) {
         return new WechatUserReader(new LockContext());
     }
@@ -124,7 +124,7 @@ public class LockJobConfig {
     /**
      */
     @Bean
-    public GenDataItemReader<WechatContactWrapper> wechatContactReader(
+    public GenDataItemReader<WechatContactWrapper, LockContext> wechatContactReader(
     ) {
         return new WechatContactReader(new LockContext());
     }
@@ -140,7 +140,7 @@ public class LockJobConfig {
     /**
      */
     @Bean
-    public GenDataItemReader<WechatCorp> wechatCorpReader(
+    public GenDataItemReader<WechatCorp, LockContext> wechatCorpReader(
     ) {
         return new WechatCorpReader(new LockContext());
     }
@@ -153,7 +153,7 @@ public class LockJobConfig {
     }
 
     @Bean
-    public GenDataItemReader<GroupTaskWrapper> groupTaskReader(
+    public GenDataItemReader<GroupTaskWrapper, LockContext> groupTaskReader(
     ) {
         return new GroupTaskReader(new LockContext());
     }
@@ -167,7 +167,7 @@ public class LockJobConfig {
     ///
 
     @Bean
-    public GenDataItemReader<WechatWorkLabelWrapper> wechatWorkLabelReader() {
+    public GenDataItemReader<WechatWorkLabelWrapper, LockContext> wechatWorkLabelReader() {
         return new WechatWorkLabelReader(new LockContext());
     }
 

@@ -18,7 +18,7 @@ import static cn.tigger.batchjob.core.datagen.biz.lock.job.wechat.wechatuser.Wec
  * 2023/11/29 15:26
  **/
 @Slf4j
-public class WechatContactReader implements GenDataItemReader<WechatContactWrapper> {
+public class WechatContactReader implements GenDataItemReader<WechatContactWrapper, LockContext> {
 
     private final AtomicInteger primary = new AtomicInteger(1);
     private final AtomicInteger corpIncr = new AtomicInteger(1);

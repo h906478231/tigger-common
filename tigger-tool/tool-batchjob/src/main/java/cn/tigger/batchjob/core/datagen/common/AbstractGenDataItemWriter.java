@@ -31,7 +31,11 @@ public abstract class AbstractGenDataItemWriter<E extends DataSaveExecute, T> im
     }
 
     protected void writeData(List<T> datas) {
-        this.initTable();
-        execute.save(datas);
+        try {
+            this.initTable();
+            execute.save(datas);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
     }
 }

@@ -14,7 +14,7 @@ import java.util.concurrent.atomic.AtomicInteger;
  * 2023/11/29 15:26
  **/
 @Slf4j
-public class WechatUserReader implements GenDataItemReader<WechatUser> {
+public class WechatUserReader implements GenDataItemReader<WechatUser, LockContext> {
 
     private AtomicInteger prmaryIdIncr = new AtomicInteger(1);
     private AtomicInteger corpIncr = new AtomicInteger(1);

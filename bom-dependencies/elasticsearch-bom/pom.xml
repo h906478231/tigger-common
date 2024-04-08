@@ -17,7 +17,9 @@
     <properties>
         <maven.compiler.source>8</maven.compiler.source>
         <maven.compiler.target>8</maven.compiler.target>
-        <elasticsearch.version>7.10.1</elasticsearch.version>
+        <elasticsearch.version>7.16.1</elasticsearch.version>
+        <jakarta-json.version>2.0.1</jakarta-json.version>
+        <elasticsearch-java.version>7.16.2</elasticsearch-java.version>
     </properties>
 
     <dependencies>
@@ -27,6 +29,18 @@
 
     <dependencyManagement>
         <dependencies>
+            <!-- elasticsearch-java-->
+            <dependency>
+                <groupId>co.elastic.clients</groupId>
+                <artifactId>elasticsearch-java</artifactId>
+                <version>${elasticsearch-java.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>jakarta.json</groupId>
+                <artifactId>jakarta.json-api</artifactId>
+                <version>${jakarta-json.version}</version>
+            </dependency>
+            <!--elasticsearch-java end-->
             <dependency>
                 <groupId>org.elasticsearch.client</groupId>
                 <artifactId>elasticsearch-rest-high-level-client</artifactId>
@@ -35,7 +49,6 @@
             <dependency>
                 <groupId>org.elasticsearch</groupId>
                 <artifactId>elasticsearch</artifactId>
-<!--                <version>${elasticsearch.version}</version>-->
                 <version>${elasticsearch.version}</version>
             </dependency>
 
