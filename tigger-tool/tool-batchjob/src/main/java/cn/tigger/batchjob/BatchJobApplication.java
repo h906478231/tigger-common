@@ -18,12 +18,10 @@ import org.springframework.context.annotation.EnableAspectJAutoProxy;
 @EnableAspectJAutoProxy(exposeProxy = true)
 @Slf4j
 // 去除DruidDataSourceAutoConfigure,引入了sharding,druid和sharding都会引入数据源,导致mybatisPlus的自动配置失效(只允许有一个数据源存在)
-@SpringBootApplication(scanBasePackages = {"cn.tigger","cn.hutool","org.apache.shardingsphere.elasticjob"}, exclude = DruidDataSourceAutoConfigure.class)
+@SpringBootApplication(scanBasePackages = {"cn.tigger","cn.hutool"/*,"org.apache.shardingsphere.elasticjob"*/}, exclude = {DruidDataSourceAutoConfigure.class})
 @MapperScan(basePackages = {"cn.tigger.batchjob"})
 public class BatchJobApplication {
     public static void main(String[] args) {
-
-        args = new String[]{"offset(long)=0","limit(long)=10"};
         try {
             SpringApplication.run(BatchJobApplication.class, args);
             log.info("BatchJobApplication run success !!!");

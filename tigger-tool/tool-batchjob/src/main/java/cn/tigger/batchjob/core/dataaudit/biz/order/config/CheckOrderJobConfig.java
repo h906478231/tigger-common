@@ -3,8 +3,11 @@ package cn.tigger.batchjob.core.dataaudit.biz.order.config;
 import cn.hutool.extra.spring.SpringUtil;
 import cn.tigger.batchjob.core.dataaudit.biz.order.CheckOrderDataSaveExecute;
 import cn.tigger.batchjob.core.dataaudit.biz.order.CheckOrderProcessor;
+import cn.tigger.batchjob.core.dataaudit.biz.order.CheckOrderReader;
 import cn.tigger.batchjob.core.dataaudit.biz.order.CheckOrderWriter;
 import cn.tigger.batchjob.core.dataaudit.biz.order.domain.CheckOrderWrapper;
+import cn.tigger.batchjob.core.dataaudit.biz.order.listen.impl.CheckOrderJobExecutionListener;
+import cn.tigger.batchjob.core.dataaudit.biz.order.properties.DataMigrateProperties;
 import cn.tigger.batchjob.core.datagen.common.GenDataItemWriter;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.batch.core.*;
@@ -37,13 +40,14 @@ public class CheckOrderJobConfig {
             final JobBuilderFactory jbf,
             final StepBuilderFactory sbf,
             @Qualifier("checkOrderReader") ItemReader<CheckOrderWrapper> checkOrderReader,
-            @Qualifier("checkOrderWriter") ItemWriter<String> checkOrderWriter
+            @Qualifier("checkOrderWriter") ItemWriter<String> checkOrderWriter,
+            DataMigrateProperties dataMigrateProperties
     ) {
 
 
 
         TaskletStep checkOrderStep = sbf.get("checkOrderStep")
-                .<CheckOrderWrapper, String>chunk(100)
+                .<CheckOrderWrapper, String>chunk(dataMigrateProperties.getChunkSize())
                 .reader(checkOrderReader)
                 .processor(new CheckOrderProcessor())
                 .writer(checkOrderWriter)
@@ -54,44 +58,17 @@ public class CheckOrderJobConfig {
                 .get("checkOrderJob")
                 .incrementer(new RunIdIncrementer())
                 .start(checkOrderStep)
-                .listener(new JobExecutionListener() {
-                    @Override
-                    public void beforeJob(JobExecution jobExecution) {
-                        log.info("beforeJob");
-                    }
-
-                    @Override
-                    public void afterJob(JobExecution jobExecution) {
-                        Job checkOrderJob = SpringUtil.getBean("checkOrderJob", Job.class);
-                        JobLauncher jobLauncher = SpringUtil.getBean( JobLauncher.class);
-                        JobParameters jobParameters = new JobParametersBuilder()
-                                .addLong("offset", 10L)
-                                .addLong("limit", 10L)
-                                .toJobParameters();
-                        try {
-                            jobLauncher.run(checkOrderJob, jobParameters);
-                        } catch (JobExecutionAlreadyRunningException e) {
-                            throw new RuntimeException(e);
-                        } catch (JobRestartException e) {
-                            throw new RuntimeException(e);
-                        } catch (JobInstanceAlreadyCompleteException e) {
-                            throw new RuntimeException(e);
-                        } catch (JobParametersInvalidException e) {
-                            throw new RuntimeException(e);
-                        }
-                        log.info("afterJob");
-                    }
-                })
+                .listener(new CheckOrderJobExecutionListener())
                 .build();
 
     }
 
-//    /**
-//     */
-//    @Bean
-//    public ItemReader<CheckOrderWrapper> checkOrderReader() {
-//        return new CheckOrderReader();
-//    }
+    /**
+     */
+    @Bean
+    public ItemReader<CheckOrderWrapper> checkOrderReader() {
+        return new CheckOrderReader();
+    }
 
     /**
      */

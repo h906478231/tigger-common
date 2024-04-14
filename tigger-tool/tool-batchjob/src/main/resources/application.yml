@@ -32,7 +32,6 @@ env:
 
 # mybatis-plus
 mybatis-plus:
-
   config-location:
   type-aliases-package: cn.tigger.batch.core.**.domain
     # 打开日志调试
@@ -87,3 +86,87 @@ management:
     tags:
       # 必须加上对应的应用名，因为需要以应用的维度来查看对应的监控
       application: ${spring.application.name}
+
+
+
+
+
+server:
+  port: ${SERVER_PORT:8081}
+
+
+## xxl定时任务
+xxl:
+  job:
+    # 该token要与调度中心一致,可以使用默认
+    accessToken: ${TICKET_SYSTEM_XXL_JOB_TOKEN:default_token}
+    admin:
+      # 调度中心ip和端口
+      addresses: http://${TICKET_SYSTEM_JOB_ADMIN_HOST:127.0.0.1}:${TICKET_SYSTEM_JOB_ADMIN_PORT:8080}/ticket-system-xxl-job
+    executor:
+      # 执行器appname
+      appname: ${TICKET_SYSTEM_EXECUTOR_APPNAME:tigger}
+      # 执行器回调端口
+      port: ${TICKET_SYSTEM_EXECUTOR_PORT:8888}
+      # 日志存储位置
+      logpath: ${TICKET_SYSTEM_EXECUTOR_LOGPATH:/data/applogs/xxl-job/jobhandler}
+      # 日志保留时间
+      logretentiondays: 30
+
+#elasticjob:
+#  dump:
+#    enabled: false
+#  regCenter:
+#    serverLists: 172.16.40.202:2181
+#    namespace: dev
+#  jobs:
+#    migrateUserJob:
+#      elasticJobClass: cn.tigger.batchjob.core.dataaudit.biz.order.job.MigrateUserJob
+#      cron: 0 * * * * ?
+#      shardingTotalCount: 2
+#      shardingItemParameters: 0=0@5,1=5@20
+
+spring:
+  application:
+    name: tigger-batch-job
+  # spring batch
+  batch:
+    job:
+      # 自动执行得任务名称
+      #      names: lockJob
+      #      names: ticketSystemJob
+      names: checkOrderJob
+      # 是否启动自动开启任务标识, 详情查看 link org.springframework.boot.autoconfigure.batch.JobLauncherApplicationRunner
+      enabled: ${SPRING_BATCH_AUTO_FLAG:false}
+  elasticsearch:
+    rest:
+      # 如果是集群，用逗号隔开
+      uris: ${ELASTIC_SEARCH_URIS:192.168.8.93:30444}
+      username: ${ELASTIC_SEARCH_USERNAME:elastic}
+      password: ${ELASTIC_SEARCH_PASSWORD:lianluoyi}
+  sharding-sphere:
+    datasource:
+      names: master
+      master:
+        type: com.alibaba.druid.pool.DruidDataSource
+        driver-class-name: com.mysql.cj.jdbc.Driver
+        url: jdbc:mysql://42.193.146.70:3306/tigger?useUnicode=true&characterEncoding=utf8&autoReconnect=true&rewriteBatchedStatements=TRUE&useSSL=false&allowMultiQueries=true&zeroDateTimeBehavior=convertToNull
+        username: root
+        password: XMLLYsupersecret!!
+  redis:
+    host: 42.193.146.70
+    port: 6379
+    database: 0
+    password: lianluoyi
+#  cloud:
+#    nacos:
+#      discovery:
+#        server-addr: 172.16.40.202:8848
+#        namespace: dev
+#      config:
+#        server-addr: 172.16.40.202:8848
+#        namespace: dev
+#        group: DEFAULT_GROUP
+#        fileExtension: yaml
+
+

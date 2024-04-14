@@ -46,9 +46,9 @@ public class CheckOrderReader extends AbstractAuditReader<CheckOrderWrapper, Mys
 //    private Long endId;
 
 
-    @Value("#{jobParameters[offset]}")
+    @Value("#{jobParameters[beginId]}")
     private Long offset;
-    @Value("#{jobParameters[limit]}")
+    @Value("#{jobParameters[endId]}")
     private Long limit;
 
     private Boolean readed = false;
@@ -121,7 +121,6 @@ public class CheckOrderReader extends AbstractAuditReader<CheckOrderWrapper, Mys
         for (Hit<EsOrder> hit : response.hits().hits()) {
             targets.add(hit.source());
         }
-        log.info("查询estargers: {}", Arrays.toString(targets.toArray()));
         return targets;
     }
 }

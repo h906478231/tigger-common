@@ -2,7 +2,27 @@ server:
   port: ${SERVER_PORT:8082}
 
 
+## xxl定时任务
+xxl:
+  job:
+    # 该token要与调度中心一致,可以使用默认
+    accessToken: ${TICKET_SYSTEM_XXL_JOB_TOKEN:default_token}
+    admin:
+      # 调度中心ip和端口
+      addresses: http://${TICKET_SYSTEM_JOB_ADMIN_HOST:127.0.0.1}:${TICKET_SYSTEM_JOB_ADMIN_PORT:8080}/ticket-system-xxl-job
+    executor:
+      # 执行器appname
+      appname: ${TICKET_SYSTEM_EXECUTOR_APPNAME:tigger-batch-job}
+      # 执行器回调端口
+      port: ${TICKET_SYSTEM_EXECUTOR_PORT:8888}
+      # 日志存储位置
+      logpath: ${TICKET_SYSTEM_EXECUTOR_LOGPATH:/data/applogs/xxl-job/jobhandler}
+      # 日志保留时间
+      logretentiondays: 30
+
 elasticjob:
+  dump:
+    enabled: false
   regCenter:
     serverLists: 172.16.40.202:2181
     namespace: dev
