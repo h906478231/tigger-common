@@ -34,8 +34,24 @@ public class DataCheckContextHolder {
      * 存放当前分片结束的Id
      */
     public static final Map<Integer, Long> endIdContext = new ConcurrentHashMap<>();
+    public static final Map<Integer, Long> offsetContext = new ConcurrentHashMap<>();
+    public static final Map<Integer, Long> limitContext = new ConcurrentHashMap<>();
 
+    public Optional<Long> getShardingItemExecuteLimit(Integer shardingItem) {
+        return Optional.ofNullable(endIdContext.get(shardingItem));
 
+    }
+    public void setShardingItemExecuteLimit(Integer sharingItem,Long limit) {
+        endIdContext.put(sharingItem, limit);
+    }
+
+    public Optional<Long> getShardingItemExecuteOffset(Integer shardingItem) {
+        return Optional.ofNullable(endIdContext.get(shardingItem));
+
+    }
+    public void setShardingItemExecuteOffset(Integer sharingItem,Long offset) {
+        endIdContext.put(sharingItem, offset);
+    }
     public Optional<Long> getShardingItemExecuteEndId(Integer shardingItem) {
         return Optional.ofNullable(endIdContext.get(shardingItem));
 

@@ -40,14 +40,14 @@ public class CheckOrderJobConfig {
             final JobBuilderFactory jbf,
             final StepBuilderFactory sbf,
             @Qualifier("checkOrderReader") ItemReader<CheckOrderWrapper> checkOrderReader,
-            @Qualifier("checkOrderWriter") ItemWriter<String> checkOrderWriter,
+            @Qualifier("checkOrderWriter") ItemWriter<CheckOrderWrapper> checkOrderWriter,
             DataMigrateProperties dataMigrateProperties
     ) {
 
 
 
         TaskletStep checkOrderStep = sbf.get("checkOrderStep")
-                .<CheckOrderWrapper, String>chunk(dataMigrateProperties.getChunkSize())
+                .<CheckOrderWrapper, CheckOrderWrapper>chunk(dataMigrateProperties.getChunkSize())
                 .reader(checkOrderReader)
                 .processor(new CheckOrderProcessor())
                 .writer(checkOrderWriter)
@@ -65,15 +65,15 @@ public class CheckOrderJobConfig {
 
     /**
      */
-    @Bean
-    public ItemReader<CheckOrderWrapper> checkOrderReader() {
-        return new CheckOrderReader();
-    }
+//    @Bean
+//    public ItemReader<CheckOrderWrapper> checkOrderReader() {
+//        return new CheckOrderReader();
+//    }
 
     /**
      */
     @Bean
-    public GenDataItemWriter<String> checkOrderWriter(CheckOrderDataSaveExecute execute) {
+    public GenDataItemWriter<CheckOrderWrapper> checkOrderWriter(CheckOrderDataSaveExecute execute) {
         return new CheckOrderWriter(execute);
     }
 

@@ -46,9 +46,9 @@ public class CheckOrderReader extends AbstractAuditReader<CheckOrderWrapper, Mys
 //    private Long endId;
 
 
-    @Value("#{jobParameters[beginId]}")
+    @Value("#{jobParameters[offset]}")
     private Long offset;
-    @Value("#{jobParameters[endId]}")
+    @Value("#{jobParameters[limit]}")
     private Long limit;
 
     private Boolean readed = false;
@@ -63,12 +63,13 @@ public class CheckOrderReader extends AbstractAuditReader<CheckOrderWrapper, Mys
         List<EsOrder> targets = getTarget(sources);
 
         //
-
+        log.info("read");
         return new CheckOrderWrapper(sources, targets);
     }
 
     @Override
     protected List<MysqlOrder> getSource() {
+        log.info("查询 offset: {}, limit: {}",offset, limit);
         return mapper.selectOrderLimit(offset, limit);
     }
 

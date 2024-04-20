@@ -45,33 +45,55 @@ public class XxlJobMigrateUserJob extends AbstractTaskHandler {
         int shardingItem = context.getShardingItem();
         String shardingParameter = context.getShardingParameter();
         Iterable<String> params = Splitter.on(",").split(shardingParameter);
+
         Long taskStartId = Long.valueOf(Iterables.get(Splitter.on("@").split(Iterables.get(params, shardingItem)), 0).split("=")[1]);
         Long taskEndId = Long.valueOf(Iterables.get(Splitter.on("@").split(Iterables.get(params, shardingItem)), 1));
+
         Optional<Long> currentStartId = DataCheckContextHolder.INSTANCE.getShardingItemExecuteStartId(
                 shardingItem);
         Optional<Long> currentEndId = DataCheckContextHolder.INSTANCE.getShardingItemExecuteEndId(
                 shardingItem);
+
         Long executeStartId;
         Long executeEndId;
+        Long executeOffset;
+        Long executeLimit;
         if (!currentStartId.isPresent()) {
             log.info("第一次执行");
             executeStartId = taskStartId;
             executeEndId = taskStartId + migrateProperties.getUserMigrateStep();
             DataCheckContextHolder.INSTANCE.setShardingItemExecuteStartId(shardingItem, taskStartId);
             DataCheckContextHolder.INSTANCE.setShardingItemExecuteEndId(shardingItem, executeEndId);
-            log.info("设置上下文成功，startId:{},endId:{}", executeStartId, executeEndId);
+            // 分页设置
+            executeOffset = taskStartId;
+            executeLimit = Long.valueOf(migrateProperties.getUserMigrateStep());
+            DataCheckContextHolder.INSTANCE.setShardingItemExecuteOffset(shardingItem, executeOffset);
+            DataCheckContextHolder.INSTANCE.setShardingItemExecuteLimit(shardingItem, executeLimit);
+            log.info("设置上下文成功，startId:{},endId:{}, executeOffset: {}, executeLimit: {}", executeStartId, executeEndId, executeOffset, executeLimit);
         } else {
             log.info("非第一次执行");
-            if (NumberUtil.isGreater(new BigDecimal(currentEndId.get()), new BigDecimal(taskEndId))) {
-                log.info("当前要执行的id:{},大于了任务最大执行id:{},任务不再执行", currentEndId.get(), taskEndId);
-                return;
-            }
+//            if (NumberUtil.isGreater(new BigDecimal(currentEndId.get()), new BigDecimal(taskEndId))) {
+//                log.info("当前要执行的id:{},大于了任务最大执行id:{},任务不再执行", currentEndId.get(), taskEndId);
+//                return;
+//            }
             executeStartId = DataCheckContextHolder.INSTANCE.getShardingItemExecuteStartId(shardingItem).get();
             executeEndId = DataCheckContextHolder.INSTANCE.getShardingItemExecuteEndId(shardingItem).get();
+
+            // 分页设置
+            executeOffset = executeEndId;
+            executeLimit = Long.valueOf(migrateProperties.getUserMigrateStep());
+            if(executeOffset + executeLimit > taskEndId){
+                log.info("当前要执行的id:{},大于了任务最大执行id:{},任务不再执行", executeOffset + executeLimit, taskEndId);
+                return;
+            }
+            DataCheckContextHolder.INSTANCE.setShardingItemExecuteOffset(shardingItem, executeOffset);
+
         }
         JobParameters jobParameters = new JobParametersBuilder()
                 .addLong(JobConstants.BEGIN_ID, executeStartId)
                 .addLong(JobConstants.END_ID, executeEndId)
+                .addLong(JobConstants.OFFSET, executeOffset)
+                .addLong(JobConstants.LIMIT, executeLimit)
                 .addLong(JobConstants.SHARDING_ITEM, Long.valueOf(shardingItem))
                 .toJobParameters();
         try {
