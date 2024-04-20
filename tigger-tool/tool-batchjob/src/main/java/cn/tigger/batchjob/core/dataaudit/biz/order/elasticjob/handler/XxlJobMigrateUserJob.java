@@ -1,8 +1,10 @@
-package cn.tigger.batchjob.core.dataaudit.biz.order.elasticjob;
+package cn.tigger.batchjob.core.dataaudit.biz.order.elasticjob.handler;
 
 import cn.hutool.core.util.NumberUtil;
 import cn.tigger.batchjob.core.dataaudit.biz.order.JobConstants;
 import cn.tigger.batchjob.core.dataaudit.biz.order.context.DataCheckContextHolder;
+import cn.tigger.batchjob.core.dataaudit.biz.order.elasticjob.context.ShardingJobContext;
+import cn.tigger.batchjob.core.dataaudit.biz.order.elasticjob.JobHandlerConstant;
 import cn.tigger.batchjob.core.dataaudit.biz.order.properties.DataMigrateProperties;
 import com.google.common.base.Splitter;
 import com.google.common.collect.Iterables;
@@ -25,7 +27,7 @@ import java.util.Optional;
 
 @Component(value = JobHandlerConstant.ORDER_DATA_AUDIT_HANDLER)
 @Slf4j
-public class XxlJobMigrateUserJob extends AbstractTaskHandler {
+public class XxlJobMigrateUserJob extends XxlJobShardingTaskHandlerSupport {
 
     @Resource
     @Qualifier("checkOrderJob")
@@ -39,7 +41,7 @@ public class XxlJobMigrateUserJob extends AbstractTaskHandler {
 
 
     @Override
-    public void handle(JobContext context) {
+    public void handle(ShardingJobContext context) {
         log.info("收到job参数: {}", context);
         //当前分片
         int shardingItem = context.getShardingItem();
@@ -72,7 +74,7 @@ public class XxlJobMigrateUserJob extends AbstractTaskHandler {
         JobParameters jobParameters = new JobParametersBuilder()
                 .addLong(JobConstants.BEGIN_ID, executeStartId)
                 .addLong(JobConstants.END_ID, executeEndId)
-                .addLong(JobConstants.SHARDING_ITEM, Long.valueOf(shardingItem))
+                .addLong(JobConstants.SHARDING_ITEM, (long) shardingItem)
                 .toJobParameters();
         try {
             jobLauncher.run(checkOrderJob, jobParameters);
