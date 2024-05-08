@@ -131,6 +131,7 @@ spring:
     name: tigger-batch-job
   # spring batch
   batch:
+    table-prefix: batch_
     job:
       # 自动执行得任务名称
       #      names: lockJob
