@@ -1,4 +1,4 @@
-package cn.tigger.batchjob.core.dataaudit.biz.order.elasticjob;
+package cn.tigger.batchjob.core.dataaudit.biz.order.schedulejob;
 
 import com.xxl.job.core.context.XxlJobHelper;
 import com.xxl.job.core.executor.XxlJobExecutor;

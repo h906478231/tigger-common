@@ -3,7 +3,7 @@ package cn.tigger.batchjob.core.dataaudit.biz.order.listen.impl;
 import cn.hutool.extra.spring.SpringUtil;
 import cn.tigger.batchjob.core.dataaudit.biz.order.JobConstants;
 import cn.tigger.batchjob.core.dataaudit.biz.order.context.DataCheckContextHolder;
-import cn.tigger.batchjob.core.dataaudit.biz.order.elasticjob.JobHandlerConstant;
+import cn.tigger.batchjob.core.dataaudit.biz.order.schedulejob.JobHandlerConstant;
 import cn.tigger.batchjob.core.dataaudit.biz.order.properties.DataMigrateProperties;
 import com.xxl.job.core.executor.XxlJobExecutor;
 import lombok.extern.slf4j.Slf4j;

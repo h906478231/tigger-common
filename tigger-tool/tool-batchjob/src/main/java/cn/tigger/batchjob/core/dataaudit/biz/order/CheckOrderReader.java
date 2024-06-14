@@ -1,9 +1,9 @@
 package cn.tigger.batchjob.core.dataaudit.biz.order;
 
+import cn.tigger.batchjob.core.dataaudit.biz.order.constants.OrderConstant;
 import cn.tigger.batchjob.core.dataaudit.biz.order.domain.CheckOrderWrapper;
 import cn.tigger.batchjob.core.dataaudit.biz.order.domain.EsOrder;
 import cn.tigger.batchjob.core.dataaudit.biz.order.domain.MysqlOrder;
-import cn.tigger.batchjob.core.dataaudit.biz.order.properties.DataMigrateProperties;
 import cn.tigger.batchjob.core.datagen.biz.ticketsystem.support.TicketSystemMapper;
 import co.elastic.clients.elasticsearch.ElasticsearchClient;
 import co.elastic.clients.elasticsearch.core.SearchResponse;
@@ -16,9 +16,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
-import java.io.IOException;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -32,18 +30,16 @@ import java.util.List;
 @StepScope // 必须加, 不然单例bean会先加载, 没有@Value("#{jobParameters[offset]}")的注入
 public class CheckOrderReader extends AbstractAuditReader<CheckOrderWrapper, MysqlOrder, EsOrder> {
 
-    @Autowired
-    private DataMigrateProperties properties;
 
     @Autowired
     private TicketSystemMapper mapper;
     @Autowired
     private ElasticsearchClient client;
-//
-//    @Value("#{jobParameters[startId]}")
-//    private Long startId;
-//    @Value("#{jobParameters[endId]}")
-//    private Long endId;
+    //
+    //    @Value("#{jobParameters[startId]}")
+    //    private Long startId;
+    //    @Value("#{jobParameters[endId]}")
+    //    private Long endId;
 
 
     @Value("#{jobParameters[offset]}")
@@ -55,21 +51,20 @@ public class CheckOrderReader extends AbstractAuditReader<CheckOrderWrapper, Mys
 
     @Override
     public CheckOrderWrapper read() {
-        if(readed){
+        if (readed) {
             return null;
         }
         List<MysqlOrder> sources = getSource();
         readed = true;
         List<EsOrder> targets = getTarget(sources);
 
-        //
         log.info("read");
         return new CheckOrderWrapper(sources, targets);
     }
 
     @Override
     protected List<MysqlOrder> getSource() {
-        log.info("查询 offset: {}, limit: {}",offset, limit);
+        log.info("查询 offset: {}, limit: {}", offset, limit);
         return mapper.selectOrderLimit(offset, limit);
     }
 
@@ -77,45 +72,27 @@ public class CheckOrderReader extends AbstractAuditReader<CheckOrderWrapper, Mys
     protected List<EsOrder> getTarget(List<MysqlOrder> sources) {
         List<String> ids = new ArrayList<>();
         for (MysqlOrder source : sources) {
-            ids.add(source.getNetworkId().concat("_").concat(source.getId()));
+            ids.add(source.getEsId());
         }
 
         SearchResponse<EsOrder> response = null;
         try {
-//            response = client.search(
-//                    builder ->
-//                            builder.index("order_tigger_0")
-//                                    .query(query -> query
-//                                            .terms(terms -> terms.field("_id")
-//                                                    .terms(termsf ->
-//                                                            termsf.value(ids.stream().map(it -> new FieldValue.Builder().stringValue(it).build()).collect(Collectors.toList()))
-//                                                    )
-//                                            )
-//                                    )
-//                    ,
-//                    EsOrder.class
-//            );
-             response = client.search(
+            response = client.search(
                     builder ->
-                            builder.index("order_tigger_0")
+                            builder.index(OrderConstant.ORDER_INDEX_NAME)
                                     .query(query -> query
-                                            .ids(qids ->
-                                                qids.values(ids)
-                                            )
-//                                            .terms(terms -> terms.field("_id")
-//                                                    .terms(termsf ->
-//                                                            termsf.value(ids.stream().map(it -> new FieldValue.Builder().stringValue(it).build()).collect(Collectors.toList()))
-//                                                    )
-//                                            )
+                                                    .ids(qids ->
+                                                            qids.values(ids)
+                                                    )
                                     )
                     ,
                     EsOrder.class
             );
-        } catch (IOException e) {
+        } catch (Exception e) {
             log.error("[es search] e: {}", ExceptionUtils.getStackTrace(e));
         }
-        if(response == null){
-            return  new ArrayList<>();
+        if (response == null) {
+            return new ArrayList<>();
         }
 
         List<EsOrder> targets = new ArrayList<>();

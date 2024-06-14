@@ -1,6 +1,5 @@
-package cn.tigger.batchjob.core.dataaudit.biz.order.elasticjob;
+package cn.tigger.batchjob.core.dataaudit.biz.order.schedulejob;
 
-import cn.hutool.core.util.NumberUtil;
 import cn.tigger.batchjob.core.dataaudit.biz.order.JobConstants;
 import cn.tigger.batchjob.core.dataaudit.biz.order.context.DataCheckContextHolder;
 import cn.tigger.batchjob.core.dataaudit.biz.order.properties.DataMigrateProperties;
@@ -12,6 +11,7 @@ import org.springframework.batch.core.JobParameters;
 import org.springframework.batch.core.JobParametersBuilder;
 import org.springframework.batch.core.JobParametersInvalidException;
 import org.springframework.batch.core.launch.JobLauncher;
+import org.springframework.batch.core.launch.JobOperator;
 import org.springframework.batch.core.repository.JobExecutionAlreadyRunningException;
 import org.springframework.batch.core.repository.JobInstanceAlreadyCompleteException;
 import org.springframework.batch.core.repository.JobRestartException;
@@ -20,7 +20,6 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Component;
 
 import javax.annotation.Resource;
-import java.math.BigDecimal;
 import java.util.Optional;
 
 @Component(value = JobHandlerConstant.ORDER_DATA_AUDIT_HANDLER)
@@ -33,6 +32,8 @@ public class XxlJobMigrateUserJob extends AbstractTaskHandler {
 
     @Resource
     private JobLauncher jobLauncher;
+    @Resource
+    private JobOperator jobOperator;
 
     @Autowired
     private DataMigrateProperties migrateProperties;
@@ -82,8 +83,8 @@ public class XxlJobMigrateUserJob extends AbstractTaskHandler {
             // 分页设置
             executeOffset = executeEndId;
             executeLimit = Long.valueOf(migrateProperties.getUserMigrateStep());
-            if(executeOffset + executeLimit > taskEndId){
-                log.info("当前要执行的id:{},大于了任务最大执行id:{},任务不再执行", executeOffset + executeLimit, taskEndId);
+            if(executeOffset > taskEndId){
+                log.info("当前要执行的id:{},大于了任务最大执行id:{},任务不再执行", executeOffset, taskEndId);
                 return;
             }
             DataCheckContextHolder.INSTANCE.setShardingItemExecuteOffset(shardingItem, executeOffset);

@@ -1,6 +1,8 @@
 package cn.tigger.batchjob.core.dataaudit.biz.order.domain;
 
+import cn.tigger.batchjob.common.EsEntity;
 import com.fasterxml.jackson.annotation.JsonAlias;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -17,7 +19,7 @@ import java.util.Date;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class MysqlOrder {
+public class MysqlOrder implements EsEntity {
 
 
     /**
@@ -174,4 +176,10 @@ public class MysqlOrder {
      */
     @JsonAlias("close_reason")
     private Integer closeReason;
+
+    @JsonIgnore
+    @Override
+    public String getEsId() {
+        return this.getNetworkId().concat("_").concat(this.getId());
+    }
 }
