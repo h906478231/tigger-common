@@ -25,7 +25,7 @@ public class LockContext implements GenDataContext {
     /**
      * 每个企业下多少个企微号
      */
-    private Integer perCorpUinSize = 500;
+    private Integer perCorpUinSize = 100;
 
     /**
      * 企微号数据
@@ -34,7 +34,7 @@ public class LockContext implements GenDataContext {
     /**
      * 每个企微号对应的联系人数量
      */
-    private Integer perUinContactSize = 2000;
+    private Integer perUinContactSize = 20000;
 
     /**
      * 账号id
@@ -45,13 +45,13 @@ public class LockContext implements GenDataContext {
     /**
      * 群发数量
      */
-    private Integer groupTaskSize = 10000;
-    private Integer perGroupTaskUinMin = 1;
-    private Integer perGroupTaskUinMax = 10;
+    private Integer groupTaskSize = 1005;
+    private Integer perGroupTaskUinMin = 20;
+    private Integer perGroupTaskUinMax = 30;
     /**
      * 每个群发任务每个企微号对应的联系人大小
      */
-    private int perGroupTaskUinContactSize = 100;
+    private int perGroupTaskUinContactSize = 2000;
 
     // ----------------------------------------------------------------------企微标签相关
 

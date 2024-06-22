@@ -23,6 +23,6 @@ public class GroupTaskWriter extends AbstractGenDataItemWriter<GroupTaskDataSave
     @Override
     public void write(List<? extends GroupTaskWrapper> items) {
         super.writeData((List<GroupTaskWrapper>) items);
-        log.info("GroupTaskWrapper write, paramsSize: {}", items.size());
+        log.info("GroupTaskWrapper write, paramsSize: {}, detailSize: {}", items.size(), items.get(0).getDetailList().size());
     }
 }

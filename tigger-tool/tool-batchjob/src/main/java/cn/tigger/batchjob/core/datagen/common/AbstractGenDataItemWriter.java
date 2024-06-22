@@ -2,6 +2,8 @@ package cn.tigger.batchjob.core.datagen.common;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.exception.ExceptionUtils;
 
 import java.util.List;
 
@@ -12,6 +14,7 @@ import java.util.List;
  **/
 @Data
 @AllArgsConstructor
+@Slf4j
 public abstract class AbstractGenDataItemWriter<E extends DataSaveExecute, T> implements GenDataItemWriter<T> {
 
     public AbstractGenDataItemWriter(E execute) {
@@ -35,6 +38,7 @@ public abstract class AbstractGenDataItemWriter<E extends DataSaveExecute, T> im
             this.initTable();
             execute.save(datas);
         } catch (Exception e) {
+            log.error("write data error: {}", ExceptionUtils.getStackTrace(e));
             throw new RuntimeException(e);
         }
     }

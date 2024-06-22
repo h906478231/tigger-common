@@ -29,7 +29,7 @@ public class WechatCorpDataSaveExecute implements DataSaveExecute<List<WechatCor
 
     @Override
     public Runnable init() {
-        return dao::initUserTable;
+        return dao::initWechatCorpTable;
     }
 
 }
