@@ -18,3 +18,12 @@
 分片流程(mysql的offset, limit为例子)
 1. 第一台机器从[0, fetchSize],开始处理, 第二台机器从[50W, fetchSize]开始处理
 2. 根据用户的步长[userMigrateStep], 第一台机器需要处理[0, 50W]的数据, 第一次处理的数据是 [0*userMigrateStep, userMigrateStep], 第二次处理的数据应该是[1*userMigrateStep, userMigrateStep]
+
+
+
+
+
+分页策略
+1. page limit 分页
+2. 游标分页
+    1.需要存在递增的逻辑主键id

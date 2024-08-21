@@ -31,7 +31,7 @@ import java.util.concurrent.atomic.AtomicLong;
 @Slf4j
 public class GroupTaskReader implements GenDataItemReader<GroupTaskWrapper, LockContext> {
 
-    private final AtomicLong primary = new AtomicLong(1);
+    private final AtomicLong primary = new AtomicLong(1005);
     private final LockContext context;
 
     public GroupTaskReader(LockContext context) {

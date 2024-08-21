@@ -134,9 +134,9 @@ spring:
     table-prefix: batch_
     job:
       # 自动执行得任务名称
-      #      names: lockJob
+      names: lockJob
       #      names: ticketSystemJob
-      names: checkOrderJob
+#      names: checkOrderJob
       # 是否启动自动开启任务标识, 详情查看 link org.springframework.boot.autoconfigure.batch.JobLauncherApplicationRunner
       enabled: ${SPRING_BATCH_AUTO_FLAG:false}
   elasticsearch:

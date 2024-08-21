@@ -14,10 +14,28 @@ import lombok.Data;
 @Data
 @AllArgsConstructor
 public class JobContext {
-    private final String jobName;
+    /**
+     * 任务id
+     */
     private final String taskId;
+    /**
+     * job任务名曾
+     */
+    private final String jobName;
+    /**
+     * 分片总数
+     */
     private final int shardingTotalCount;
+    /**
+     * 任务参数
+     */
     private final String jobParameter;
+    /**
+     * 当前分片实例下标
+     */
     private final int shardingItem;
+    /**
+     * 分片任务参数
+     */
     private final String shardingParameter;
 }

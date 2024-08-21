@@ -1,4 +1,4 @@
-package cn.tigger.batchjob.core.datagen.biz.lock.job.wechat.label;
+package cn.tigger.batchjob.core.datagen.biz.lock.job.wechat.wechatworklabel;
 
 import cn.tigger.batchjob.core.datagen.biz.lock.domain.WechatWorkLabel;
 import cn.tigger.batchjob.core.datagen.biz.lock.domain.WechatWorkLabelContactRef;

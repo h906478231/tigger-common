@@ -1,7 +1,5 @@
-package cn.tigger.batchjob.core.datagen.biz.lock.job.wechat.label;
+package cn.tigger.batchjob.core.datagen.biz.lock.job.wechat.wechatworklabel;
 
-import cn.tigger.batchjob.core.datagen.biz.lock.domain.WechatContact;
-import cn.tigger.batchjob.core.datagen.biz.lock.job.wechat.wechatcontact.WechatContactDataSaveExecute;
 import cn.tigger.batchjob.core.datagen.common.AbstractGenDataItemWriter;
 import lombok.extern.slf4j.Slf4j;
 

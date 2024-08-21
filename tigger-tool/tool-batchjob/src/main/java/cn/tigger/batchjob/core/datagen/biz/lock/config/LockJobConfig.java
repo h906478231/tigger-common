@@ -6,10 +6,10 @@ import cn.tigger.batchjob.core.datagen.biz.lock.job.grouptask.GroupTaskDataSaveE
 import cn.tigger.batchjob.core.datagen.biz.lock.job.grouptask.GroupTaskReader;
 import cn.tigger.batchjob.core.datagen.biz.lock.job.grouptask.GroupTaskWrapper;
 import cn.tigger.batchjob.core.datagen.biz.lock.job.grouptask.GroupTaskWriter;
-import cn.tigger.batchjob.core.datagen.biz.lock.job.wechat.label.WechatWorkLabelDataSaveExecute;
-import cn.tigger.batchjob.core.datagen.biz.lock.job.wechat.label.WechatWorkLabelReader;
-import cn.tigger.batchjob.core.datagen.biz.lock.job.wechat.label.WechatWorkLabelWrapper;
-import cn.tigger.batchjob.core.datagen.biz.lock.job.wechat.label.WechatWorkLabelWriter;
+import cn.tigger.batchjob.core.datagen.biz.lock.job.wechat.wechatworklabel.WechatWorkLabelDataSaveExecute;
+import cn.tigger.batchjob.core.datagen.biz.lock.job.wechat.wechatworklabel.WechatWorkLabelReader;
+import cn.tigger.batchjob.core.datagen.biz.lock.job.wechat.wechatworklabel.WechatWorkLabelWrapper;
+import cn.tigger.batchjob.core.datagen.biz.lock.job.wechat.wechatworklabel.WechatWorkLabelWriter;
 import cn.tigger.batchjob.core.datagen.biz.lock.job.wechat.wecahtcorp.WechatCorp;
 import cn.tigger.batchjob.core.datagen.biz.lock.job.wechat.wecahtcorp.WechatCorpDataSaveExecute;
 import cn.tigger.batchjob.core.datagen.biz.lock.job.wechat.wecahtcorp.WechatCorpReader;
