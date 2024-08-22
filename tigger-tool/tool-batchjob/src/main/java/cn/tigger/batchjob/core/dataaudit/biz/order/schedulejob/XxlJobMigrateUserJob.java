@@ -85,7 +85,7 @@ public class XxlJobMigrateUserJob extends XxlJobHandlerAdapter {
                 return;
             }
         }
-        log.info("开始执行，startId: {}, endId: {}, executeOffset: {}, executeLimit: {}", executeStartId, executeEndId, executeOffset, executeLimit);
+        log.info("执行参数，shardingItem: {}, startId: {}, endId: {}, executeOffset: {}, executeLimit: {}", shardingItem, executeStartId, executeEndId, executeOffset, executeLimit);
         // 调度执行
         JobParameters jobParameters = new JobParametersBuilder()
                 .addLong(JobConstants.BEGIN_ID, executeStartId)
