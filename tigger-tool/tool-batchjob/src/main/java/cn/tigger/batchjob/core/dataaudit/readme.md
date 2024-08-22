@@ -27,3 +27,10 @@
 1. page limit 分页
 2. 游标分页
     1.需要存在递增的逻辑主键id
+
+
+
+# 使用步骤
+1. 创建一个XXXConfig类, 定义Job类
+2. 分别定义业务需要的 read, process, write 相关的实现类, 可自行实现, 也可使用现成的实现类, 如: ![img.png](img.png) 
+3. 

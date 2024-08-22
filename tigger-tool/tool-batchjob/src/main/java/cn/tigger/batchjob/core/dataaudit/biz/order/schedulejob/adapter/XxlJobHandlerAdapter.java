@@ -35,6 +35,7 @@ public abstract class XxlJobHandlerAdapter extends com.xxl.job.core.handler.IJob
         }
     }
 
+
     /**
      * 把当前的任务执行处理器注册到XXL Job
      *
@@ -45,4 +46,5 @@ public abstract class XxlJobHandlerAdapter extends com.xxl.job.core.handler.IJob
         // 把当前类注册成JobHandler
         XxlJobExecutor.registJobHandler(getJobName(), this);
     }
+
 }

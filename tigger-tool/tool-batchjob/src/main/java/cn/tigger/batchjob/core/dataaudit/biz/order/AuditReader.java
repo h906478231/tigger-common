@@ -12,18 +12,18 @@ import java.util.List;
  * @author tigger
  * 2024/3/27 13:40
  **/
-public abstract class AbstractAuditReader<T, I, O> implements ItemReader<T> {
+public interface AuditReader<T, I, O> extends ItemReader<T> {
 
     /**
      * get审计的源数据
      * @return 源数据
      */
-    protected abstract List<I> getSource();
+    List<I> getSource();
 
     /**
      * get待审计的目标数据
      * @param inputs 审计的源数据
      * @return 待审计的目标数据
      */
-    protected abstract List<O> getTarget(List<I> inputs);
+    List<O> getTarget(List<I> inputs);
 }

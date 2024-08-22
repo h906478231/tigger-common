@@ -28,24 +28,14 @@ import java.util.List;
 @NoArgsConstructor
 @Slf4j
 @StepScope // 必须加, 不然单例bean会先加载, 没有@Value("#{jobParameters[offset]}")的注入
-public class CheckOrderReader extends AbstractAuditReader<CheckOrderWrapper, MysqlOrder, EsOrder> {
+public class CheckOrderReader extends AbstractPageOffsetAuditReader<CheckOrderWrapper, MysqlOrder, EsOrder> {
 
 
     @Autowired
     private TicketSystemMapper mapper;
     @Autowired
     private ElasticsearchClient client;
-    //
-    //    @Value("#{jobParameters[startId]}")
-    //    private Long startId;
-    //    @Value("#{jobParameters[endId]}")
-    //    private Long endId;
 
-
-    @Value("#{jobParameters[offset]}")
-    private Long offset;
-    @Value("#{jobParameters[limit]}")
-    private Long limit;
 
     private Boolean readed = false;
 
@@ -63,13 +53,26 @@ public class CheckOrderReader extends AbstractAuditReader<CheckOrderWrapper, Mys
     }
 
     @Override
-    protected List<MysqlOrder> getSource() {
+    public List<MysqlOrder> getSource() {
+
         log.info("查询 offset: {}, limit: {}", offset, limit);
         return mapper.selectOrderLimit(offset, limit);
     }
 
+
     @Override
-    protected List<EsOrder> getTarget(List<MysqlOrder> sources) {
+    public void setOffset(Long offset) {
+        super.setOffset(offset);
+    }
+
+
+    @Override
+    public void setLimit( Long limit) {
+        super.setLimit(limit);
+    }
+
+    @Override
+    public List<EsOrder> getTarget(List<MysqlOrder> sources) {
         List<String> ids = new ArrayList<>();
         for (MysqlOrder source : sources) {
             ids.add(source.getEsId());
@@ -79,11 +82,12 @@ public class CheckOrderReader extends AbstractAuditReader<CheckOrderWrapper, Mys
         try {
             response = client.search(
                     builder ->
-                            builder.index(OrderConstant.ORDER_INDEX_NAME)
+                            builder
+                                    .index(OrderConstant.ORDER_INDEX_NAME)
                                     .query(query -> query
-                                                    .ids(qids ->
-                                                            qids.values(ids)
-                                                    )
+                                            .ids(qids ->
+                                                    qids.values(ids)
+                                            )
                                     )
                     ,
                     EsOrder.class
@@ -94,11 +98,12 @@ public class CheckOrderReader extends AbstractAuditReader<CheckOrderWrapper, Mys
         if (response == null) {
             return new ArrayList<>();
         }
-
         List<EsOrder> targets = new ArrayList<>();
         for (Hit<EsOrder> hit : response.hits().hits()) {
             targets.add(hit.source());
         }
         return targets;
     }
+
+
 }

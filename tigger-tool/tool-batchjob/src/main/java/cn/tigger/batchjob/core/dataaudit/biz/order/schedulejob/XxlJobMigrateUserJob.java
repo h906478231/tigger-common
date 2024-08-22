@@ -50,43 +50,42 @@ public class XxlJobMigrateUserJob extends XxlJobHandlerAdapter {
         String shardingParameter = context.getShardingParameter();
         Iterable<String> params = Splitter.on(",").split(shardingParameter);
 
+        // 获取当前分片实例处理的数据范围 (taskStartId, taskEndId]
         Long taskStartId = Long.valueOf(Iterables.get(Splitter.on("@").split(Iterables.get(params, shardingItem)), 0).split("=")[1]);
         Long taskEndId = Long.valueOf(Iterables.get(Splitter.on("@").split(Iterables.get(params, shardingItem)), 1));
 
+        // 查看当前分片处理的上下文数据
+        Optional<Long> currentStartId = DataCheckContextHolder.INSTANCE.getShardingItemExecuteStartId(shardingItem);
+        Optional<Long> currentEndId = DataCheckContextHolder.INSTANCE.getShardingItemExecuteEndId(shardingItem);
 
-
-        Optional<Long> currentStartId = DataCheckContextHolder.INSTANCE.getShardingItemExecuteStartId(
-                shardingItem);
-        Optional<Long> currentEndId = DataCheckContextHolder.INSTANCE.getShardingItemExecuteEndId(
-                shardingItem);
-
-        Long executeStartId;
-        Long executeEndId;
-        Long executeOffset;
-        Long executeLimit;
-        if (!currentStartId.isPresent()) {
+        Long executeStartId, executeEndId, executeOffset, executeLimit, totalSize;
+        totalSize = taskEndId - taskStartId;
+        // 不存在则是第一次执行
+        if (!currentStartId.isPresent() && !currentEndId.isPresent()) {
             log.info("第一次执行");
             executeStartId = taskStartId;
             executeEndId = taskStartId + migrateProperties.getUserMigrateStep();
+
+            // 记录当前上下文
             DataCheckContextHolder.INSTANCE.setShardingItemExecuteStartId(shardingItem, taskStartId);
             DataCheckContextHolder.INSTANCE.setShardingItemExecuteEndId(shardingItem, executeEndId);
-            // 分页设置
-            executeOffset = taskStartId;
-            executeLimit = Long.valueOf(migrateProperties.getUserMigrateStep());
-            log.info("设置上下文成功，startId:{},endId:{}, executeOffset: {}, executeLimit: {}", executeStartId, executeEndId, executeOffset, executeLimit);
-        } else {
-            executeStartId = DataCheckContextHolder.INSTANCE.getShardingItemExecuteStartId(shardingItem).get();
-            executeEndId = DataCheckContextHolder.INSTANCE.getShardingItemExecuteEndId(shardingItem).get();
 
             // 分页设置
-            executeOffset = executeEndId;
-            executeLimit = Long.valueOf(migrateProperties.getUserMigrateStep());
+            executeOffset = taskStartId;
+            executeLimit = checkAndReturnExecuteLimit(executeOffset, taskEndId);
+        } else {
+            executeStartId = currentStartId.get();
+            executeEndId = currentEndId.get();
+
+            // 分页设置
+            executeOffset = executeStartId;
+            executeLimit = checkAndReturnExecuteLimit(executeOffset, taskEndId);
             if (executeOffset > taskEndId) {
-                log.info("当前要执行的id:{},大于了任务最大执行id:{},任务不再执行", executeOffset, taskEndId);
+                log.info("当前要执行的id: {},大于了任务最大执行id: {}, 任务不再执行", executeOffset, taskEndId);
                 return;
             }
         }
-
+        log.info("开始执行，startId: {}, endId: {}, executeOffset: {}, executeLimit: {}", executeStartId, executeEndId, executeOffset, executeLimit);
         // 调度执行
         JobParameters jobParameters = new JobParametersBuilder()
                 .addLong(JobConstants.BEGIN_ID, executeStartId)
@@ -110,10 +109,25 @@ public class XxlJobMigrateUserJob extends XxlJobHandlerAdapter {
         }
     }
 
+    /**
+     * 校验分页大小
+     * @param executeOffset 当前执行的分页offset
+     * @param taskEndId 任务数据endId
+     * @return limit
+     */
+    private Long checkAndReturnExecuteLimit(Long executeOffset, Long taskEndId) {
+        Long stepSize = Long.valueOf(migrateProperties.getUserMigrateStep());
+        if (executeOffset + stepSize > taskEndId) {
+            return taskEndId - executeOffset;
+        }
+        return Long.valueOf(migrateProperties.getUserMigrateStep());
+    }
+
     @Override
     public String getJobName() {
         return JobHandlerConstant.ORDER_DATA_AUDIT_HANDLER;
     }
+
 
     @Data
     @NoArgsConstructor
