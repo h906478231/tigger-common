@@ -28,5 +28,5 @@ public class DataMigrateProperties {
     /**
      * 用户迁移步长
      */
-    private Integer userMigrateStep = 200;
+    private Integer userMigrateStep = 500;
 }

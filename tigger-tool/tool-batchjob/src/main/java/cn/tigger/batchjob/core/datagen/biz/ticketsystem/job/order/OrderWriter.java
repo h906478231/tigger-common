@@ -1,8 +1,6 @@
 package cn.tigger.batchjob.core.datagen.biz.ticketsystem.job.order;
 
-import cn.tigger.batchjob.core.datagen.biz.lock.job.grouptask.GroupTaskDataSaveExecute;
-import cn.tigger.batchjob.core.datagen.biz.lock.job.grouptask.GroupTaskWrapper;
-import cn.tigger.batchjob.core.datagen.common.AbstractGenDataItemWriter;
+import cn.tigger.batchjob.toolbase.gendata.AbstractGenDataItemWriter;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.List;

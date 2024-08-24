@@ -1,12 +1,10 @@
 package cn.tigger.batchjob.core.datagen.biz.ticketsystem;
 
-import cn.tigger.batchjob.core.datagen.common.GenDataContext;
+import cn.tigger.batchjob.toolbase.gendata.GenDataContext;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
-
-import java.util.function.Function;
 
 /**
  * 络客上下文

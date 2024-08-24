@@ -1,8 +1,8 @@
-package cn.tigger.batchjob.core.dataaudit.biz.order.schedulejob.adapter;
+package cn.tigger.batchjob.toolbase.schedule.xxljob;
 
 
-import cn.tigger.batchjob.core.dataaudit.biz.order.schedulejob.IJobHandler;
-import cn.tigger.batchjob.core.dataaudit.biz.order.schedulejob.JobContext;
+import cn.tigger.batchjob.toolbase.schedule.IJobHandler;
+import cn.tigger.batchjob.toolbase.schedule.JobContext;
 import com.xxl.job.core.context.XxlJobHelper;
 import com.xxl.job.core.executor.XxlJobExecutor;
 import lombok.extern.slf4j.Slf4j;

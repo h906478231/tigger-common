@@ -1,6 +1,4 @@
-package cn.tigger.batchjob.core.datagen.common;
-
-import lombok.extern.slf4j.Slf4j;
+package cn.tigger.batchjob.toolbase.gendata;
 
 /**
  * 数据执行

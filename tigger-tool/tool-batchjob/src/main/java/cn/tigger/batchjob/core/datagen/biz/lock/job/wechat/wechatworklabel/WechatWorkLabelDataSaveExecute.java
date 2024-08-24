@@ -4,7 +4,7 @@ import cn.tigger.batchjob.core.datagen.biz.lock.LockConstants;
 import cn.tigger.batchjob.core.datagen.biz.lock.domain.WechatWorkLabel;
 import cn.tigger.batchjob.core.datagen.biz.lock.domain.WechatWorkLabelContactRef;
 import cn.tigger.batchjob.core.datagen.biz.lock.support.LockMapper;
-import cn.tigger.batchjob.core.datagen.common.DataSaveExecute;
+import cn.tigger.batchjob.toolbase.gendata.DataSaveExecute;
 import com.google.common.collect.Lists;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;

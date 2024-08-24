@@ -1,7 +1,7 @@
 package cn.tigger.batchjob.core.datagen.biz.lock.job.wechat.wecahtcorp;
 
 import cn.tigger.batchjob.core.datagen.biz.lock.support.LockMapper;
-import cn.tigger.batchjob.core.datagen.common.DataSaveExecute;
+import cn.tigger.batchjob.toolbase.gendata.DataSaveExecute;
 import com.google.common.collect.Lists;
 import org.springframework.stereotype.Component;
 

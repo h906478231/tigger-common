@@ -9,18 +9,13 @@ import cn.tigger.batchjob.core.datagen.biz.lock.domain.GroupMessageTaskDetail;
 import cn.tigger.batchjob.core.datagen.biz.lock.domain.GroupMessageTaskUinRef;
 import cn.tigger.batchjob.core.datagen.biz.lock.job.wechat.wechatcontact.WechatContactReader;
 import cn.tigger.batchjob.core.datagen.biz.lock.job.wechat.wechatuser.WechatUserReader;
-import cn.tigger.batchjob.core.datagen.common.GenDataItemReader;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import cn.tigger.batchjob.toolbase.gendata.GenDataItemReader;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
 
 /**

@@ -7,9 +7,33 @@ package cn.tigger.batchjob.core.dataaudit.biz.order;
  **/
 public class JobConstants {
 
-    public static final String END_ID = "endId";
-    public static final String BEGIN_ID = "beginId";
+    /**
+     * 分片实例
+     */
     public static final String SHARDING_ITEM = "shardingItem";
+
+
+
+    //---------------------------------------- page size 分页
+    /**
+     * 开始数据范围
+     */
+    public static final String BEGIN_ID = "beginId";
+    /**
+     * 结束数据范围
+     */
+    public static final String END_ID = "endId";
+    /**
+     * pageoffset
+     */
     public static final String OFFSET = "offset";
+    /**
+     * pagelimit
+     */
     public static final String LIMIT = "limit";
+
+
+
+
+
 }

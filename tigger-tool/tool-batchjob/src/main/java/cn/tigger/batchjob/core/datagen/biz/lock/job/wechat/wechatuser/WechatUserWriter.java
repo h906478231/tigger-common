@@ -1,7 +1,7 @@
 package cn.tigger.batchjob.core.datagen.biz.lock.job.wechat.wechatuser;
 
 import cn.tigger.batchjob.core.datagen.biz.lock.domain.WechatUser;
-import cn.tigger.batchjob.core.datagen.common.AbstractGenDataItemWriter;
+import cn.tigger.batchjob.toolbase.gendata.AbstractGenDataItemWriter;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.List;

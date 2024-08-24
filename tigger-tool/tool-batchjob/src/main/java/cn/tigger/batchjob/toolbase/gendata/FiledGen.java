@@ -1,4 +1,4 @@
-package cn.tigger.batchjob.core.datagen.common;
+package cn.tigger.batchjob.toolbase.gendata;
 
 /**
  * 字段生成

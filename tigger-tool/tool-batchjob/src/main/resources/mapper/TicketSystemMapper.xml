@@ -99,7 +99,7 @@
         </foreach>
     </select>
     <select id="selectOrderLimit" resultType="cn.tigger.batchjob.core.dataaudit.biz.order.domain.MysqlOrder">
-        SELECT * FROM ts_order_2307_1 limit #{offset}, #{limit}
+        SELECT * FROM ts_order_2307_0 limit #{offset}, #{limit}
     </select>
 
 </mapper>

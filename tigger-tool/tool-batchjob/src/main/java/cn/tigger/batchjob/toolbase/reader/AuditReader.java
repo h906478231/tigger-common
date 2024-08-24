@@ -1,4 +1,4 @@
-package cn.tigger.batchjob.core.dataaudit.biz.order;
+package cn.tigger.batchjob.toolbase.reader;
 
 import org.springframework.batch.item.ItemReader;
 

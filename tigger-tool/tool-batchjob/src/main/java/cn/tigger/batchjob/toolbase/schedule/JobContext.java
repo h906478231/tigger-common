@@ -1,4 +1,4 @@
-package cn.tigger.batchjob.core.dataaudit.biz.order.schedulejob;
+package cn.tigger.batchjob.toolbase.schedule;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;

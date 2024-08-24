@@ -3,7 +3,7 @@ package cn.tigger.batchjob.core.datagen.biz.lock.job.wechat.wechatcontact;
 import cn.tigger.batchjob.core.datagen.biz.lock.LockContext;
 import cn.tigger.batchjob.core.datagen.biz.lock.domain.WechatContact;
 import cn.tigger.batchjob.core.datagen.biz.lock.job.wechat.wecahtcorp.WechatCorpReader;
-import cn.tigger.batchjob.core.datagen.common.GenDataItemReader;
+import cn.tigger.batchjob.toolbase.gendata.GenDataItemReader;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.ArrayList;

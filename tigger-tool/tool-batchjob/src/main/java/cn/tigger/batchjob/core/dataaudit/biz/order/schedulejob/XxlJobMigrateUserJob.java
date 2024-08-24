@@ -3,7 +3,8 @@ package cn.tigger.batchjob.core.dataaudit.biz.order.schedulejob;
 import cn.tigger.batchjob.core.dataaudit.biz.order.JobConstants;
 import cn.tigger.batchjob.core.dataaudit.biz.order.context.DataCheckContextHolder;
 import cn.tigger.batchjob.core.dataaudit.biz.order.properties.DataMigrateProperties;
-import cn.tigger.batchjob.core.dataaudit.biz.order.schedulejob.adapter.XxlJobHandlerAdapter;
+import cn.tigger.batchjob.toolbase.schedule.xxljob.XxlJobHandlerAdapter;
+import cn.tigger.batchjob.toolbase.schedule.JobContext;
 import com.google.common.base.Splitter;
 import com.google.common.collect.Iterables;
 import lombok.AllArgsConstructor;
@@ -77,11 +78,11 @@ public class XxlJobMigrateUserJob extends XxlJobHandlerAdapter {
             executeStartId = currentStartId.get();
             executeEndId = currentEndId.get();
 
-            // 分页设置
+            // 分页设置 0=1000@2000
             executeOffset = executeStartId;
             executeLimit = checkAndReturnExecuteLimit(executeOffset, taskEndId);
-            if (executeOffset > taskEndId) {
-                log.info("当前要执行的id: {},大于了任务最大执行id: {}, 任务不再执行", executeOffset, taskEndId);
+            if (executeOffset >= taskEndId) {
+                log.info("当前要执行的offset: {},大于了任务最大执行数据范围: {}, 任务不再执行", executeOffset, taskEndId);
                 return;
             }
         }

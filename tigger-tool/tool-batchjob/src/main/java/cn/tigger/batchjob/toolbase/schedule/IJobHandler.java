@@ -1,4 +1,6 @@
-package cn.tigger.batchjob.core.dataaudit.biz.order.schedulejob;
+package cn.tigger.batchjob.toolbase.schedule;
+
+import cn.tigger.batchjob.core.dataaudit.biz.order.schedulejob.JobHandlerConstant;
 
 /**
  * 任务处理接口

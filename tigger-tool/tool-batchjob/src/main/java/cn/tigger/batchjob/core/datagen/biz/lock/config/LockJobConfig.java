@@ -21,8 +21,8 @@ import cn.tigger.batchjob.core.datagen.biz.lock.job.wechat.wechatcontact.WechatC
 import cn.tigger.batchjob.core.datagen.biz.lock.job.wechat.wechatuser.WechatUserDataSaveExecute;
 import cn.tigger.batchjob.core.datagen.biz.lock.job.wechat.wechatuser.WechatUserReader;
 import cn.tigger.batchjob.core.datagen.biz.lock.job.wechat.wechatuser.WechatUserWriter;
-import cn.tigger.batchjob.core.datagen.common.GenDataItemReader;
-import cn.tigger.batchjob.core.datagen.common.GenDataItemWriter;
+import cn.tigger.batchjob.toolbase.gendata.GenDataItemReader;
+import cn.tigger.batchjob.toolbase.gendata.GenDataItemWriter;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.springframework.batch.core.Job;

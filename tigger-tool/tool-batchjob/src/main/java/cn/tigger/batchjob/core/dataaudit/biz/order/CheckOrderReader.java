@@ -5,6 +5,7 @@ import cn.tigger.batchjob.core.dataaudit.biz.order.domain.CheckOrderWrapper;
 import cn.tigger.batchjob.core.dataaudit.biz.order.domain.EsOrder;
 import cn.tigger.batchjob.core.dataaudit.biz.order.domain.MysqlOrder;
 import cn.tigger.batchjob.core.datagen.biz.ticketsystem.support.TicketSystemMapper;
+import cn.tigger.batchjob.toolbase.reader.AbstractPageOffsetAuditReader;
 import co.elastic.clients.elasticsearch.ElasticsearchClient;
 import co.elastic.clients.elasticsearch.core.SearchResponse;
 import co.elastic.clients.elasticsearch.core.search.Hit;
@@ -13,7 +14,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.springframework.batch.core.configuration.annotation.StepScope;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
