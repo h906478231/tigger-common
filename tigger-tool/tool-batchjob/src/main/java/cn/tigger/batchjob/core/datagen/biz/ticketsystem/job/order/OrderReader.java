@@ -1,6 +1,6 @@
 package cn.tigger.batchjob.core.datagen.biz.ticketsystem.job.order;
 
-import cn.tigger.batchjob.autoconfigure.gendata.GenDataItemReader;
+import cn.tigger.batchjob.autoconfigure.reader.GenDataItemReader;
 import cn.tigger.batchjob.core.datagen.biz.ticketsystem.TicketSystemContext;
 import cn.tigger.batchjob.core.datagen.biz.ticketsystem.domain.Order;
 import lombok.extern.slf4j.Slf4j;

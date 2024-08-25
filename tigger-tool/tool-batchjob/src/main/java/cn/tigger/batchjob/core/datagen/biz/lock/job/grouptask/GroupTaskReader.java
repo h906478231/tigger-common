@@ -3,7 +3,7 @@ package cn.tigger.batchjob.core.datagen.biz.lock.job.grouptask;
 import java.util.Date;
 
 import cn.hutool.core.util.RandomUtil;
-import cn.tigger.batchjob.autoconfigure.gendata.GenDataItemReader;
+import cn.tigger.batchjob.autoconfigure.reader.GenDataItemReader;
 import cn.tigger.batchjob.core.datagen.biz.lock.LockContext;
 import cn.tigger.batchjob.core.datagen.biz.lock.domain.GroupMessageTask;
 import cn.tigger.batchjob.core.datagen.biz.lock.domain.GroupMessageTaskDetail;

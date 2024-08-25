@@ -1,5 +1,6 @@
-package cn.tigger.batchjob.autoconfigure.gendata;
+package cn.tigger.batchjob.autoconfigure.write;
 
+import cn.tigger.batchjob.autoconfigure.gendata.DataSaveExecute;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.extern.slf4j.Slf4j;

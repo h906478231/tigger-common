@@ -1,4 +1,4 @@
-package cn.tigger.batchjob.autoconfigure.gendata;
+package cn.tigger.batchjob.autoconfigure.reader;
 
 import org.springframework.batch.item.ItemReader;
 

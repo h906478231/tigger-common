@@ -1,7 +1,7 @@
 package cn.tigger.batchjob.core.datagen.biz.lock.config;
 
-import cn.tigger.batchjob.autoconfigure.gendata.GenDataItemReader;
-import cn.tigger.batchjob.autoconfigure.gendata.GenDataItemWriter;
+import cn.tigger.batchjob.autoconfigure.reader.GenDataItemReader;
+import cn.tigger.batchjob.autoconfigure.write.GenDataItemWriter;
 import cn.tigger.batchjob.core.datagen.biz.lock.LockContext;
 import cn.tigger.batchjob.core.datagen.biz.lock.domain.WechatUser;
 import cn.tigger.batchjob.core.datagen.biz.lock.job.grouptask.GroupTaskDataSaveExecute;

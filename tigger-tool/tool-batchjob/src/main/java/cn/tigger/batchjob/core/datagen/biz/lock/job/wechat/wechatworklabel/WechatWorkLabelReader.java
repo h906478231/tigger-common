@@ -2,7 +2,7 @@ package cn.tigger.batchjob.core.datagen.biz.lock.job.wechat.wechatworklabel;
 
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.RandomUtil;
-import cn.tigger.batchjob.autoconfigure.gendata.GenDataItemReader;
+import cn.tigger.batchjob.autoconfigure.reader.GenDataItemReader;
 import cn.tigger.batchjob.core.datagen.biz.lock.LockContext;
 import cn.tigger.batchjob.core.datagen.biz.lock.domain.*;
 import cn.tigger.batchjob.core.datagen.biz.lock.job.wechat.wechatcontact.WechatContactReader;

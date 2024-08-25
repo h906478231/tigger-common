@@ -1,4 +1,4 @@
-package cn.tigger.batchjob.autoconfigure.gendata;
+package cn.tigger.batchjob.autoconfigure.write;
 
 import org.springframework.batch.item.ItemWriter;
 

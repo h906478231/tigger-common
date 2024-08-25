@@ -1,6 +1,6 @@
 package cn.tigger.batchjob.core.datagen.biz.lock.job.wechat.wecahtcorp;
 
-import cn.tigger.batchjob.autoconfigure.gendata.AbstractGenDataItemWriter;
+import cn.tigger.batchjob.autoconfigure.write.AbstractGenDataItemWriter;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.List;

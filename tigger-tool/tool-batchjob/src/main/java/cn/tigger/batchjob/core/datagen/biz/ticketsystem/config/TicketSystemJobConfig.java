@@ -1,7 +1,7 @@
 package cn.tigger.batchjob.core.datagen.biz.ticketsystem.config;
 
-import cn.tigger.batchjob.autoconfigure.gendata.GenDataItemReader;
-import cn.tigger.batchjob.autoconfigure.gendata.GenDataItemWriter;
+import cn.tigger.batchjob.autoconfigure.reader.GenDataItemReader;
+import cn.tigger.batchjob.autoconfigure.write.GenDataItemWriter;
 import cn.tigger.batchjob.core.datagen.biz.ticketsystem.TicketSystemContext;
 import cn.tigger.batchjob.core.datagen.biz.ticketsystem.job.order.OrderDataSaveExecute;
 import cn.tigger.batchjob.core.datagen.biz.ticketsystem.job.order.OrderReader;
