@@ -1,4 +1,4 @@
-package cn.tigger.batchjob.core.dataaudit.biz.order.properties;
+package cn.tigger.batchjob.toolbase.properties;
 
 import lombok.Data;
 import org.springframework.boot.context.properties.ConfigurationProperties;

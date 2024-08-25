@@ -74,7 +74,7 @@ public class MatchUtil {
 
         }
         // 打印变更数据
-        log.info("changedata: {}", changeData);
+        log.debug("changedata: {}", changeData);
         return changeData.isEmpty() ? null : changeData.toJavaObject(clazz);
 
     }
@@ -111,7 +111,7 @@ public class MatchUtil {
     }
 
     private static void handleValueChange(ValueChange change, DiffInput<String, Object> invoker) {
-        log.info("change: {}", change.toString());
+        log.debug("change: {}", change.toString());
         Object left = change.getLeft();
         invoker.input(change.getPropertyName(), left);
     }

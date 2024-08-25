@@ -1,4 +1,4 @@
-package cn.tigger.batchjob.exception;
+package cn.tigger.batchjob.toolbase.exception;
 
 /**
  *

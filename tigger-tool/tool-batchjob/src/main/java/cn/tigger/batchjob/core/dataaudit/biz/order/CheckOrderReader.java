@@ -9,12 +9,9 @@ import cn.tigger.batchjob.toolbase.reader.AbstractPageOffsetAuditReader;
 import co.elastic.clients.elasticsearch.ElasticsearchClient;
 import co.elastic.clients.elasticsearch.core.SearchResponse;
 import co.elastic.clients.elasticsearch.core.search.Hit;
-import lombok.NoArgsConstructor;
+import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.exception.ExceptionUtils;
-import org.springframework.batch.core.configuration.annotation.StepScope;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -24,20 +21,16 @@ import java.util.List;
  * @author tigger
  * 2024/3/27 11:20
  **/
-@Component
-@NoArgsConstructor
+@AllArgsConstructor
 @Slf4j
-@StepScope // 必须加, 不然单例bean会先加载, 没有@Value("#{jobParameters[offset]}")的注入
 public class CheckOrderReader extends AbstractPageOffsetAuditReader<CheckOrderWrapper, MysqlOrder, EsOrder> {
 
 
-    @Autowired
-    private TicketSystemMapper mapper;
-    @Autowired
-    private ElasticsearchClient client;
+    private final TicketSystemMapper mapper;
+    private final ElasticsearchClient client;
 
 
-    private Boolean readed = false;
+    private static Boolean readed = false;
 
     @Override
     public CheckOrderWrapper read() {
@@ -48,14 +41,14 @@ public class CheckOrderReader extends AbstractPageOffsetAuditReader<CheckOrderWr
         readed = true;
         List<EsOrder> targets = getTarget(sources);
 
-        log.info("read");
+        log.debug("read");
         return new CheckOrderWrapper(sources, targets);
     }
 
     @Override
     public List<MysqlOrder> getSource() {
 
-        log.info("查询 offset: {}, limit: {}", offset, limit);
+        log.debug("查询 offset: {}, limit: {}", offset, limit);
         return mapper.selectOrderLimit(offset, limit);
     }
 

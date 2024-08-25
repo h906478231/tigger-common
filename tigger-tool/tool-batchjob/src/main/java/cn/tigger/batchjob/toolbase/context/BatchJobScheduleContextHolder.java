@@ -1,6 +1,5 @@
-package cn.tigger.batchjob.core.dataaudit.biz.order.context;
+package cn.tigger.batchjob.toolbase.context;
 
-import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -9,15 +8,15 @@ import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * 数据审计上下文
+ * job调度上下文
  * @author tigger
  * 2024/3/27 14:16
  **/
 @Data
 @NoArgsConstructor
-public class DataCheckContextHolder {
+public class BatchJobScheduleContextHolder {
 
-    public static DataCheckContextHolder INSTANCE = new DataCheckContextHolder();
+    public static BatchJobScheduleContextHolder INSTANCE = new BatchJobScheduleContextHolder();
 
     /**
      * 单次处理的数据大小

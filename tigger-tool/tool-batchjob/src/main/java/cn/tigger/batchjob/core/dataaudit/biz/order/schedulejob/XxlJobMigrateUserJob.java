@@ -1,10 +1,10 @@
 package cn.tigger.batchjob.core.dataaudit.biz.order.schedulejob;
 
-import cn.tigger.batchjob.core.dataaudit.biz.order.JobConstants;
-import cn.tigger.batchjob.core.dataaudit.biz.order.context.DataCheckContextHolder;
-import cn.tigger.batchjob.core.dataaudit.biz.order.properties.DataMigrateProperties;
-import cn.tigger.batchjob.toolbase.schedule.xxljob.XxlJobHandlerAdapter;
+import cn.tigger.batchjob.toolbase.JobConstants;
+import cn.tigger.batchjob.toolbase.context.BatchJobScheduleContextHolder;
+import cn.tigger.batchjob.toolbase.properties.DataMigrateProperties;
 import cn.tigger.batchjob.toolbase.schedule.JobContext;
+import cn.tigger.batchjob.toolbase.schedule.xxljob.XxlJobHandlerAdapter;
 import com.google.common.base.Splitter;
 import com.google.common.collect.Iterables;
 import lombok.AllArgsConstructor;
@@ -16,7 +16,6 @@ import org.springframework.batch.core.JobParameters;
 import org.springframework.batch.core.JobParametersBuilder;
 import org.springframework.batch.core.JobParametersInvalidException;
 import org.springframework.batch.core.launch.JobLauncher;
-import org.springframework.batch.core.launch.JobOperator;
 import org.springframework.batch.core.repository.JobExecutionAlreadyRunningException;
 import org.springframework.batch.core.repository.JobInstanceAlreadyCompleteException;
 import org.springframework.batch.core.repository.JobRestartException;
@@ -37,15 +36,13 @@ public class XxlJobMigrateUserJob extends XxlJobHandlerAdapter {
 
     @Resource
     private JobLauncher jobLauncher;
-    @Resource
-    private JobOperator jobOperator;
 
     @Autowired
     private DataMigrateProperties migrateProperties;
 
     @Override
     public void doJob(JobContext context) {
-        log.info("收到job参数: {}", context);
+        log.debug("收到job参数: {}", context);
         //当前分片
         int shardingItem = context.getShardingItem();
         String shardingParameter = context.getShardingParameter();
@@ -56,20 +53,19 @@ public class XxlJobMigrateUserJob extends XxlJobHandlerAdapter {
         Long taskEndId = Long.valueOf(Iterables.get(Splitter.on("@").split(Iterables.get(params, shardingItem)), 1));
 
         // 查看当前分片处理的上下文数据
-        Optional<Long> currentStartId = DataCheckContextHolder.INSTANCE.getShardingItemExecuteStartId(shardingItem);
-        Optional<Long> currentEndId = DataCheckContextHolder.INSTANCE.getShardingItemExecuteEndId(shardingItem);
+        Optional<Long> currentStartId = BatchJobScheduleContextHolder.INSTANCE.getShardingItemExecuteStartId(shardingItem);
+        Optional<Long> currentEndId = BatchJobScheduleContextHolder.INSTANCE.getShardingItemExecuteEndId(shardingItem);
 
-        Long executeStartId, executeEndId, executeOffset, executeLimit, totalSize;
-        totalSize = taskEndId - taskStartId;
+        Long executeStartId, executeEndId, executeOffset, executeLimit;
         // 不存在则是第一次执行
         if (!currentStartId.isPresent() && !currentEndId.isPresent()) {
-            log.info("第一次执行");
+            log.debug("第一次执行");
             executeStartId = taskStartId;
             executeEndId = taskStartId + migrateProperties.getUserMigrateStep();
 
             // 记录当前上下文
-            DataCheckContextHolder.INSTANCE.setShardingItemExecuteStartId(shardingItem, taskStartId);
-            DataCheckContextHolder.INSTANCE.setShardingItemExecuteEndId(shardingItem, executeEndId);
+            BatchJobScheduleContextHolder.INSTANCE.setShardingItemExecuteStartId(shardingItem, taskStartId);
+            BatchJobScheduleContextHolder.INSTANCE.setShardingItemExecuteEndId(shardingItem, executeEndId);
 
             // 分页设置
             executeOffset = taskStartId;
@@ -78,7 +74,7 @@ public class XxlJobMigrateUserJob extends XxlJobHandlerAdapter {
             executeStartId = currentStartId.get();
             executeEndId = currentEndId.get();
 
-            // 分页设置 0=1000@2000
+            // 分页设置
             executeOffset = executeStartId;
             executeLimit = checkAndReturnExecuteLimit(executeOffset, taskEndId);
             if (executeOffset >= taskEndId) {
@@ -129,20 +125,5 @@ public class XxlJobMigrateUserJob extends XxlJobHandlerAdapter {
         return JobHandlerConstant.ORDER_DATA_AUDIT_HANDLER;
     }
 
-
-    @Data
-    @NoArgsConstructor
-    @AllArgsConstructor
-    public static class JobExecuteContext {
-
-        /**
-         * 执行期间的startId
-         */
-        private Long executeStartId;
-        /**
-         * 执行期间的endId
-         */
-        private Long executeEndId;
-    }
 }
 

@@ -1,7 +1,7 @@
 //package cn.tigger.batchjob.core.dataaudit.biz.order.elasticjob;
 //
 //import cn.hutool.core.util.NumberUtil;
-//import cn.tigger.batchjob.core.dataaudit.biz.order.JobConstants;
+//import cn.tigger.batchjob.toolbase.JobConstants;
 //import cn.tigger.batchjob.core.dataaudit.biz.order.context.DataCheckContextHolder;
 //import cn.tigger.batchjob.core.dataaudit.biz.order.properties.DataMigrateProperties;
 //import com.google.common.base.Splitter;

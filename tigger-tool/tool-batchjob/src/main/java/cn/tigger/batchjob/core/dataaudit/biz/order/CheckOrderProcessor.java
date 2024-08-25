@@ -25,7 +25,7 @@ public class CheckOrderProcessor implements ItemProcessor<CheckOrderWrapper, Che
     @Override
     public CheckOrderProcessorModel process(CheckOrderWrapper item) {
         // 这里执行数据对比
-        log.info("process");
+        log.debug("process");
         List<MysqlOrder> sources = item.getSources();
         List<EsOrder> targets = item.getTargets();
         List<EsOrder> addList = new ArrayList<>();

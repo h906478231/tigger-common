@@ -1,4 +1,4 @@
-package cn.tigger.batchjob.config;
+package cn.tigger.batchjob.toolbase.config;
 
 import org.springframework.batch.core.configuration.annotation.DefaultBatchConfigurer;
 import org.springframework.batch.core.explore.JobExplorer;
@@ -13,16 +13,18 @@ import javax.sql.DataSource;
 
 /**
  * 自定义springbatch配置
+ * 1.修改了事务的隔离级别
+ * 2.重载dataSource, 后续可支持分库分表
  * @author tigger
  * 2023/10/18 15:43
  **/
-public class MyBatchConfigurer extends DefaultBatchConfigurer {
+public class CustomBatchConfigurer extends DefaultBatchConfigurer {
     private DataSource dataSource;
     private final BatchProperties properties;
     private final TransactionManagerCustomizers transactionManagerCustomizers;
 
 
-    public MyBatchConfigurer(DataSource dataSource, BatchProperties properties, TransactionManagerCustomizers transactionManagerCustomizers) {
+    public CustomBatchConfigurer(DataSource dataSource, BatchProperties properties, TransactionManagerCustomizers transactionManagerCustomizers) {
         super(dataSource);
         this.dataSource = dataSource;
         this.properties = properties;

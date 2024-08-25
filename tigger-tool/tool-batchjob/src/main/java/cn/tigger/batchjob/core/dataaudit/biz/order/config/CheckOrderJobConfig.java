@@ -1,16 +1,19 @@
 package cn.tigger.batchjob.core.dataaudit.biz.order.config;
 
 import cn.tigger.batchjob.core.dataaudit.biz.order.CheckOrderProcessor;
+import cn.tigger.batchjob.core.dataaudit.biz.order.CheckOrderReader;
 import cn.tigger.batchjob.core.dataaudit.biz.order.CheckOrderWriter;
 import cn.tigger.batchjob.core.dataaudit.biz.order.domain.CheckOrderProcessorModel;
 import cn.tigger.batchjob.core.dataaudit.biz.order.domain.CheckOrderWrapper;
-import cn.tigger.batchjob.core.dataaudit.biz.order.listen.impl.CheckOrderJobExecutionListener;
-import cn.tigger.batchjob.core.dataaudit.biz.order.properties.DataMigrateProperties;
+import cn.tigger.batchjob.core.dataaudit.biz.order.joblistener.CheckOrderJobExecutionListener;
+import cn.tigger.batchjob.core.datagen.biz.ticketsystem.support.TicketSystemMapper;
+import cn.tigger.batchjob.toolbase.properties.DataMigrateProperties;
 import co.elastic.clients.elasticsearch.ElasticsearchClient;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.batch.core.Job;
 import org.springframework.batch.core.configuration.annotation.JobBuilderFactory;
 import org.springframework.batch.core.configuration.annotation.StepBuilderFactory;
+import org.springframework.batch.core.configuration.annotation.StepScope;
 import org.springframework.batch.core.launch.support.RunIdIncrementer;
 import org.springframework.batch.core.step.tasklet.TaskletStep;
 import org.springframework.batch.item.ItemReader;
@@ -50,7 +53,7 @@ public class CheckOrderJobConfig {
                 .validator(parameters -> {
                     // 参数校验
                 })
-//                .preventRestart()
+                //                .preventRestart()
                 .incrementer(new RunIdIncrementer())
                 .start(checkOrderStep)
                 .listener(new CheckOrderJobExecutionListener())
@@ -59,13 +62,17 @@ public class CheckOrderJobConfig {
     }
 
     /**
+     * 工单reader
      */
-//    @Bean
-//    public ItemReader<CheckOrderWrapper> checkOrderReader() {
-//        return new CheckOrderReader();
-//    }
+    @StepScope // 非单例bean, 每次getBean会获取新的, 用于注入@Value("#{jobParameters[offset]}") 和 @Value("#{jobParameters[limit]}")
+    @Bean
+    public ItemReader<CheckOrderWrapper> checkOrderReader(TicketSystemMapper mapper, ElasticsearchClient client) {
+        CheckOrderReader checkOrderReader = new CheckOrderReader(mapper, client);
+        return checkOrderReader;
+    }
 
     /**
+     * 工单writer
      */
     @Bean
     public ItemWriter<CheckOrderProcessorModel> checkOrderWriter(ElasticsearchClient client) {

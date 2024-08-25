@@ -1,6 +1,6 @@
-package cn.tigger.batchjob.config;
+package cn.tigger.batchjob.toolbase.config;
 
-import cn.tigger.batchjob.exception.BatchDatasourceNotFoundException;
+import cn.tigger.batchjob.toolbase.exception.BatchDatasourceNotFoundException;
 import lombok.Data;
 import org.apache.shardingsphere.shardingjdbc.jdbc.core.datasource.ShardingDataSource;
 import org.springframework.beans.factory.ObjectProvider;
@@ -23,8 +23,8 @@ import java.util.Map;
 @Configuration
 public class BatchDatasourceConfig {
     @Bean
-    MyBatchConfigurer batchConfigurer(BatchProperties properties, DataSource dataSource,
-                                         ObjectProvider<TransactionManagerCustomizers> transactionManagerCustomizers) {
+    CustomBatchConfigurer batchConfigurer(BatchProperties properties, DataSource dataSource,
+                                          ObjectProvider<TransactionManagerCustomizers> transactionManagerCustomizers) {
         DataSource target;
         if (dataSource instanceof ShardingDataSource) {
             Map<String, DataSource> dataSourceMap = ((ShardingDataSource) dataSource).getDataSourceMap();
@@ -35,7 +35,7 @@ public class BatchDatasourceConfig {
         } else {
             target = dataSource;
         }
-        return new MyBatchConfigurer(target, properties,
+        return new CustomBatchConfigurer(target, properties,
                 transactionManagerCustomizers.getIfAvailable());
     }
 }
