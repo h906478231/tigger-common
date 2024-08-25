@@ -1,5 +1,6 @@
 package cn.tigger.batchjob.core.dataaudit.biz.order.config;
 
+import cn.tigger.batchjob.autoconfigure.DataMigrateProperties;
 import cn.tigger.batchjob.core.dataaudit.biz.order.CheckOrderProcessor;
 import cn.tigger.batchjob.core.dataaudit.biz.order.CheckOrderReader;
 import cn.tigger.batchjob.core.dataaudit.biz.order.CheckOrderWriter;
@@ -7,7 +8,6 @@ import cn.tigger.batchjob.core.dataaudit.biz.order.domain.CheckOrderProcessorMod
 import cn.tigger.batchjob.core.dataaudit.biz.order.domain.CheckOrderWrapper;
 import cn.tigger.batchjob.core.dataaudit.biz.order.joblistener.CheckOrderJobExecutionListener;
 import cn.tigger.batchjob.core.datagen.biz.ticketsystem.support.TicketSystemMapper;
-import cn.tigger.batchjob.toolbase.properties.DataMigrateProperties;
 import co.elastic.clients.elasticsearch.ElasticsearchClient;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.batch.core.Job;

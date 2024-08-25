@@ -1,12 +1,12 @@
 package cn.tigger.batchjob.core.datagen.biz.ticketsystem.config;
 
+import cn.tigger.batchjob.autoconfigure.gendata.GenDataItemReader;
+import cn.tigger.batchjob.autoconfigure.gendata.GenDataItemWriter;
 import cn.tigger.batchjob.core.datagen.biz.ticketsystem.TicketSystemContext;
 import cn.tigger.batchjob.core.datagen.biz.ticketsystem.job.order.OrderDataSaveExecute;
 import cn.tigger.batchjob.core.datagen.biz.ticketsystem.job.order.OrderReader;
 import cn.tigger.batchjob.core.datagen.biz.ticketsystem.job.order.OrderWrapper;
 import cn.tigger.batchjob.core.datagen.biz.ticketsystem.job.order.OrderWriter;
-import cn.tigger.batchjob.toolbase.gendata.GenDataItemReader;
-import cn.tigger.batchjob.toolbase.gendata.GenDataItemWriter;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.batch.core.Job;
 import org.springframework.batch.core.configuration.annotation.JobBuilderFactory;

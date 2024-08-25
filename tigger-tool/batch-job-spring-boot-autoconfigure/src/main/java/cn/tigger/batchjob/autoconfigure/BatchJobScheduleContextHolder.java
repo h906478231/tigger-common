@@ -1,0 +1,50 @@
+package cn.tigger.batchjob.autoconfigure;
+
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
+
+/**
+ * job调度上下文
+ * @author tigger
+ * 2024/3/27 14:16
+ **/
+@Data
+@NoArgsConstructor
+public class BatchJobScheduleContextHolder {
+
+    public static BatchJobScheduleContextHolder INSTANCE = new BatchJobScheduleContextHolder();
+
+
+    /**
+     * 存放当前分片开始的Id
+     */
+    public static final Map<Integer, Long> startIdContext = new ConcurrentHashMap<>();
+
+    /**
+     * 存放当前分片结束的Id
+     */
+    public static final Map<Integer, Long> endIdContext = new ConcurrentHashMap<>();
+
+
+    public Optional<Long> getShardingItemExecuteEndId(Integer shardingItem) {
+        return Optional.ofNullable(endIdContext.get(shardingItem));
+
+    }
+    public void setShardingItemExecuteEndId(Integer sharingItem,Long endId) {
+        endIdContext.put(sharingItem, endId);
+    }
+
+    public Optional<Long> getShardingItemExecuteStartId(Integer shardingItem) {
+        return Optional.ofNullable(startIdContext.get(shardingItem));
+
+    }
+
+    public void setShardingItemExecuteStartId(Integer sharingItem,Long startId) {
+        startIdContext.put(sharingItem, startId);
+    }
+
+}

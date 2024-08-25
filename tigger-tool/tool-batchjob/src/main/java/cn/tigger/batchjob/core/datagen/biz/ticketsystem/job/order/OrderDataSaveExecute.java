@@ -1,9 +1,9 @@
 package cn.tigger.batchjob.core.datagen.biz.ticketsystem.job.order;
 
+import cn.tigger.batchjob.autoconfigure.gendata.DataSaveExecute;
 import cn.tigger.batchjob.core.datagen.biz.ticketsystem.TicketSystemConstants;
 import cn.tigger.batchjob.core.datagen.biz.ticketsystem.domain.Order;
 import cn.tigger.batchjob.core.datagen.biz.ticketsystem.support.TicketSystemMapper;
-import cn.tigger.batchjob.toolbase.gendata.DataSaveExecute;
 import com.google.common.collect.Lists;
 import org.springframework.stereotype.Component;
 

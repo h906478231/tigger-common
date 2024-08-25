@@ -1,8 +1,8 @@
 package cn.tigger.batchjob.core.dataaudit.biz.order;
 
+import cn.tigger.batchjob.autoconfigure.gendata.DataSaveExecute;
 import cn.tigger.batchjob.core.datagen.biz.lock.domain.WechatUser;
 import cn.tigger.batchjob.core.datagen.biz.lock.support.LockMapper;
-import cn.tigger.batchjob.toolbase.gendata.DataSaveExecute;
 import com.google.common.collect.Lists;
 import org.springframework.stereotype.Component;
 

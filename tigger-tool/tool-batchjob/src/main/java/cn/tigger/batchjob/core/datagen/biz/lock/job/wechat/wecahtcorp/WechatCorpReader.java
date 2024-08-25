@@ -1,7 +1,7 @@
 package cn.tigger.batchjob.core.datagen.biz.lock.job.wechat.wecahtcorp;
 
+import cn.tigger.batchjob.autoconfigure.gendata.GenDataItemReader;
 import cn.tigger.batchjob.core.datagen.biz.lock.LockContext;
-import cn.tigger.batchjob.toolbase.gendata.GenDataItemReader;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.concurrent.atomic.AtomicInteger;

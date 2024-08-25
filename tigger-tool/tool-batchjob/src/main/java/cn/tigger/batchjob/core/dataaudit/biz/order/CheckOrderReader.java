@@ -1,11 +1,11 @@
 package cn.tigger.batchjob.core.dataaudit.biz.order;
 
+import cn.tigger.batchjob.autoconfigure.reader.AbstractPageOffsetAuditReader;
 import cn.tigger.batchjob.core.dataaudit.biz.order.constants.OrderConstant;
 import cn.tigger.batchjob.core.dataaudit.biz.order.domain.CheckOrderWrapper;
 import cn.tigger.batchjob.core.dataaudit.biz.order.domain.EsOrder;
 import cn.tigger.batchjob.core.dataaudit.biz.order.domain.MysqlOrder;
 import cn.tigger.batchjob.core.datagen.biz.ticketsystem.support.TicketSystemMapper;
-import cn.tigger.batchjob.toolbase.reader.AbstractPageOffsetAuditReader;
 import co.elastic.clients.elasticsearch.ElasticsearchClient;
 import co.elastic.clients.elasticsearch.core.SearchResponse;
 import co.elastic.clients.elasticsearch.core.search.Hit;

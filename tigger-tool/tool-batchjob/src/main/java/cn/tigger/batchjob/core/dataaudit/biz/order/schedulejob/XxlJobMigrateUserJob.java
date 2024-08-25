@@ -1,10 +1,10 @@
 package cn.tigger.batchjob.core.dataaudit.biz.order.schedulejob;
 
-import cn.tigger.batchjob.toolbase.JobConstants;
-import cn.tigger.batchjob.toolbase.context.BatchJobScheduleContextHolder;
-import cn.tigger.batchjob.toolbase.properties.DataMigrateProperties;
-import cn.tigger.batchjob.toolbase.schedule.JobContext;
-import cn.tigger.batchjob.toolbase.schedule.xxljob.XxlJobHandlerAdapter;
+import cn.tigger.batchjob.autoconfigure.BatchJobScheduleContextHolder;
+import cn.tigger.batchjob.autoconfigure.DataMigrateProperties;
+import cn.tigger.batchjob.autoconfigure.JobConstants;
+import cn.tigger.batchjob.autoconfigure.schedule.JobContext;
+import cn.tigger.batchjob.autoconfigure.schedule.xxljob.XxlJobHandlerAdapter;
 import com.google.common.base.Splitter;
 import com.google.common.collect.Iterables;
 import lombok.AllArgsConstructor;
@@ -78,7 +78,7 @@ public class XxlJobMigrateUserJob extends XxlJobHandlerAdapter {
             executeOffset = executeStartId;
             executeLimit = checkAndReturnExecuteLimit(executeOffset, taskEndId);
             if (executeOffset >= taskEndId) {
-                log.info("当前要执行的offset: {},大于了任务最大执行数据范围: {}, 任务不再执行", executeOffset, taskEndId);
+                log.info("当前要执行的offset: {},大于或等于任务最大执行数据范围: {}, 任务不再执行", executeOffset, taskEndId);
                 return;
             }
         }

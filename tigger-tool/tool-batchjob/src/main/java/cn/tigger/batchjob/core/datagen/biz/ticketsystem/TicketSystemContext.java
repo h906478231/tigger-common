@@ -1,6 +1,6 @@
 package cn.tigger.batchjob.core.datagen.biz.ticketsystem;
 
-import cn.tigger.batchjob.toolbase.gendata.GenDataContext;
+import cn.tigger.batchjob.autoconfigure.gendata.GenDataContext;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;

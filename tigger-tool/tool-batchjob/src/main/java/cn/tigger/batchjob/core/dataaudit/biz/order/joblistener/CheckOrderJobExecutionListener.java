@@ -1,10 +1,10 @@
 package cn.tigger.batchjob.core.dataaudit.biz.order.joblistener;
 
 import cn.hutool.extra.spring.SpringUtil;
-import cn.tigger.batchjob.toolbase.JobConstants;
-import cn.tigger.batchjob.toolbase.context.BatchJobScheduleContextHolder;
+import cn.tigger.batchjob.autoconfigure.BatchJobScheduleContextHolder;
+import cn.tigger.batchjob.autoconfigure.DataMigrateProperties;
+import cn.tigger.batchjob.autoconfigure.JobConstants;
 import cn.tigger.batchjob.core.dataaudit.biz.order.schedulejob.JobHandlerConstant;
-import cn.tigger.batchjob.toolbase.properties.DataMigrateProperties;
 import com.xxl.job.core.executor.XxlJobExecutor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.exception.ExceptionUtils;
