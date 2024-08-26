@@ -1,7 +1,7 @@
-package cn.tigger.batchjob.util;
+package cn.tigger.batchjob.autoconfigure.utils;
 
 import cn.hutool.core.date.DateUtil;
-import com.alibaba.fastjson.JSONObject;
+import com.alibaba.fastjson2.JSONObject;
 import lombok.extern.slf4j.Slf4j;
 import org.javers.core.Changes;
 import org.javers.core.Javers;

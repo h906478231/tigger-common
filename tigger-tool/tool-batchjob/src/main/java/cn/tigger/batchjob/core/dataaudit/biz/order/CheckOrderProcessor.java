@@ -1,11 +1,11 @@
 package cn.tigger.batchjob.core.dataaudit.biz.order;
 
 import cn.hutool.core.bean.BeanUtil;
+import cn.tigger.batchjob.autoconfigure.utils.MatchUtil;
 import cn.tigger.batchjob.core.dataaudit.biz.order.domain.CheckOrderProcessorModel;
 import cn.tigger.batchjob.core.dataaudit.biz.order.domain.CheckOrderWrapper;
 import cn.tigger.batchjob.core.dataaudit.biz.order.domain.EsOrder;
 import cn.tigger.batchjob.core.dataaudit.biz.order.domain.MysqlOrder;
-import cn.tigger.batchjob.util.MatchUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.batch.item.ItemProcessor;
 
