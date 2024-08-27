@@ -33,7 +33,6 @@ public class JobConstants {
     public static final String LIMIT = "limit";
 
 
-
-
+    public static final String SCROLL_ID = "scrollId";
 
 }

@@ -57,7 +57,7 @@ public class CheckOrderWriter implements ItemWriter<CheckOrderProcessorModel> {
                                 .index(OrderConstant.ORDER_INDEX_NAME)
                                 .operations(addOps)
                 );
-                log.info("新增es数据: {}", addList.size());
+                log.debug("新增es数据: {}", addList.size());
             }
         } catch (Exception e) {
             log.info("插入es数据异常: {}", ExceptionUtils.getStackTrace(e));
@@ -94,7 +94,7 @@ public class CheckOrderWriter implements ItemWriter<CheckOrderProcessorModel> {
 //                                .index(OrderConstant.ORDER_INDEX_NAME)
 //                                .operations(updateOps)
 //                );
-                log.info("更新es数据: {}", updateList.size());
+                log.debug("更新es数据: {}", updateList.size());
             }
         } catch (Exception e) {
             log.info("更新es数据异常: {}", ExceptionUtils.getStackTrace(e));
@@ -115,12 +115,12 @@ public class CheckOrderWriter implements ItemWriter<CheckOrderProcessorModel> {
                                 .index(OrderConstant.ORDER_INDEX_NAME)
                                 .operations(deleteOps)
                 );
-                log.info("删除es数据: {}", deleteList.size());
+                log.debug("删除es数据: {}", deleteList.size());
             }
         } catch (Exception e) {
             log.info("删除es数据异常: {}", ExceptionUtils.getStackTrace(e));
         }
 
-        log.info("write");
+        log.debug("write");
     }
 }

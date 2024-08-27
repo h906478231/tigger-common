@@ -18,14 +18,13 @@ import javax.sql.DataSource;
 import java.util.Map;
 
 /**
- * 自动配置类
+ * 自动配置类 v1
  * @author tigger
  * 2024/8/25 18:24
  **/
 @ConditionalOnClass(DataSource.class)
 @Configuration
 @EnableBatchProcessing
-@ConditionalOnSingleCandidate(DataSource.class)
 @EnableConfigurationProperties(BatchJobProperties.class)
 @Slf4j
 public class BatchJobAutoConfiguration implements InitializingBean {

@@ -8,14 +8,12 @@ import com.xxl.job.core.executor.XxlJobExecutor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.springframework.beans.factory.InitializingBean;
-import org.springframework.stereotype.Component;
 
 /**
  * Xxl处理器适配器
  * @author tigger
  * 2024/7/18 16:05
  **/
-@Component
 @Slf4j
 public abstract class XxlJobHandlerAdapter extends com.xxl.job.core.handler.IJobHandler implements IJobHandler, InitializingBean {
     @Override

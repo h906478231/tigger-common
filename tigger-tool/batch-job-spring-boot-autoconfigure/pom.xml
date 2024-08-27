@@ -80,6 +80,10 @@
       <groupId>org.springframework.boot</groupId>
       <artifactId>spring-boot-starter-web</artifactId>
     </dependency>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-aop</artifactId>
+    </dependency>
     <!--spring batch-->
     <dependency>
       <groupId>org.springframework.batch</groupId>
@@ -97,6 +101,11 @@
     <dependency>
       <groupId>org.springframework.batch</groupId>
       <artifactId>spring-batch-test</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>cn.tigger</groupId>
+      <artifactId>tigger-base-api</artifactId>
+      <version>1.0.0</version>
     </dependency>
   </dependencies>
 
