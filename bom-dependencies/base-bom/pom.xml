@@ -5,7 +5,7 @@
     <modelVersion>4.0.0</modelVersion>
 
     <parent>
-        <artifactId>all-bom</artifactId>
+        <artifactId>bom-dependencies</artifactId>
         <groupId>cn.tigger</groupId>
         <version>1.0.0</version>
     </parent>
@@ -34,7 +34,7 @@
         <commons.collections4.version>4.2</commons.collections4.version>
         <guava.version>21.0</guava.version>
         <fastjson.version>1.2.78</fastjson.version>
-        <mybatis-plus.version>3.4.0</mybatis-plus.version>
+        <mybatis-plus.version>3.5.0</mybatis-plus.version>
         <druid.version>1.2.8</druid.version>
         <pagehelper.boot.version>1.4.0</pagehelper.boot.version>
         <poi.version>4.1.2</poi.version>
