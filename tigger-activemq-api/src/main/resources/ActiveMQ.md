@@ -1,3 +1,8 @@
+# model
+1. endpoint
+2. DefaultMessageListenerContainer
+3. DefaultJmsListenerContainerFactory -> AbstractJmsListenerContainerFactory<DefaultMessageListenerContainer>
+4. 根据concurrent配置的AsyncMessageListenerInvoker, 一个线程一个
 # 默认配置
 
 1. concurrency线程数 对应 AsyncMessageListenerInvoker类,注意:
@@ -68,4 +73,9 @@
 ## 断电关机:
 1. 手动ack: broker不会将休息丢掉, 因为没有收到客户端的ack回调
 2. 自动ack: broker将消息推出后就ack了, 消息就被标记为已处理
+
+
+
+# 动态线程池
+注册断点 JmsListenerEndpointRegistrar
 
