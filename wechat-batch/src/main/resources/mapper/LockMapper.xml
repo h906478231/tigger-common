@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.tigger.wechatbatch.core.lock.redismessagetransfer.LockMapper">
+
+    <select id="selectMsgByUinAndMsgIdListForContact"
+            resultType="cn.tigger.wechatbatch.core.lock.redismessagetransfer.UinMsgId">
+        SELECT uin, msg_id
+        FROM message
+        WHERE
+         uin IN
+        <foreach collection="list" item="item" open="(" separator="," close=")">
+            #{item.uin}
+        </foreach>
+        AND msg_id IN
+        <foreach collection="list" item="item" open="(" separator="," close=")">
+            #{item.msgId}
+        </foreach>
+    </select>
+    <select id="selectMsgByUinAndMsgIdListForChatRoom"
+            resultType="cn.tigger.wechatbatch.core.lock.redismessagetransfer.UinMsgId">
+        SELECT uin, msg_id
+        FROM chat_room_message
+        WHERE
+        uin IN
+        <foreach collection="list" item="item" open="(" separator="," close=")">
+            #{item.uin}
+        </foreach>
+        AND msg_id IN
+        <foreach collection="list" item="item" open="(" separator="," close=")">
+            #{item.msgId}
+        </foreach>
+    </select>
+</mapper>
