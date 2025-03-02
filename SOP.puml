@@ -1,0 +1,1074 @@
+```markdown
+@startuml  
+!include lib_eventstorming.puml
+Comment("mark")[
+    1740934199
+]
+
+Comment("公共规则")[
+    1. 除了(新客|标签)SOP,发送对象为规则设定的前10分钟计的快照, 如果设定的发送时间在10分钟内, 需要立即统计, 或者前端在时间选择上也可以进行一定的限制
+    3. 发送预览显示的是当下查询的实时客户数据
+    4. 规则执行记录的数据来源显示的是符合sop条件的客户, 即将对客户发起处理的记录.
+    7. 什么是任务总数? 什么是需执行客户数? 如果某个新增客户, 符合了某个sop任务下的两个规则, 则任务总数就是2, 需执行任务数就是1(同一个sop下的命中多个规则, 客户数是算一个的)
+    8. 执行记录仅仅保留近一年的数据
+    9. sop使用逻辑删除
+    10. 数据范围：查出自己+数据范围下的成员创建的 SOP
+]
+
+Comment("公共问题")[
+    1.编辑了sop, 是否是之前所有属于该SOP的规则都要重新删除后新增, 之前所有的规则都会失效
+    2.删除了SOP, 对已经发起规则检查调度的任务如何处理? 直接忽略吗? (比如: 新客SOP下存在一个20分钟后处理的执行规则, 在20分钟内SOP被删除了)
+    3.客户范围的添加时间指的是?
+]
+  
+Comment("FAQ新客SOP")[  
+    1.如何做定时检测? 因为指定某个时间之后去检查, 所以使用xxljob创建定时任务, 定时调度去处理实时检查规则并做处理
+    2.如果新客SOP已经触发了规则的job调度, 是否还需要判断sop的状态是否开启
+]  
+Comment("FAQ标签SOP")[  
+    1. 触发标签和过滤标签都设置为同一个标签是否冲突? 客户设定的不用干预.  
+]  
+Comment("FAQ群SOP")[  
+    1. 快速群发发送的群都是要托管账号是群主的, 否则只能使用无限群发  
+]  
+  
+  
+  
+  
+Command("CreateNewCustomerSopTaskCommand")[  
+    创建新客SOP任务  
+    --字段--  
+    sopName - SOP任务名称  
+    botIdList - 托管账号id列表  
+    beginAddTime - 添加客户时间开始时间  
+    endAddTime - 添加客户时间结束时间  
+    includeLabelList - 包含标签列表  
+    excludeLabelList - 排除标签列表  
+    effectiveBeginTime - sop有效开始时间  
+    effectiveEndTime - sop有效结束时间  
+    ruleInfoList - 规则列表  
+    switchFlag - sop开关状态  
+    createBy - 创建人  
+    createTime - 创建时间  
+    --问题--  
+    1. 筛选条件是用来过滤联系人的, 但是又要给新客设定规则, 比如筛选条件选定了某个标签, 触发条件是由新客先被标签,然后再判断是否要给新客触发新客sop吗?  
+    --规则--  
+    1. 支持文本、图片、文件、链接、小程序、视频、视频号  
+    2. 新客的定义: 不管是托管账号主动加还是被动加客户，都算添加了新客户  
+    2. 匹配规则: 当添加新客后, 在设定的时间之后触发规则检查, 判断当前客户是否满足选择的(托管账号, 标签, 生效范围)条件下, 如果满足则触发规则的执行动作  
+    3. 时间设置边界值: 小时：0~23；分钟：0~59；天：1~999；时间：00:00~23:59  
+    4. 发送失败无需重试, 记录失败的发送状态  
+    5. 给定sop的有效时间范围,   1. 在计划执行时间内容才会触发,超出时间范围则不生效 格式: YYYY-MM-DD ～ YYYY-MM-DD  
+    6. 标签的匹配规则需要实时判断当下客户的标签状态  
+    7. 有效结束时间如果不填,则表示永久有效  
+]  
+  
+Command("EditNewCustomerSopTaskCommand")[  
+    编辑新客SOP任务  
+    --字段--  
+    sopName - SOP任务名称  
+    botIdList - 托管账号id列表  
+    beginAddTime - 添加客户时间开始时间  
+    endAddTime - 添加客户时间结束时间  
+    includeLabelList - 包含标签列表  
+    excludeLabelList - 排除标签列表  
+    effectiveBeginTime - sop有效开始时间  
+    effectiveEndTime - sop有效结束时间  
+    ruleInfoList - 规则列表  
+    switchFlag - sop开关状态  
+    createBy - 创建人  
+    createTime - 创建时间  
+    --规则--  
+    1. 编辑后, 需要删除原来创建的调度任务重新创建  
+]
+
+Command("DeleteNewCustomerSopTaskCommand")[
+    删除新客SOP任务
+    --字段--
+    sopId - SOP任务id
+    updateBy - 创建人
+    createTime - 创建时间
+    --规则--
+    1. 编辑后, 需要删除原来创建的调度任务重新创建
+]
+  
+Command("DeleteNewCustomerScheduleTaskJobCommand")[  
+    删除新客SOP定时调度任务  
+    --字段--  
+    sopId - SOP任务id  
+    ruleIdList - 规则id列表  
+    --规则--  
+    1. 编辑后, 需要删除原来创建的调度任务  
+]  
+  
+  
+Service("CreateNewCustomerScheduleJobDomainService")[  
+    创建新客定时调度任务领域服务  
+    --字段--  
+    botId - 托管账号id  
+    contactId - 联系人id  
+    addTime - 添加好友时间  
+    currentTime - 当前时间  
+    --问题--  
+    --规则--  
+    1. 查询满足条件的sop1)开启状态, 2)在计划执行时间范围内
+    2. 对符合条件的sop任务, 进行创建规则的调度任务
+]  
+  
+  
+Command("CreateNewCustomerSopScheduleJobCommand")[  
+    创建新客SOP定时调度任务  
+    --字段--  
+    botId - 托管账号id  
+    contactId - 联系人id  
+    sopId - SOP任务id  
+    ruleId - 规则id  
+    scheduleTime - 执行时间  
+    --问题--  
+    1.如果创建失败? 创建成功, 但是调度失败? 重复调度?  
+    --规则--  
+]  
+  
+Service("MatchNewCustomerSopRuleDomainService")[  
+    匹配新客SOP规则领域服务  
+    --字段--  
+    botId - 托管账号id  
+    contactId - 联系人id  
+    sopId - SOP任务id  
+    ruleId - 规则id  
+    --组合--  
+    contactLabelAgg  
+    newCustomerSopAgg  
+    --规则--  
+    1.匹配满足条件的客户 1)包含标签状态, 2)排除标签 3)所属托管账号
+    2.对满足的客户执行设定的规则处理,并保存执行记录
+  
+]  
+  
+Command("ChangeNewCustomerSopSwitchCommand")[  
+    变更新客SOP开关状态  
+    --字段--  
+    sopId - SOP任务id  
+    switchFlag - 开关状态 1: 开启 0: 关闭  
+    --组合--  
+    --规则--  
+]  
+Command("SaveNewCustomerSopContactRuleExecuteRecordCommand")[  
+    保存新客sop联系人规则执行记录  
+    --字段--  
+    sopId - SOP任务id  
+    contactList - 联系人列表  
+    --规则--  
+    1.如果发送时间跟当前时间比较, 小于=10分钟, 则立即执行联系人筛选操作.  
+]  
+  
+Command("SendNewCustomerSopMessageCommand")[  
+    发送新客SOP规则消息  
+    --字段--  
+    sopId - SOP任务id  
+    botId - 托管账号id  
+    contactId - 联系人id  
+    ruleMessageList - 规则消息列表  
+    --组合--  
+    --规则--  
+]  
+  
+Command("DeleteExpiredNewCustomerSopExecuteRecordCommand")[  
+    删除过期新课SOP执行记录  
+    --字段--  
+    deleteRecordBeginTime - 待删除的执行记录开始时间  
+    --规则--  
+    1.执行记录仅仅保留近一年的数据  
+]  
+  
+  
+Command("CreateActivitySopTaskCommand")[  
+    创建活动SOP任务  
+    --字段--  
+    sopName - SOP任务名称  
+    botIdList - 托管账号id列表  
+    beginAddTime - 添加客户时间开始时间  
+    endAddTime - 添加客户时间结束时间  
+    includeLabelList - 包含标签列表  
+    excludeLabelList - 排除标签列表  
+    ruleInfoList - 规则列表  
+    switchFlag - sop开关状态  
+    createBy - 创建人  
+    createTime - 创建时间  
+    --规则--  
+    1. 支持文本、图片、文件、链接、视频  
+    2. 执行规则: 指定时间点, 格式YYYY-MM-DD HH:mm:ss  
+    3. 时间设置边界值: 小时：0~23；分钟：0~59；天：1~999；时间：00:00~23:59  
+    4. 发送失败无需重试, 记录失败的发送状态  
+    5. 若多个托管账号存在同一个客户，则只对最新有聊天的客户发送  
+    6. 规则的发送时间不能早于当前时间, tip:"发送时间不能早于当前时间"  
+]  
+  
+Command("CreateActivitySopRuleScheduleJobCommand")[  
+    创建活动SOP定时调度任务  
+    --字段--  
+    sopId - SOP任务id  
+    ruleId - 规则id  
+    scheduleTime - 执行时间  
+    --规则--  
+    1.若发送时间在10分钟内，立即执行筛选；前端限制时间选择范围。  
+]  
+Command("CreateActivitySopRuleSelectContactSnapshotScheduleJobCommand")[  
+    创建活动SOP规则查询联系人快照定时调度任务  
+    --字段--  
+    sopId - SOP任务id  
+    ruleId - 规则id  
+    scheduleTime - 执行时间  
+    --规则--  
+]  
+  
+Command("ChangeActivitySopSwitchCommand")[  
+    变更活动SOP开关状态  
+    --字段--  
+    sopId - SOP任务id  
+    switchFlag - 开关状态 1: 开启 0: 关闭  
+    --规则--  
+]  
+  
+Service("ActivitySopContactSnapshotService")[  
+    活动sop联系人快照领域服务  
+    --字段--  
+    sopId - SOP任务id  
+    ruleId - 规则id  
+    scheduleTime - 执行时间  
+    --组合--  
+    --规则--  
+    1. 查询出匹配sop的联系人, 创建规则执行记录  
+    2. 若多个托管账号存在同一个客户，则只对最新有聊天的客户发送  
+]  
+  
+Command("SaveActivitySopContactRuleExecuteRecordCommand")[  
+    保存活动sop联系人规则执行记录  
+    --字段--  
+    sopId - SOP任务id  
+    contactList - 联系人列表  
+    --规则--  
+    1.如果发送时间跟当前时间比较, 小于=10分钟, 则立即执行联系人筛选操作.  
+]  
+Service("SendActivitySopRuleMessageService")[  
+    发送活动sop规则消息领域服务  
+    --字段--  
+    sopId - SOP任务id  
+    ruleId - 规则id  
+    scheduleTime - 执行时间  
+    --组合--  
+    --规则--  
+    1. 查询出该sop的规则下的联系人, 进行发送规则消息  
+]  
+  
+Command("SendActivitySopMessageCommand")[  
+    发送活动SOP规则消息  
+    --字段--  
+    sopId - SOP任务id  
+    ruleId - 规则id  
+    contactList - 联系人列表  
+    ruleMessageList - 规则消息列表  
+    --组合--  
+    --规则--  
+]  
+Command("DeleteExpiredActivitySopExecuteRecordCommand")[  
+    删除过期活动SOP执行记录  
+    --字段--  
+    deleteRecordBeginTime - 待删除的执行记录开始时间  
+    --规则--  
+    1.执行记录仅仅保留近一年的数据  
+]  
+  
+/'标签SOP'/  
+Command("CreateLabelSopTaskCommand")[  
+    创建标签SOP任务  
+    --字段--  
+    sopName - SOP任务名称  
+    botIdList - 托管账号id列表  
+    beginAddTime - 添加客户时间开始时间  
+    endAddTime - 添加客户时间结束时间  
+    includeLabelList - 包含标签列表  
+    excludeLabelList - 排除标签列表  
+    ruleInfoList - 规则列表  
+    switchFlag - sop开关状态  
+    createBy - 创建人  
+    createTime - 创建时间  
+    triggerLabelList  
+    triggerType - 标签过滤类型  
+    --规则--  
+    1. 支持文本、图片、文件、链接、视频  
+    2. 执行规则: 指定时间点, 格式YYYY-MM-DD HH:mm:ss  
+    3. 时间设置边界值: 小时：0~23；分钟：0~59；天：1~999；时间：00:00~23:59  
+    4. 发送失败无需重试, 记录失败的发送状态  
+    5. 若多个托管账号存在同一个客户，则只对最新有聊天的客户发送  
+    6. 规则的发送时间不能早于当前时间, tip:"发送时间不能早于当前时间"  
+]  
+Service(TriggerLabelSopDomainService)[  
+    触发标签SOP规则领域服务  
+    --字段--  
+    --规则--  
+    1. 满足在计划执行时间之内, 且是SOP是开启状态, 且命中了触发标签的SOP任务进行创建定时调度任务
+    2. 同一客户同日内仅在首次被打上规则标签时会触发SOP, 后续再满足规则不会重复触发,(判断客户打上的标签是否存在与打标签记录里面, 有则不处理, 否则查询SOP列表依次匹配)  
+]  
+  
+Command(CreateLabelSopScheduleJobCommand)[  
+    创建标签SOP定时调度任务  
+    --字段--  
+    sopId - SOP任务id  
+    ruleId - 规则id  
+    contactId  
+    scheduleTime - 执行时间  
+]  
+  
+Command("ChangeLabelSopSwitchCommand")[  
+    变更标签SOP开关状态  
+    --字段--  
+    sopId - SOP任务id  
+    switchFlag - 开关状态 1: 开启 0: 关闭  
+    --组合--  
+    --规则--  
+]  
+  
+Command(SaveCustomerTriggerLabelSopRecordCommand)[  
+    保存客户触发标签SOP记录  
+    --字段--  
+    sopId - SOP任务id  
+    ruleId - 规则id  
+    contactId - 联系人id  
+    labelId - 标签id  
+    triggerTime - 触发时间  
+    --规则--  
+    1.记录满足触发标签的SOP的客户  
+]  
+  
+Service(MatchLabelSopDomainService)[  
+    匹配标签SOP规则领域服务  
+    --字段--  
+    --规则--  
+    1.对满足设定的[触发标签]的SOP任务创建调度任务  
+    2.当客户打上指定标签后，将触发SOP。(同一客户同日内仅在首次被打上规则标签时会触发SOP,，后续再满足规则不会重复触发)  
+    3.判断客户打上的标签是否存在与打标签记录里面, 有则不处理, 否则查询SOP列表依次匹配  
+]  
+  
+Command("SaveLabelSopContactRuleExecuteRecordCommand")[  
+    保存标签sop联系人规则执行记录  
+    --字段--  
+    sopId - SOP任务id  
+    contactList - 联系人列表  
+    --规则--  
+    1.如果发送时间跟当前时间比较, 小于=10分钟, 则立即执行联系人筛选操作.  
+]  
+  
+  
+Command("SendLabelSopMessageCommand")[  
+    发送标签SOP规则消息  
+    --字段--  
+    sopId - SOP任务id  
+    ruleId - 规则id  
+    contactId - 联系人id  
+    --规则--  
+    1. 判断联系人是否满足当前SOP的客户范围, 满足则发送规则发送消息  
+]  
+  
+  
+Command(DeleteExpiredLabelSopExecuteRecordCommand)[  
+    删除过期标签SOP执行记录  
+    --字段--  
+    deleteRecordBeginTime - 待删除的执行记录开始时间  
+    --规则--  
+    1.执行记录仅仅保留近一年的数据  
+]  
+  
+  
+Command("CreateCyclicSopTaskCommand")[  
+    创建循环SOP任务  
+    --字段--  
+    sopName - SOP任务名称  
+    botIdList - 托管账号id列表  
+    beginAddTime - 添加客户时间开始时间  
+    endAddTime - 添加客户时间结束时间  
+    includeLabelList - 包含标签列表  
+    excludeLabelList - 排除标签列表  
+    ruleInfoList - 规则列表  
+    switchFlag - sop开关状态  
+    createBy - 创建人  
+    createTime - 创建时间  
+    effectiveBeginTime - sop有效开始时间  
+    effectiveEndTime - sop有效结束时间  
+    sendType - 发送类型  
+    --规则--  
+    1. 快速群发: 支持文本、图片、文件、链接、视频 无限群发: 支持文本、图片、文件、链接、小程序、视频、视频号  
+    2. 执行规则: 指定时间点, 格式YYYY-MM-DD HH:mm:ss  
+    5. 若多个托管账号存在同一个客户，则只对最新有聊天的客户发送  
+]  
+  
+Command("CreateCyclicSopRuleScheduleJobCommand")[  
+    创建循环SOP规则调度任务  
+    --字段--  
+    sopId - SOP任务id  
+    ruleId - 规则id  
+    scheduleTime - 执行时间  
+    --规则--  
+]  
+  
+  
+Command("CreateCyclicSopRuleScheduleJobCommand")[  
+    创建循环SOP规则调度任务  
+    --字段--  
+    sopId - SOP任务id  
+    ruleId - 规则id  
+    scheduleTime - 执行时间  
+    --规则--  
+]  
+Command("CreateCyclicSopRuleSelectContactSnapshotScheduleJobCommand")[  
+    创建循环SOP规则查询联系人快照定时调度任务  
+    --字段--  
+    sopId - SOP任务id  
+    ruleId - 规则id  
+    scheduleTime - 执行时间  
+    --规则--  
+    1.执行时间早于调度任务前10分钟执行  
+]  
+  
+  
+Service("CyclicSopContactSnapshotService")[  
+    循环sop联系人快照服务  
+    --字段--  
+    sopId - SOP任务id  
+    ruleId - 规则id  
+    scheduleTime - 执行时间  
+    --组合--  
+    --规则--  
+    1. 查询的sop需要开启状态, 且在计划执行时间范围内  
+    2. 添加好友时间要在指定的sop的添加时间范围内  
+    3. 要符合包含和排除的标签条件  
+    3. 所属的托管账号要在sop的指定范围内  
+    1. 若多个托管账号存在同一个客户，则只对最新有聊天的客户发送  
+]  
+  
+Command("SaveCyclicSopContactRuleExecuteRecordCommand")[  
+    保存循环sop联系人规则执行记录  
+    --字段--  
+    sopId - SOP任务id  
+    ruleId - 规则id  
+    contactList - 联系人列表  
+    --规则--  
+    1.如果发送时间跟当前时间比较, 小于=10分钟, 则立即执行联系人筛选操作.  
+]  
+  
+Service("CyclicSopSendMessageService")[  
+    循环sop发送消息服务  
+    --字段--  
+    --组合--  
+    --规则--  
+    1. 根据sop下的规则, 查询出快照联系人,进行发送消息处理  
+]  
+Command("SendCyclicSopRuleMessageCommand")[  
+    发送循环sop规则消息  
+    --字段--  
+    sopId - SOP任务id  
+    ruleId - 规则id  
+    botId - 托管账号id  
+    contactId - 联系人id  
+    messageList - 消息列表  
+    --规则--  
+]  
+  
+Command("DeleteExpiredCyclicSopExecuteRecordCommand")[  
+    删除过期循环sop执行记录  
+    --字段--  
+    deleteRecordBeginTime - 待删除的执行记录开始时间  
+    --规则--  
+    1.执行记录仅仅保留近一年的数据  
+]  
+  
+Command("CreateScheduleSopTaskCommand")[  
+    创建定时SOP任务  
+    --字段--  
+    sopName - SOP任务名称  
+    selectType - 选择类型, 1:指定 2:筛选  
+    chatRoomIdList - 群聊id列表  
+    botIdList - 托管账号id列表  
+    includeLabelList - 包含标签列表  
+    excludeLabelList - 排除标签列表  
+    ruleInfoList - 规则列表  
+    switchFlag - sop开关状态  
+    createBy - 创建人  
+    createTime - 创建时间  
+    effectiveBeginTime - sop有效开始时间  
+    effectiveEndTime - sop有效结束时间  
+    sendType - 发送类型  
+    --规则--  
+    1. 支持文本、图片、文件、链接、小程序、视频、视频号  
+    2. 需要在执行计划的时间之内才会触发sop规则  
+    3. 如果选择的是指定群聊, 则需要对相同托管账号在同一群聊去重发送  
+    4. 如果选择的是筛选群聊: 需要满足1)标签托管账号的条件 2)若多个托管账号存在同一个客户，则只对最新有聊天的客户发送 3)发送对象为前10分钟计的快照  
+]  
+  
+  
+Command("CreateScheduleSopRuleScheduleJobCommand")[  
+    创建定时SOP规则调度任务  
+    --字段--  
+    sopId - SOP任务id  
+    ruleId - 规则id  
+    scheduleTime - 执行时间  
+    effectiveBeginTime - sop有效开始时间  
+    --规则--  
+    1.定时任务执行的时间 = 行有效开始时间effectiveBeginTime + 规则设定的时间scheduleTime  
+]  
+  
+Command("CreateScheduleSopRuleSelectContactSnapshotScheduleJobCommand")[  
+    创建定时SOP规则查询联系人快照定时调度任务  
+    --字段--  
+    sopId - SOP任务id  
+    ruleId - 规则id  
+    scheduleTime - 执行时间  
+    effectiveBeginTime - sop有效开始时间  
+    --规则--  
+    1.执行时间早于调度任务前10分钟执行  
+    2.定时任务执行的时间 = 执行有效开始时间effectiveBeginTime + 规则设定的时间scheduleTime - 10分钟  
+]  
+  
+Service("ScheduleSopContactSnapshotService")[  
+    定时sop联系人快照服务  
+    --字段--  
+    sopId - SOP任务id  
+    ruleId - 规则id  
+    scheduleTime - 执行时间  
+    --组合--  
+    --规则--  
+    1. 查询的sop需要开启状态, 且在计划执行时间范围内  
+    2. 添加好友时间要在指定的sop的添加时间范围内  
+    3. 要符合包含和排除的标签条件  
+    3. 所属的托管账号要在sop的指定范围内  
+    1. 若多个托管账号存在同一个客户，则只对最新有聊天的客户发送  
+]  
+Command("SaveScheduleSopContactRuleExecuteRecordCommand")[  
+    保存定时sop联系人规则执行记录  
+    --字段--  
+    sopId - SOP任务id  
+    ruleId - 规则id  
+    contactList - 联系人列表  
+    --规则--  
+    1.如果发送时间跟当前时间比较, 小于=10分钟, 则立即执行联系人筛选操作.  
+]  
+  
+Service("MatchScheduleSopDomainService")[  
+    匹配定时sop规则领域服务  
+    --字段--  
+    sopId - SOP任务id  
+    ruleId - 规则id  
+    scheduleTime - 执行时间  
+    --组合--  
+    --规则--  
+    1. 查询的sop需要开启状态, 且在计划执行时间范围内  
+    2. 添加好友时间要在指定的sop的添加时间范围内  
+    3. 要符合包含和排除的标签条件  
+    3. 所属的托管账号要在sop的指定范围内  
+    1. 若多个托管账号存在同一个客户，则只对最新有聊天的客户发送  
+]  
+Command("SendScheduleSopRuleMessageCommand")[  
+    发送定时sop规则消息  
+    --字段--  
+    sopId - SOP任务id  
+    ruleId - 规则id  
+    botId - 托管账号id  
+    contactId - 联系人id  
+    messageList - 消息列表  
+    --规则--  
+]  
+  
+  
+  
+/'[agg]'/  
+  
+Aggregate("NewCustomerSopTaskAgg")[  
+    新客SOP任务  
+    --id--  
+    sopId  
+    --字段--  
+    botIdList - 托管账号id列表  
+    beginAddTime - 添加客户时间开始时间  
+    endAddTime - 添加客户时间结束时间  
+    includeLabelList - 包含标签列表  
+    excludeLabelList - 排除标签列表  
+    effectiveBeginTime - sop有效开始时间  
+    effectiveEndTime - sop有效结束时间  
+    ruleInfoList - 规则详情列表  
+    switchFlag - sop开关状态
+    deleteFlag - 删除标识
+    --方法--  
+]  
+  
+Aggregate(NewCustomerSopRuleExecuteRecordAgg)[  
+    新客SOP规则执行记录  
+    --id--  
+    sopId  
+    --字段--  
+    botIdList - 托管账号id列表  
+    beginAddTime - 添加客户时间开始时间  
+    endAddTime - 添加客户时间结束时间  
+    includeLabelList - 包含标签列表  
+    excludeLabelList - 排除标签列表  
+    effectiveBeginTime - sop有效开始时间  
+    effectiveEndTime - sop有效结束时间  
+    ruleInfoList - 规则详情列表  
+    switchFlag - sop开关状态  
+    sendType - 发送类型  
+]  
+  
+Aggregate("SopJobScheduleAgg")[  
+    SOP任务调度  
+    --id--  
+    scheduleId  
+    --字段--  
+    botId - 托管账号id  
+    contactId - 联系人id  
+    sopId - SOP任务id  
+    ruleId - 规则id  
+    scheduleTime - 执行时间  
+    --方法--  
+]  
+  
+  
+  
+Aggregate("ActivitySopTaskAgg")[  
+    活动SOP任务  
+    --id--  
+    sopId  
+    --字段--  
+    botIdList - 托管账号id列表  
+    beginAddTime - 添加客户时间开始时间  
+    endAddTime - 添加客户时间结束时间  
+    includeLabelList - 包含标签列表  
+    excludeLabelList - 排除标签列表  
+    effectiveBeginTime - sop有效开始时间  
+    effectiveEndTime - sop有效结束时间  
+    ruleInfoList - 规则详情列表  
+    switchFlag - sop开关状态  
+    --方法--  
+]  
+  
+Aggregate(ActivitySopRuleExecuteRecordAgg)[  
+    活动SOP规则执行记录  
+    --id--  
+    sopId  
+    --字段--  
+    botIdList - 托管账号id列表  
+    beginAddTime - 添加客户时间开始时间  
+    endAddTime - 添加客户时间结束时间  
+    includeLabelList - 包含标签列表  
+    excludeLabelList - 排除标签列表  
+    effectiveBeginTime - sop有效开始时间  
+    effectiveEndTime - sop有效结束时间  
+    ruleInfoList - 规则详情列表  
+    switchFlag - sop开关状态  
+    sendType - 发送类型  
+]  
+  
+Aggregate("LabelSopTaskAgg")[  
+    标签SOP任务  
+    --id--  
+    sopId  
+    --字段--  
+    botIdList - 托管账号id列表  
+    beginAddTime - 添加客户时间开始时间  
+    endAddTime - 添加客户时间结束时间  
+    includeLabelList - 包含标签列表  
+    excludeLabelList - 排除标签列表  
+    effectiveBeginTime - sop有效开始时间  
+    effectiveEndTime - sop有效结束时间  
+    ruleInfoList - 规则详情列表  
+    switchFlag - sop开关状态  
+    --方法--  
+]  
+Aggregate(CustomerTriggerLabelSopRecordAgg)[  
+    客户触发标签SOP记录  
+    --字段--  
+    sopId - SOP任务id  
+    contactId - 联系人id  
+    triggerTime - 触发日期 YYYY-MM-DD  
+]  
+Aggregate(CyclicSopTaskAgg)[  
+    循环SOP任务  
+    --id--  
+    sopId  
+    --字段--  
+    botIdList - 托管账号id列表  
+    beginAddTime - 添加客户时间开始时间  
+    endAddTime - 添加客户时间结束时间  
+    includeLabelList - 包含标签列表  
+    excludeLabelList - 排除标签列表  
+    effectiveBeginTime - sop有效开始时间  
+    effectiveEndTime - sop有效结束时间  
+    ruleInfoList - 规则详情列表  
+    switchFlag - sop开关状态  
+    sendType - 发送类型  
+]  
+Aggregate(CyclicSopRuleExecuteRecordAgg)[  
+    循环SOP规则执行记录  
+    --id--  
+    sopId  
+    --字段--  
+    botIdList - 托管账号id列表  
+    beginAddTime - 添加客户时间开始时间  
+    endAddTime - 添加客户时间结束时间  
+    includeLabelList - 包含标签列表  
+    excludeLabelList - 排除标签列表  
+    effectiveBeginTime - sop有效开始时间  
+    effectiveEndTime - sop有效结束时间  
+    ruleInfoList - 规则详情列表  
+    switchFlag - sop开关状态  
+    sendType - 发送类型  
+]  
+  
+  
+Aggregate(ScheduleSopTaskAgg)[  
+    定时SOP任务  
+    --id--  
+    sopId  
+    --字段--  
+    botIdList - 托管账号id列表  
+    beginAddTime - 添加客户时间开始时间  
+    endAddTime - 添加客户时间结束时间  
+    includeLabelList - 包含标签列表  
+    excludeLabelList - 排除标签列表  
+    effectiveBeginTime - sop有效开始时间  
+    effectiveEndTime - sop有效结束时间  
+    ruleInfoList - 规则详情列表  
+    switchFlag - sop开关状态  
+    sendType - 发送类型  
+    --规则--  
+    1.  
+]  
+Aggregate(ScheduleSopRuleExecuteRecordAgg)[  
+    定时SOP规则执行记录  
+    --id--  
+    sopId  
+    --字段--  
+    botIdList - 托管账号id列表  
+    beginAddTime - 添加客户时间开始时间  
+    endAddTime - 添加客户时间结束时间  
+    includeLabelList - 包含标签列表  
+    excludeLabelList - 排除标签列表  
+    effectiveBeginTime - sop有效开始时间  
+    effectiveEndTime - sop有效结束时间  
+    ruleInfoList - 规则详情列表  
+    switchFlag - sop开关状态  
+    sendType - 发送类型  
+]  
+  
+Aggregate("ContactLabelAgg")[  
+    联系人标签  
+    --id--  
+    sopId  
+    --字段--  
+  
+    --方法--  
+]  
+  
+  
+  
+  
+/'[event]'/  
+  
+DomainEvent("ContactAddedBotEvent")[  
+    联系人添加托管账号  
+    --字段--  
+    botId - 托管账号id  
+    contactId - 联系人id  
+    addTime - 添加好友时间  
+]  
+  
+DomainEvent("BotAddedContactEvent")[  
+    托管账号添加联系人  
+    --字段--  
+    botId - 托管账号id  
+    contactId - 联系人id  
+    addTime - 添加好友时间  
+]  
+  
+DomainEvent("ContactMakeLabelSuccessEvent")[  
+    联系人打标签成功  
+    --字段--  
+    botId - 托管账号id  
+    contactId - 联系人id  
+    labelId - 标签id  
+]  
+  
+DomainEvent("NewCustomerSopCreatedEvent")[  
+    新客sop任务创建成功  
+    --字段--  
+    sopName  
+    botIdList  
+    switchFlag  
+    effectiveBeginTime - sop有效开始时间  
+    effectiveEndTime - sop有效结束时间  
+    createBy  
+    createTime  
+]  
+DomainEvent("EditNewCustomerSopTaskSuccessEvent")[  
+    新客sop任务编辑成功  
+    --字段--  
+    sopName  
+    botIdList  
+    switchFlag  
+    effectiveBeginTime - sop有效开始时间  
+    effectiveEndTime - sop有效结束时间  
+    createBy  
+    createTime  
+]  
+DomainEvent("SaveNewCustomerSopExecuteRecordSuccessEvent")[  
+    保存新客SOP执行记录成功  
+    --字段--  
+    sopId - SOP任务id  
+    botId - 托管账号id  
+    contactId - 联系人id  
+    ruleMessageList - 规则消息列表  
+  
+]  
+DomainEvent("DeleteNewCustomerSopTaskScheduleJobSuccessEvent")[  
+    删除新客SOP调度任务成功  
+    --字段--  
+    sopName  
+    botIdList  
+    switchFlag  
+    effectiveBeginTime - sop有效开始时间  
+    effectiveEndTime - sop有效结束时间  
+    createBy  
+    createTime  
+]  
+  
+DomainEvent("CreateSopScheduleJobSuccessEvent")[  
+    sop调度任务创建成功  
+    --字段--  
+    sopId - SOP任务id  
+    botId - 托管账号id  
+    contactId - 联系人id  
+    ruleMessageList - 规则消息列表  
+  
+]  
+  
+DomainEvent("NewCustomerSwitchFlagChangedEvent")[  
+    新客sop状态已变更  
+    --字段--  
+    sopId  
+    switchFlag  
+]  
+DomainEvent("ActivitySopCreatedEvent")[  
+    活动sop任务创建成功  
+    --字段--  
+    sopId  
+]  
+  
+  
+DomainEvent("SaveActivitySopExecuteRecordSuccessEvent")[  
+    保存活动和SOP执行记录成功  
+    --字段--  
+    sopId - SOP任务id  
+    botId - 托管账号id  
+    contactId - 联系人id  
+    ruleMessageList - 规则消息列表  
+  
+]  
+DomainEvent(SaveCustomerTriggerLabelSopRecordSuccessEvent)[  
+    保存客户触发标签SOP记录成功  
+    --字段--  
+    sopId - SOP任务id  
+    ruleId - 规则id  
+    contactId - 联系人id  
+    labelId - 标签id  
+    triggerTime - 触发时间  
+]  
+DomainEvent(SaveLabelSopContactRuleExecuteRecordSuccessEvent)[  
+    保存标签SOP执行记录成功  
+    --字段--  
+    sopId - SOP任务id  
+    ruleId - 规则id  
+    contactId - 联系人id  
+    labelId - 标签id  
+    triggerTime - 触发时间  
+]  
+  
+DomainEvent(CyclicSopCreatedEvent)[  
+    循环Sop任务创建成功  
+    --字段--  
+    sopId - SOP任务id  
+    ruleScheduleInfoList - 规则调度详情列表  
+]  
+  
+  
+DomainEvent("AssignGroupScheduleSopCreatedEvent")[  
+    指定群聊定时sop任务创建成功  
+    --字段--  
+    sopId  
+    effectiveBeginTime - sop有效开始时间  
+]  
+  
+DomainEvent("SelectGroupScheduleSopCreatedEvent")[  
+    筛选群聊定时sop任务创建成功  
+    --字段--  
+    sopId  
+    effectiveBeginTime - sop有效开始时间  
+]  
+  
+  
+  
+actor 前端 as Web  
+System("XxlJobSysTem")[  
+    xxlJob调度系统  
+]  
+System("Job")[  
+    Job系统  
+]  
+  
+  
+  
+ReadModel("NewCustomerSopListReadModel")[  
+    新客sop列表rw  
+    --字段--  
+    sopId  
+    sopName  
+    botIdList  
+    switchFlag  
+    effectiveBeginTime - sop有效开始时间  
+    effectiveEndTime - sop有效结束时间  
+    createBy  
+    createTime  
+  
+]  
+  
+ReadModel("NewCustomerRuleExecuteRecordReadModel")[  
+    新客sop规则执行记录rw  
+    --id--  
+    sopId  
+    ruleId
+    --字段--
+    ruleName - 规则名称
+    ruleType - 规则类型 1-[]小时[]分钟 2-第[]天[]点
+    ruleParam - 规则参数
+    botId - 托管账号id
+    contactId - 联系人id
+    executeTime - 执行事件
+    executeStatus - 执行状态
+    errorMessage - 执行失败错误msg
+    --规则--  
+    1. 只支持查询一年内的记录  
+]  
+  
+  
+Web -down-> CreateNewCustomerSopTaskCommand  
+Web -down-> EditNewCustomerSopTaskCommand  
+Web -down-> ChangeNewCustomerSopSwitchCommand  
+Web -down-> CreateActivitySopTaskCommand  
+Web -down-> ChangeActivitySopSwitchCommand  
+Web -down-> CreateLabelSopTaskCommand  
+Web -down-> ChangeLabelSopSwitchCommand  
+Web -down-> CreateCyclicSopTaskCommand  
+Web -down-> CreateScheduleSopTaskCommand  
+  
+  
+Job -down-> DeleteExpiredNewCustomerSopExecuteRecordCommand  
+Job -down-> DeleteExpiredActivitySopExecuteRecordCommand  
+Job -down-> DeleteExpiredLabelSopExecuteRecordCommand  
+Job -down-> DeleteExpiredCyclicSopExecuteRecordCommand  
+  
+  
+  
+  
+CreateNewCustomerSopTaskCommand -down-> NewCustomerSopTaskAgg  
+ChangeNewCustomerSopSwitchCommand -down-> NewCustomerSopTaskAgg  
+NewCustomerSopTaskAgg -down-> NewCustomerSopCreatedEvent  
+NewCustomerSopTaskAgg -down-> NewCustomerSwitchFlagChangedEvent  
+EditNewCustomerSopTaskCommand -down-> NewCustomerSopTaskAgg  
+NewCustomerSopTaskAgg -down-> EditNewCustomerSopTaskSuccessEvent  
+EditNewCustomerSopTaskSuccessEvent -down-> DeleteNewCustomerScheduleTaskJobCommand  
+DeleteNewCustomerScheduleTaskJobCommand -down-> NewCustomerSopTaskAgg  
+NewCustomerSopTaskAgg -down-> DeleteNewCustomerSopTaskScheduleJobSuccessEvent  
+  
+ContactAddedBotEvent -down-> CreateNewCustomerScheduleJobDomainService  
+BotAddedContactEvent -down-> CreateNewCustomerScheduleJobDomainService  
+CreateNewCustomerScheduleJobDomainService -down-> NewCustomerSopTaskAgg  
+CreateNewCustomerScheduleJobDomainService -down-> CreateNewCustomerSopScheduleJobCommand  
+CreateNewCustomerSopScheduleJobCommand -down-> SopJobScheduleAgg  
+SopJobScheduleAgg -down-> CreateSopScheduleJobSuccessEvent  
+  
+XxlJobSysTem -down-> MatchNewCustomerSopRuleDomainService  
+MatchNewCustomerSopRuleDomainService -down-> ContactLabelAgg  
+MatchNewCustomerSopRuleDomainService -down-> NewCustomerSopTaskAgg  
+MatchNewCustomerSopRuleDomainService -down-> SaveNewCustomerSopContactRuleExecuteRecordCommand  
+SaveNewCustomerSopContactRuleExecuteRecordCommand -down-> NewCustomerSopRuleExecuteRecordAgg  
+NewCustomerSopRuleExecuteRecordAgg -down-> SaveNewCustomerSopExecuteRecordSuccessEvent  
+SaveNewCustomerSopExecuteRecordSuccessEvent -down-> SendNewCustomerSopMessageCommand  
+  
+  
+  
+CreateActivitySopTaskCommand -down-> ActivitySopTaskAgg  
+ChangeActivitySopSwitchCommand -down-> ActivitySopTaskAgg  
+ActivitySopTaskAgg -down-> ActivitySopCreatedEvent  
+ActivitySopCreatedEvent -down-> CreateActivitySopRuleScheduleJobCommand  
+ActivitySopCreatedEvent -down-> CreateActivitySopRuleSelectContactSnapshotScheduleJobCommand  
+CreateActivitySopRuleScheduleJobCommand -down-> SopJobScheduleAgg  
+CreateActivitySopRuleSelectContactSnapshotScheduleJobCommand -down-> SopJobScheduleAgg  
+  
+XxlJobSysTem -down-> ActivitySopContactSnapshotService  
+XxlJobSysTem -down-> SendActivitySopRuleMessageService  
+ActivitySopContactSnapshotService -down-> ActivitySopTaskAgg  
+ActivitySopContactSnapshotService -down-> SaveActivitySopContactRuleExecuteRecordCommand  
+SaveActivitySopContactRuleExecuteRecordCommand -down-> ActivitySopRuleExecuteRecordAgg  
+ActivitySopRuleExecuteRecordAgg -down-> SaveActivitySopExecuteRecordSuccessEvent  
+SendActivitySopRuleMessageService -down-> ActivitySopRuleExecuteRecordAgg  
+SendActivitySopRuleMessageService -down-> SendActivitySopMessageCommand  
+  
+  
+ContactMakeLabelSuccessEvent -down-> TriggerLabelSopDomainService  
+TriggerLabelSopDomainService -down-> LabelSopTaskAgg  
+TriggerLabelSopDomainService -down-> CustomerTriggerLabelSopRecordAgg  
+TriggerLabelSopDomainService -down-> CreateLabelSopScheduleJobCommand  
+TriggerLabelSopDomainService -down-> SaveCustomerTriggerLabelSopRecordCommand  
+SaveCustomerTriggerLabelSopRecordCommand -down-> SaveCustomerTriggerLabelSopRecordSuccessEvent  
+SaveCustomerTriggerLabelSopRecordSuccessEvent -down-> CreateLabelSopScheduleJobCommand  
+CreateLabelSopScheduleJobCommand -down-> SopJobScheduleAgg  
+XxlJobSysTem -down-> MatchLabelSopDomainService  
+MatchLabelSopDomainService -down-> LabelSopTaskAgg  
+MatchLabelSopDomainService -down-> SaveLabelSopContactRuleExecuteRecordCommand  
+SaveLabelSopContactRuleExecuteRecordCommand -down-> SaveLabelSopContactRuleExecuteRecordSuccessEvent  
+SaveLabelSopContactRuleExecuteRecordSuccessEvent -down-> SendLabelSopMessageCommand  
+  
+  
+XxlJobSysTem -down-> CyclicSopContactSnapshotService  
+CyclicSopContactSnapshotService -down-> CyclicSopTaskAgg  
+CyclicSopContactSnapshotService -down-> SaveCyclicSopContactRuleExecuteRecordCommand  
+XxlJobSysTem -down-> CyclicSopSendMessageService  
+CyclicSopSendMessageService -down-> CyclicSopRuleExecuteRecordAgg  
+CyclicSopSendMessageService -down-> SendCyclicSopRuleMessageCommand  
+  
+SaveCyclicSopContactRuleExecuteRecordCommand -down-> CyclicSopRuleExecuteRecordAgg  
+CreateCyclicSopTaskCommand -down-> CyclicSopCreatedEvent  
+CyclicSopCreatedEvent -down-> CreateCyclicSopRuleScheduleJobCommand  
+CyclicSopCreatedEvent -down-> CreateCyclicSopRuleSelectContactSnapshotScheduleJobCommand  
+CreateCyclicSopRuleScheduleJobCommand -down-> SopJobScheduleAgg  
+CreateCyclicSopRuleSelectContactSnapshotScheduleJobCommand -down-> SopJobScheduleAgg  
+  
+  
+XxlJobSysTem -down-> ScheduleSopContactSnapshotService  
+ScheduleSopContactSnapshotService -down-> ScheduleSopTaskAgg  
+ScheduleSopContactSnapshotService -down-> SaveScheduleSopContactRuleExecuteRecordCommand  
+SaveScheduleSopContactRuleExecuteRecordCommand -down-> ScheduleSopRuleExecuteRecordAgg  
+XxlJobSysTem -down-> MatchScheduleSopDomainService  
+MatchScheduleSopDomainService -down-> ScheduleSopRuleExecuteRecordAgg  
+MatchScheduleSopDomainService -down-> SendScheduleSopRuleMessageCommand  
+  
+CreateScheduleSopTaskCommand -down-> ScheduleSopTaskAgg  
+ScheduleSopTaskAgg -down-> AssignGroupScheduleSopCreatedEvent  
+ScheduleSopTaskAgg -down-> SelectGroupScheduleSopCreatedEvent  
+SelectGroupScheduleSopCreatedEvent -down-> CreateScheduleSopRuleScheduleJobCommand  
+SelectGroupScheduleSopCreatedEvent -down-> CreateScheduleSopRuleSelectContactSnapshotScheduleJobCommand  
+AssignGroupScheduleSopCreatedEvent -down-> SaveScheduleSopContactRuleExecuteRecordCommand  
+AssignGroupScheduleSopCreatedEvent -down-> CreateScheduleSopRuleScheduleJobCommand  
+CreateScheduleSopRuleScheduleJobCommand -down-> SopJobScheduleAgg  
+CreateScheduleSopRuleSelectContactSnapshotScheduleJobCommand -down-> SopJobScheduleAgg  
+  
+  
+  
+@enduml
