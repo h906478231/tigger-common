@@ -1,0 +1,136 @@
+# mybatis-plus
+mybatis-plus:
+  config-location:
+  type-aliases-package: cn.tigger.wechatbatch.core.**.domain
+    # 打开日志调试
+    #  configuration:
+    #    log-impl:
+    #      org.apache.ibatis.logging.stdout.StdOutImpl
+
+
+
+# 线程池配置
+custom:
+  thread:
+    common:
+      corePoolSize: ${THREAD_COMMON_CORE_POOL_SIZE:50}
+      maxPoolSize: ${THREAD_COMMON_MAX_POOL_SIZE:100}
+      queueCapacity: ${THREAD_COMMON_QUEUE_CAPACITY:100}
+      keepAliveSecond: ${THREAD_COMMON_KEEP_ALIVE_SECOND:600}
+    eim:
+      corePoolSize: ${THREAD_EIM_CORE_POOL_SIZE:50}
+      maxPoolSize: ${THREAD_EIM_MAX_POOL_SIZE:100}
+      queueCapacity: ${THREAD_EIM_QUEUE_CAPACITY:100}
+      keepAliveSecond: ${THREAD_EIM_KEEP_ALIVE_SECOND:600}
+    order:
+      corePoolSize: ${THREAD_ORDER_CORE_POOL_SIZE:50}
+      maxPoolSize: ${THREAD_ORDER_MAX_POOL_SIZE:100}
+      queueCapacity: ${THREAD_ORDER_QUEUE_CAPACITY:100}
+      keepAliveSecond: ${THREAD_ORDER_KEEP_ALIVE_SECOND:600}
+
+# 日志配置
+logging:
+  level:
+    cn.tigger: ${SYS_LOG_LEVEL:info}
+    org.springframework: ${ORG_SPRING_FRAMEWORK_LOG_LEVEL:info}
+    com.zaxxer.hikari: ${SYS_LOG_LEVEL:INFO}
+  file:
+    name: /boot.log
+    path: ./log
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: prometheus  # 打开 Prometheus 的 Web 访问 Path
+  metrics:
+    # 下面选项建议打开，以监控 http 请求的 P99/P95 等，具体的时间分布可以根据实际情况设置
+    distribution:
+      sla:
+        http:
+          server:
+            requests: 1ms,5ms,10ms,50ms,100ms,200ms,500ms,1s,5s
+    # 在 Prometheus 中添加特别的 Labels
+    tags:
+      # 必须加上对应的应用名，因为需要以应用的维度来查看对应的监控
+      application: ${spring.application.name}
+
+
+
+
+
+server:
+  port: ${SERVER_PORT:8081}
+
+
+## xxl定时任务
+xxl:
+  job:
+    # 该token要与调度中心一致,可以使用默认
+    accessToken: ${TICKET_SYSTEM_XXL_JOB_TOKEN:default_token}
+    admin:
+      # 调度中心ip和端口
+      addresses: http://${TICKET_SYSTEM_JOB_ADMIN_HOST:127.0.0.1}:${TICKET_SYSTEM_JOB_ADMIN_PORT:8080}/ticket-system-xxl-job
+    executor:
+      # 执行器appname
+      appname: ${TICKET_SYSTEM_EXECUTOR_APPNAME:tigger}
+      # 执行器回调端口
+      port: ${TICKET_SYSTEM_EXECUTOR_PORT:8888}
+      # 日志存储位置
+      logpath: ${TICKET_SYSTEM_EXECUTOR_LOGPATH:/data/applogs/xxl-job/jobhandler}
+      # 日志保留时间
+      logretentiondays: 30
+
+#elasticjob:
+#  dump:
+#    enabled: false
+#  regCenter:
+#    serverLists: 172.16.40.202:2181
+#    namespace: dev
+#  jobs:
+#    migrateUserJob:
+#      elasticJobClass: cn.tigger.batchjob.core.dataaudit.biz.order.job.MigrateUserJob
+#      cron: 0 * * * * ?
+#      shardingTotalCount: 2
+#      shardingItemParameters: 0=0@5,1=5@20
+
+spring:
+  application:
+    prefix: wechat_batch
+    name: wechat-batch
+  # spring batch
+  batch:
+    table-prefix: batch_
+    job:
+      # 自动执行得任务名称
+      names: redisMessageTransferJob
+      #      names: ticketSystemJob
+#      names: checkOrderJob
+      # 是否启动自动开启任务标识, 详情查看 link org.springframework.boot.autoconfigure.batch.JobLauncherApplicationRunner
+      enabled: ${SPRING_BATCH_AUTO_FLAG:false}
+  elasticsearch:
+    rest:
+      # 如果是集群，用逗号隔开
+      uris: ${ELASTIC_SEARCH_URIS:192.168.8.93:30444}
+      username: ${ELASTIC_SEARCH_USERNAME:elastic}
+      password: ${ELASTIC_SEARCH_PASSWORD:lianluoyi}
+  sharding-sphere:
+    datasource:
+      names: master
+      master:
+        type: com.alibaba.druid.pool.DruidDataSource
+        driver-class-name: com.mysql.cj.jdbc.Driver
+        url: jdbc:mysql://${WE_CHAT_BATCH_MYSQL_HOST:42.193.146.70}:${WE_CHAT_BATCH_MYSQL_PORT:3306}/${WE_CHAT_BATCH_MYSQL_DB_NAME:tigger}?useUnicode=true&characterEncoding=utf8&autoReconnect=true&rewriteBatchedStatements=TRUE&useSSL=false&allowMultiQueries=true&zeroDateTimeBehavior=convertToNull
+        username: ${WE_CHAT_BATCH_MYSQL_USERNAME:root}
+        password: ${WE_CHAT_BATCH_MYSQL_PASSWORD:XMLLYsupersecret!!}
+  redis:
+    read:
+      host-name: ${WE_CHAT_BATCH_REDIS_READ_SERVICE_HOST:192.168.8.93}
+      port: ${WE_CHAT_BATCH_REDIS_READ_SERVICE_PORT:31103}
+      password: ${WE_CHAT_BATCH_REDIS_READ_SERVICE_PASSWORD:sbdCKET22}
+      database: ${WE_CHAT_BATCH_REDIS_READ_SERVICE_DATABASE:0}
+    write:
+      host-name: ${WE_CHAT_BATCH_REDIS_WRITE_SERVICE_HOST:192.168.8.93}
+      port: ${WE_CHAT_BATCH_REDIS_WRITE_SERVICE_PORT:31103}
+      password: ${WE_CHAT_BATCH_REDIS_WRITE_SERVICE_PASSWORD:sbdCKET22}
+      database: ${WE_CHAT_BATCH_REDIS_WRITE_SERVICE_DATABASE:1}
