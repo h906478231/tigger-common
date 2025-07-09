@@ -37,7 +37,7 @@
         <dependencies>
             <dependency>
                 <groupId>cn.tigger</groupId>
-                <artifactId>websocket-bom</artifactId>
+                <artifactId>bom-parent</artifactId>
                 <version>1.0.0</version>
                 <scope>import</scope>
                 <type>pom</type>
