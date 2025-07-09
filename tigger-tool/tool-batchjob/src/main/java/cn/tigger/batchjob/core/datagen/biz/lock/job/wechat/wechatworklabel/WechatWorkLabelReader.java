@@ -89,7 +89,7 @@ public class WechatWorkLabelReader implements GenDataItemReader<WechatWorkLabelW
             do {
 
                 int uinIndex = RandomUtil.randomInt(1, context.getUinSize() + 1);
-                int contactIndex = RandomUtil.randomInt(1, context.getPerUinContactSize() + 1);
+                int contactIndex = RandomUtil.randomInt(1, context.getPerUinExternalContactSize() + 1);
                 addFlag = uinUserNameSet.add(String.valueOf(uinIndex).concat("_").concat(String.valueOf(contactIndex)));
 
                 // 不存在才添加关系

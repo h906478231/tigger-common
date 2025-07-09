@@ -1,10 +1,10 @@
-package cn.tigger.batchjob.core.datagen.biz.lock.domain;
+package cn.tigger.batchjob.core.datagen.biz.lock.domain.wechatuser;
 
+import cn.tigger.batchjob.core.datagen.biz.lock.domain.LockModel;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.*;
 
 import java.io.Serializable;
-import java.util.Date;
 
 /**
  *
@@ -45,10 +45,6 @@ public class WechatUser implements Serializable, LockModel {
      */
     private String headImgUrl;
 
-    /**
-     * 登录状态 1是在线，0是离线
-     */
-    private Integer status = 1;
 
     /**
      * 账号类型
@@ -59,8 +55,18 @@ public class WechatUser implements Serializable, LockModel {
      * 归属哪个帐号
      */
     private Integer adminUserId;
+
+    /**
+     * 登录状态 1是在线，0是离线
+     */
+    private Integer status = 1;
+
+    private String serverId;
+    private String childId;
+    private String mqServerId;
     /**
      * 公司id
      */
     private String corpId;
+    private Integer accountType;
 }

@@ -72,7 +72,7 @@ public class GroupTaskReader implements GenDataItemReader<GroupTaskWrapper, Lock
         List<GroupMessageTaskDetail> details = new ArrayList<>();
         // 每个群发企微号发送的联系人数量,也就是详情的数量
         int perGroupTaskUinContactSize = context.getPerGroupTaskUinContactSize();
-        Integer perUinContactSize = context.getPerUinContactSize();
+        Integer perUinContactSize = context.getPerUinExternalContactSize();
 
         // 企微号的详情数据处理
         for (String uin : uinList) {

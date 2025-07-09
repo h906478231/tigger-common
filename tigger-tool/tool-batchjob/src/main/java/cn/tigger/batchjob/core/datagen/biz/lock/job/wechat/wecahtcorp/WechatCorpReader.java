@@ -46,15 +46,16 @@ public class WechatCorpReader implements GenDataItemReader<WechatCorp, LockConte
     }
 
     private String getCorpFullName(int currId) {
-        return "corpFullName_" + currId;
+        return "企业全名" + currId;
     }
 
     private String getCorpName(int currId) {
-        return "corpName_" + currId;
+        return "企业" + currId;
     }
 
     public static String getCorpId(int currId) {
-        return "corp_" + currId;
+//        return "corp_" + currId;
+        return String.valueOf(currId);
     }
 
 

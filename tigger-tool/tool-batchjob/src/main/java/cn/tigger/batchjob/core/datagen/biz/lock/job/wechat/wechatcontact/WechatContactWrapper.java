@@ -17,6 +17,8 @@ import java.util.List;
 @AllArgsConstructor
 public class WechatContactWrapper {
 
+    private Integer corpIndex;
+    private Integer userIndex;
     /**
      * 联系人列表
      */

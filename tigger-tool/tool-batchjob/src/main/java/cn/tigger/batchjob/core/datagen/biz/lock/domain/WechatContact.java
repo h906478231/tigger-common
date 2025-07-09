@@ -25,6 +25,10 @@ public class WechatContact {
     private String nickName;
     // 头像
     private String headImgUrl;
+    /**
+     * 备注
+     */
+    private String remarkName;
 
 
     // 账号类型
@@ -48,6 +52,7 @@ public class WechatContact {
      * 是否是外部联系人 1外部 2内部 0-未知
      */
     private Integer isOutContact = 1;
+    private Integer isCustomer = 1;
 
     /**
      * 添加好友来源
@@ -58,5 +63,6 @@ public class WechatContact {
      * 联系人外部id
      */
     private String externalUserId = "";
+    private Boolean roomFlag = false;
 
 }

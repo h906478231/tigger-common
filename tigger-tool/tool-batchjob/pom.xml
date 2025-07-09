@@ -25,6 +25,11 @@
             <artifactId>batch-job-spring-boot-starter</artifactId>
             <version>1.0-SNAPSHOT</version>
         </dependency>
+        <dependency>
+            <groupId>org.jsoup</groupId>
+            <artifactId>jsoup</artifactId>
+            <version>1.16.1</version>
+        </dependency>
         <!--elasticjob-->
 <!--        <dependency>-->
 <!--            <groupId>org.apache.shardingsphere.elasticjob</groupId>-->
@@ -90,6 +95,11 @@
         <dependency>
             <groupId>cn.tigger</groupId>
             <artifactId>tigger-elasticsearch-api</artifactId>
+            <version>1.0.0</version>
+        </dependency>
+        <dependency>
+            <groupId>cn.tigger</groupId>
+            <artifactId>tigger-redis-api</artifactId>
             <version>1.0.0</version>
         </dependency>
     </dependencies>

@@ -34,6 +34,7 @@ public class WechatContactDataSaveExecute implements DataSaveExecute<List<Wechat
     public void save(List<WechatContactWrapper> wechatContactWrappers) {
         List<WechatContact> batchList = new ArrayList<>();
         for (WechatContactWrapper wechatContactWrapper : wechatContactWrappers) {
+            log.info("WechatContactDataSaveExecute corpIndex: {}, userIndex: {}, dataSize: {}",  wechatContactWrapper.getCorpIndex(), wechatContactWrapper.getUserIndex(), wechatContactWrapper.getContactList().size());
             batchList.addAll(wechatContactWrapper.getContactList());
         }
 
@@ -56,7 +57,6 @@ public class WechatContactDataSaveExecute implements DataSaveExecute<List<Wechat
         } catch (InterruptedException e) {
             throw new RuntimeException(e);
         }
-        log.info("WechatContactDataSaveExecute over");
     }
 
     @Override

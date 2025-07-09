@@ -98,7 +98,32 @@
             #{item.corpId})
         </foreach>
     </insert>
-
+    <insert id="batchWechatUserExtend">
+        INSERT IGNORE INTO wechat_user_extend (
+        uin,
+        Is_Auto_Reply,
+        Is_Auto_AddNew,
+        Is_Auto_Lable,
+        Is_Auto_Answer,
+        max_limit,
+        Login_User_Name,
+        add_time,
+        enable_auto_add
+        ) VALUES
+        <foreach collection="list" item="item" separator=",">
+            (
+            #{item.uin},
+            #{item.isAutoReply},
+            #{item.isAutoAddNew},
+            #{item.isAutoLable},
+            #{item.isAutoAnswer},
+            #{item.maxLimit},
+            #{item.loginUserName},
+            #{item.addTime},
+            #{item.enableAutoAdd}
+            )
+        </foreach>
+    </insert>
     <update id="initWechatContactTable">
         DROP TABLE IF EXISTS `wechat_contact`;
         CREATE TABLE `wechat_contact`
@@ -158,13 +183,16 @@
         User_Name,
         Nick_Name,
         Head_Img_Url,
+        Remark_Name,
         Is_Delete,
         Wechat_User_Name,
         Contact_Flag,
         wechat_user_uin,
         corp_id,
         is_out_contact,
-        external_user_id
+        is_customer,
+        external_user_id,
+        room_flag
         )
         values
         <foreach collection="list" item="item" separator=",">
@@ -174,13 +202,16 @@
             #{item.userName},
             #{item.nickName},
             #{item.headImgUrl},
+            #{item.remarkName},
             #{item.isDelete},
             #{item.wechatUserName},
             #{item.contactFlag},
             #{item.wechatUserUin},
             #{item.corpId},
             #{item.isOutContact},
-            #{item.externalUserId}
+            #{item.isCustomer},
+            #{item.externalUserId},
+            #{item.roomFlag}
             )
         </foreach>
     </insert>
@@ -386,5 +417,6 @@
             )
         </foreach>
     </insert>
+
 
 </mapper>
