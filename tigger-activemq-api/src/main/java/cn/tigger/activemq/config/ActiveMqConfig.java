@@ -15,8 +15,11 @@ import org.springframework.context.annotation.Primary;
 import org.springframework.jms.config.DefaultJmsListenerContainerFactory;
 import org.springframework.jms.core.JmsTemplate;
 import org.springframework.jms.support.destination.DestinationResolver;
+import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 
+import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.ThreadPoolExecutor;
+import java.util.concurrent.TimeUnit;
 
 /**
  * @author limeizi
@@ -152,7 +155,7 @@ public class ActiveMqConfig {
      * @return DefaultJmsListenerContainerFactory
      */
     @Bean(name = "internalJmsQueueListener")
-    public DefaultJmsListenerContainerFactory jmsQueueListener(@Qualifier("internalConsumerPooledFactory") PooledConnectionFactory internalConsumerPooledFactory) {
+    public DefaultJmsListenerContainerFactory jmsQueueListener(@Qualifier("internalConsumerPooledFactory") PooledConnectionFactory internalConsumerPooledFactory, @Qualifier("customThreadPoolExecutor") ThreadPoolExecutor executor) {
         DefaultJmsListenerContainerFactory factory = new DefaultJmsListenerContainerFactory();
         factory.setConnectionFactory(internalConsumerPooledFactory);
         //sessionTransacted 关闭事务提高消费者的性能，生产者开启事务提高性能
@@ -160,7 +163,7 @@ public class ActiveMqConfig {
         //设置ACK为自动确认
         factory.setSessionAcknowledgeMode(JmsProperties.AcknowledgeMode.CLIENT.getMode());
         //设置消费者数量
-        factory.setConcurrency("40");
+        factory.setTaskExecutor(executor);
         factory.setAutoStartup(true);
 //        if (suffix == null) {
 //            suffix = Strings.EMPTY;
@@ -172,6 +175,16 @@ public class ActiveMqConfig {
         factory.setErrorHandler(t -> log.warn("内部通信消息队列异常:{}", ExceptionUtils.getStackTrace(t)));
         factory.setDestinationResolver(destinationResolver);
         return factory;
+    }
+
+    @Bean
+    public ThreadPoolTaskExecutor customThreadPoolExecutor() {
+        ThreadPoolTaskExecutor taskExecutor = new ThreadPoolTaskExecutor();
+        taskExecutor.setCorePoolSize(1);
+        taskExecutor.setMaxPoolSize(1);
+        taskExecutor.setQueueCapacity(10000);
+        taskExecutor.initialize();
+        return taskExecutor;
     }
 
 }

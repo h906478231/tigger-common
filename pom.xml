@@ -5,11 +5,11 @@
     <modelVersion>4.0.0</modelVersion>
 
     <groupId>cn.tigger</groupId>
-    <artifactId>tigger-dependencies</artifactId>
+    <artifactId>tigger-parent</artifactId>
     <version>1.0.0</version>
     <packaging>pom</packaging>
 
-    <name>tigger-dependencies</name>
+    <name>tigger-parent</name>
     <description>Tigger Dependencies</description>
 
 
@@ -41,7 +41,6 @@
         <module>tigger-activemq-api</module>
         <module>tigger-websocket-api</module>
         <module>tigger-rocketmq-api</module>
-        <module>tigger-tool</module>
     </modules>
 
 </project>

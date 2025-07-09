@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>cn.tigger</groupId>
+    <artifactId>bom-parent</artifactId>
+    <version>1.0.0</version>
+    <packaging>pom</packaging>
+    
+    <name>bom-parent</name>
+
+    <properties>
+        <maven.compiler.source>8</maven.compiler.source>
+        <maven.compiler.target>8</maven.compiler.target>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    </properties>
+
+    <modules>
+        <module>base-bom</module>
+        <module>elasticsearch-bom</module>
+        <module>redis-bom</module>
+        <module>activemq-bom</module>
+        <module>websocket-bom</module>
+    </modules>
+
+    <!-- 父POM只负责模块聚合，不应该引入子BOM的依赖管理，避免循环依赖 -->
+
+    <build>
+        <plugins>
+            <!-- Maven Compiler Plugin -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>3.8.1</version>
+                <configuration>
+                    <source>8</source>
+                    <target>8</target>
+                    <encoding>UTF-8</encoding>
+                </configuration>
+            </plugin>
+            
+            <!-- Maven Source Plugin - 生成源码包 -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-source-plugin</artifactId>
+                <version>3.2.1</version>
+                <executions>
+                    <execution>
+                        <id>attach-sources</id>
+                        <goals>
+                            <goal>jar-no-fork</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+            
+            <!-- Maven Deploy Plugin -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-deploy-plugin</artifactId>
+                <version>2.8.2</version>
+            </plugin>
+            
+            <!-- Maven Install Plugin -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-install-plugin</artifactId>
+                <version>2.5.2</version>
+            </plugin>
+        </plugins>
+    </build>
+
+    <!-- 分发deploy上传配置-->
+    <distributionManagement>
+        <repository>
+            <id>custom_release</id> <!--要与setting.xml的id一致-->
+            <name>Nexus Release Repository</name>
+            <url>http://43.139.45.205:8081/repository/custom_release/</url>
+        </repository>
+        <!-- 没有配置则上传到 repository所配置的仓库-->
+        <snapshotRepository>
+            <id>custom_snapshot</id><!--要与setting.xml的id一致-->
+            <name>Nexus Snapshot Repository</name>
+            <url>http://43.139.45.205:8081/repository/custom_snapshot/</url>
+        </snapshotRepository>
+    </distributionManagement>
+</project>

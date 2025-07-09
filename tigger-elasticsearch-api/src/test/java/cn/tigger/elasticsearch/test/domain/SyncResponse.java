@@ -49,7 +49,12 @@ public class SyncResponse extends AbstractIndexEntity {
     }
 
     @Override
-    public String getIndex() {
+    public String obtainId() {
+        return "";
+    }
+
+    @Override
+    public String obtainIndex() {
         return null;
     }
 }

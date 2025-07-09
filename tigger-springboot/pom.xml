@@ -106,6 +106,7 @@
         <dependency>
             <groupId>cn.tigger</groupId>
             <artifactId>tigger-base-api</artifactId>
+            <version>1.0.0</version>
         </dependency>
         <dependency>
             <groupId>org.elasticsearch</groupId>

@@ -14,12 +14,12 @@ public class UserDTO implements IndexEntity {
     private Integer age;
 
     @Override
-    public String getId() {
+    public String obtainId() {
         return String.valueOf(this.networkId).concat("_").concat(String.valueOf(this.id));
     }
 
     @Override
-    public String getIndex() {
+    public String obtainIndex() {
         return "elastic4j";
     }
 }

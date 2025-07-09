@@ -2,3 +2,17 @@ rocketmq:
   name-server: 43.139.45.205:9876
   producer:
     group: tiggerProducer
+
+# SofaMQ配置 - 从sofa-acvi动态获取name server地址
+sofamq:
+  # sofa-acvi服务地址
+  acvi:
+    url: http://localhost:8080/sofa-acvi
+  # name server地址刷新间隔（秒）
+  name-server:
+    refresh-interval: 30
+  # 生产者配置
+  producer:
+    group: sofamq-producer-group
+    timeout: 3000
+    retry-times: 2

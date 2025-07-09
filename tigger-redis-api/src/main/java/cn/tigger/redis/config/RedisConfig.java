@@ -58,8 +58,9 @@ public class RedisConfig {
         redisTemplate.setKeySerializer(redisSerializer);
         redisTemplate.setHashKeySerializer(redisSerializer);
         // 用Jackson2JsonRedisSerializer来序列化和反序列化redis的value值
-        redisTemplate.setValueSerializer(serializer());
+        redisTemplate.setValueSerializer(redisSerializer);
         redisTemplate.setHashValueSerializer(redisSerializer);
+        redisTemplate.setDefaultSerializer(redisSerializer);
         return redisTemplate;
     }
 

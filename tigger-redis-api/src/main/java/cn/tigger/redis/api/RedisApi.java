@@ -229,4 +229,7 @@ public class RedisApi implements ApplicationContextAware, InitializingBean {
         });
     }
 
+    public void zset(String key, String value, long score){
+        redisTemplate.opsForZSet().add(key, value, score);
+    }
 }

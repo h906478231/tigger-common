@@ -3,26 +3,42 @@
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <parent>
-        <artifactId>bom-dependencies</artifactId>
+        <artifactId>bom-parent</artifactId>
         <groupId>cn.tigger</groupId>
         <version>1.0.0</version>
     </parent>
     <modelVersion>4.0.0</modelVersion>
 
-    <artifactId>websocket-bom</artifactId>
+    <artifactId>activemq-bom</artifactId>
+    <version>1.0.0</version>
+    <packaging>pom</packaging>
 
     <properties>
         <maven.compiler.source>8</maven.compiler.source>
         <maven.compiler.target>8</maven.compiler.target>
+        <activemq.version>2.3.7.RELEASE</activemq.version>
+        <activemq.pool.version>5.15.0</activemq.pool.version>
+        <commons-pool2>2.11.1</commons-pool2>
     </properties>
 
 
     <dependencyManagement>
+
         <dependencies>
             <dependency>
+                <groupId>org.apache.activemq</groupId>
+                <artifactId>activemq-pool</artifactId>
+                <version>${activemq.pool.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.commons</groupId>
+                <artifactId>commons-pool2</artifactId>
+                <version>${commons-pool2}</version>
+            </dependency>
+            <dependency>
                 <groupId>org.springframework.boot</groupId>
-                <artifactId>spring-boot-starter-websocket</artifactId>
-                <version>2.3.10.RELEASE</version>
+                <artifactId>spring-boot-starter-activemq</artifactId>
+                <version>${activemq.version}</version>
             </dependency>
             <dependency>
                 <groupId>cn.tigger</groupId>
@@ -33,5 +49,4 @@
             </dependency>
         </dependencies>
     </dependencyManagement>
-
 </project>

@@ -1,7 +1,6 @@
-spring:
-  elasticsearch:
-    rest:
-      # 如果是集群，用逗号隔开
-      uris: 192.168.8.93:30444
-      username: elastic
-      password: lianluoyi
+#spring:
+#  elasticsearch:
+#      # 如果是集群，用逗号隔开
+#      uris: 192.168.8.93:30444
+#      username: elastic
+#      password: lianluoyi

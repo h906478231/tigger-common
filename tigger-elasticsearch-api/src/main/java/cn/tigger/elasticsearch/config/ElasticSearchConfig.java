@@ -16,6 +16,7 @@ import org.apache.http.impl.nio.client.HttpAsyncClientBuilder;
 import org.elasticsearch.client.RestClient;
 import org.elasticsearch.client.RestClientBuilder;
 import org.elasticsearch.client.RestHighLevelClient;
+import org.springframework.boot.autoconfigure.elasticsearch.ElasticsearchProperties;
 import org.springframework.boot.autoconfigure.elasticsearch.ElasticsearchRestClientProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -43,7 +44,7 @@ public class ElasticSearchConfig {
 
 
     @Bean
-    public ElasticsearchClient elasticsearchClient(ElasticsearchRestClientProperties properties) {
+    public ElasticsearchClient elasticsearchClient(ElasticsearchProperties properties) {
         List<String> uris = properties.getUris();
         HttpHost[] httpHosts = new HttpHost[uris.size()];
         for (int i = 0; i < uris.size(); i++) {
@@ -75,7 +76,7 @@ public class ElasticSearchConfig {
     }
 
     @Bean(value = "elasticsearchRestTemplate")
-    public ElasticsearchRestTemplate elasticsearchRestTemplate(ElasticsearchRestClientProperties properties) {
+    public ElasticsearchRestTemplate elasticsearchRestTemplate(ElasticsearchProperties properties) {
         List<String> uris = properties.getUris();
         HttpHost[] httpHosts = new HttpHost[uris.size()];
         for (int i = 0; i < uris.size(); i++) {

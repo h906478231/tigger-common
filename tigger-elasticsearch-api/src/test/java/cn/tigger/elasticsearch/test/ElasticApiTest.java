@@ -21,6 +21,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.data.elasticsearch.annotations.Highlight;
 import org.springframework.data.elasticsearch.annotations.HighlightField;
+import org.springframework.data.elasticsearch.core.AggregationsContainer;
 import org.springframework.data.elasticsearch.core.ElasticsearchRestTemplate;
 import org.springframework.data.elasticsearch.core.IndexOperations;
 import org.springframework.data.elasticsearch.core.SearchHits;
@@ -178,8 +179,9 @@ public class ElasticApiTest {
 
         SearchHits<SyncResponse> result = elasticSearchApi.aggregation("test", nativeSearchQueryBuilder, SyncResponse.class);
 
-        Aggregations aggregations = result.getAggregations();
-        log.info("aggregations: {}", JSONObject.toJSONString(aggregations));
+        AggregationsContainer<?> aggregations = result.getAggregations();
+
+        log.info("aggregations: {}", JSONObject.toJSONString(aggregations.aggregations()));
 //
 
     }

@@ -9,6 +9,6 @@ package cn.tigger.elasticsearch.common;
  **/
 public interface IndexEntity {
 
-    String getId();
-    String getIndex();
+    String obtainId();
+    String obtainIndex();
 }

@@ -1,12 +1,13 @@
 package cn.tigger.activemq.controller;
 
+import cn.hutool.extra.spring.SpringUtil;
 import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.jms.core.JmsTemplate;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
+import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
 
@@ -28,5 +29,25 @@ public class ActiveMqController {
 
         template.convertAndSend("queue.testClientAck", msg);
         return ResponseEntity.ok("ok");
+    }
+
+    @PostMapping("/changeThread")
+    public ResponseEntity<String> changeThread(@RequestBody ChangeThreadDTO changeThreadDTO) {
+
+        ThreadPoolTaskExecutor executor = SpringUtil.getBean("customThreadPoolExecutor", ThreadPoolTaskExecutor.class);
+        executor.setCorePoolSize(changeThreadDTO.getMaxSize());
+        executor.setMaxPoolSize(changeThreadDTO.getMaxSize());
+        executor.initialize();
+        return ResponseEntity.ok("ok");
+    }
+
+
+    @Data
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class ChangeThreadDTO{
+
+        private Integer maxSize;
+
     }
 }
