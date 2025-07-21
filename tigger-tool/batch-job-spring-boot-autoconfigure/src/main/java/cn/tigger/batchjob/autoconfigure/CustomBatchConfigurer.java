@@ -40,7 +40,7 @@ public class CustomBatchConfigurer extends DefaultBatchConfigurer {
         factory.setDatabaseType(DatabaseType.MYSQL.name());
         factory.setDataSource(this.dataSource);
         factory.setTransactionManager(getTransactionManager());
-        factory.setTablePrefix(this.properties.getTablePrefix());
+        factory.setTablePrefix(this.properties.getJdbc().getTablePrefix());
         // 默认是序列化串行的隔离级别, 太缜密
         factory.setIsolationLevelForCreate("ISOLATION_REPEATABLE_READ");
         factory.afterPropertiesSet();
@@ -52,7 +52,7 @@ public class CustomBatchConfigurer extends DefaultBatchConfigurer {
         JobExplorerFactoryBean jobExplorerFactoryBean = new JobExplorerFactoryBean();
         jobExplorerFactoryBean.setDataSource(dataSource);
         jobExplorerFactoryBean.afterPropertiesSet();
-        jobExplorerFactoryBean.setTablePrefix(this.properties.getTablePrefix());
+        jobExplorerFactoryBean.setTablePrefix(this.properties.getJdbc().getTablePrefix());
         return jobExplorerFactoryBean.getObject();
     }
 }

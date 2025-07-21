@@ -17,9 +17,9 @@ import org.elasticsearch.client.RestClient;
 import org.elasticsearch.client.RestClientBuilder;
 import org.elasticsearch.client.RestHighLevelClient;
 import org.springframework.boot.autoconfigure.elasticsearch.ElasticsearchProperties;
-import org.springframework.boot.autoconfigure.elasticsearch.ElasticsearchRestClientProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Primary;
 import org.springframework.data.elasticsearch.core.ElasticsearchRestTemplate;
 
 import java.time.Duration;
@@ -43,6 +43,7 @@ public class ElasticSearchConfig {
     public static final int HEART_KEEP_LIVE_MINUTES = 5;
 
 
+    @Primary
     @Bean
     public ElasticsearchClient elasticsearchClient(ElasticsearchProperties properties) {
         List<String> uris = properties.getUris();
