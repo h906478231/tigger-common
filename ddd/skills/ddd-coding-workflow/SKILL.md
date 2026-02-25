@@ -25,13 +25,12 @@ description: DDD代码落地的阶段化流程。根据建模文档（domain-mod
 阶段 1：生成 shared 基类 → 验证 →
 阶段 2：生成值对象与枚举 → 验证 →
 阶段 3：生成领域事件 → 验证 →
-阶段 4：生成领域命令 → 验证 →
+阶段 4：生成领域命令（含 CommandHandler 内部静态类） → 验证 →
 阶段 5：生成聚合根 → 验证 →
 阶段 6：生成仓储接口 → 验证 →
 阶段 7：生成领域服务 → 验证 →
-阶段 8：生成 CommandHandler → 验证 →
-阶段 9：生成 Application Service → 验证 →
-阶段 10：整体编译验证
+阶段 8：生成 Application Service → 验证 →
+阶段 9：整体编译验证
 ```
 
 ---
@@ -96,20 +95,26 @@ description: DDD代码落地的阶段化流程。根据建模文档（domain-mod
 
 ---
 
-### 阶段 4：生成领域命令
+### 阶段 4：生成领域命令（含 CommandHandler）
 
-**目标**：根据建模文档的命令清单，生成命令类。
+**目标**：根据建模文档的命令清单，生成命令类及其内部的 CommandHandler 静态类。
 
-**输入来源**：建模文档 → 领域命令清单
+**输入来源**：建模文档 → 领域命令清单 + 聚合设计
 
 **生成规则**：
-1. 每个命令一个 `final class`
-2. 类名必须以 `Command` 结尾
-3. 命令是不可变值对象：所有字段 `private final`，`@Getter @AllArgsConstructor`
-4. 命令不包含业务逻辑
-5. 命令参数来自建模文档的"输入数据"列
+1. 每个命令一个 `final class`，类名必须以 `Command` 结尾
+2. 命令是不可变值对象：所有字段 `private final`，`@Getter @AllArgsConstructor`
+3. 命令不包含业务逻辑，只是数据载体
+4. 命令参数来自建模文档的"输入数据"列
+5. 每个 Command 内部定义一个 `public static class Handler`，作为该命令的处理器
+6. Handler 只有一个 public 方法 `handle(XxxCommand command)`
+7. Handler 依赖通过构造器注入（`@AllArgsConstructor` + `private final` 字段）
+8. Handler 不包含事务注解（事务在应用层）
+9. 创建型命令 Handler：前置校验 → 聚合工厂创建 → 保存
+10. 操作型命令 Handler：加载聚合 → 空值检查 → 调用业务方法 → 保存
+11. 业务逻辑在聚合内部，Handler 只做编排
 
-**加载 skill**：`ddd-domain-command`
+**加载 skill**：`ddd-domain-command`（Command + Handler 模板和强制规则）
 
 **包路径**：`{basePackage}.domain.{子域}.command`
 
@@ -180,31 +185,7 @@ description: DDD代码落地的阶段化流程。根据建模文档（domain-mod
 
 ---
 
-### 阶段 8：生成 CommandHandler
-
-**目标**：为每个命令生成对应的 CommandHandler。
-
-**输入来源**：建模文档 → 领域命令清单 + 聚合设计
-
-**生成规则**：
-1. 一个 Command 对应一个 CommandHandler
-2. CommandHandler 属于领域层
-3. 只有一个 public 方法 `handle(XxxCommand command)`
-4. 依赖通过构造器注入（Repository、领域服务等）
-5. 不包含事务注解（事务在应用层）
-6. 创建型命令：前置校验 → 聚合工厂创建 → 保存
-7. 操作型命令：加载聚合 → 空值检查 → 调用业务方法 → 保存
-8. 业务逻辑在聚合内部，CommandHandler 只做编排
-
-**加载 skill**：`ddd-domain-command`（CommandHandler 模板和强制规则）
-
-**包路径**：`{basePackage}.domain.{子域}.commandhandler`
-
-**验证**：编译通过。
-
----
-
-### 阶段 9：生成 Application Service
+### 阶段 8：生成 Application Service
 
 **目标**：为每个子域生成应用服务，作为外部调用领域层的入口。
 
@@ -212,11 +193,14 @@ description: DDD代码落地的阶段化流程。根据建模文档（domain-mod
 
 **生成规则**：
 1. 一个子域一个 ApplicationService
-2. 注入该子域所有的 CommandHandler
+2. 注入该子域所有的 `{命令名}Command.Handler`
 3. 每个用例方法对应一个或多个命令的编排
 4. `@Transactional(rollbackFor = Exception.class)` 加在方法上
-5. 不包含业务逻辑，只做事务管理 + 命令分发 + 结果转换
-6. 返回 DTO 而非领域对象
+5. 不包含业务逻辑，职责只有四件事：Req→Command 转换 + 事务管理 + 命令分发 + 结果转换
+6. 入参为 `{命令名}Req` 对象，在方法内部转换为 Command。Command 不暴露给应用层之外
+7. 为每个命令生成对应的 Req 类，放在 `{basePackage}.application.{子域}.req` 包下
+8. Req 类是简单的数据载体（`@Getter @AllArgsConstructor` 或 `@Data`）
+9. 返回 DTO 而非领域对象
 
 **加载 skill**：`ddd-ports-adapters`（Application Service 模板和强制规则）
 
@@ -226,7 +210,7 @@ description: DDD代码落地的阶段化流程。根据建模文档（domain-mod
 
 ---
 
-### 阶段 10：整体编译验证
+### 阶段 9：整体编译验证
 
 **目标**：确保所有生成的代码可以编译通过。
 
@@ -238,7 +222,7 @@ description: DDD代码落地的阶段化流程。根据建模文档（domain-mod
 **验证通过标准**：
 - [ ] 所有文件编译无错误
 - [ ] 领域层无外部依赖（除基础框架如 lombok、slf4j）
-- [ ] 每个 Command 都有对应的 CommandHandler
+- [ ] 每个 Command 内部都有对应的 Handler 静态类
 - [ ] 每个聚合都有对应的 Repository 接口
 - [ ] ApplicationService 覆盖了所有命令
 
@@ -246,7 +230,7 @@ description: DDD代码落地的阶段化流程。根据建模文档（domain-mod
 
 ## 关键约束（贯穿全流程）
 
-1. **不可跳步**：必须按 1→2→3→4→5→6→7→8→9→10 顺序执行
+1. **不可跳步**：必须按 1→2→3→4→5→6→7→8→9 顺序执行
 2. **每阶段必须验证**：生成代码后立即验证编译，不通过则修复后再进入下一阶段
 3. **严格遵循建模文档**：类名、字段、关系必须与 `domain-model.md` 一致
 4. **加载对应 skill**：每个阶段必须加载指定的 skill，遵循其中的强制规则和代码模板

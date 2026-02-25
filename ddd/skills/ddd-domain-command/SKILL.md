@@ -72,25 +72,26 @@ description: DDD领域命令的建模与实现。命令定义、命名规则（�
 
 ## 三、代码落地模板（强制约束）
 
-以下模板为通用的 CommandHandler 实现规范，所有 CommandHandler 实现必须遵循。具体包名根据项目实际情况确定。
+以下模板为通用的 Command + CommandHandler 实现规范。CommandHandler 作为 Command 的内部静态类，与 Command 定义在同一文件中。具体包名根据项目实际情况确定。
 
 ### 包结构
 ```
 domain/
   {子域名}/
     aggregate/        ← 聚合根
-    command/          ← 命令定义（值对象）
-    commandhandler/   ← 命令处理器
+    command/          ← 命令定义（值对象）+ 命令处理器（内部静态类）
     event/            ← 领域事件
     model/            ← 值对象、枚举
     repository/        ← 仓储接口
     service/          ← 领域服务
 ```
 
-### Command 模板
+### Command + Handler 模板
 ```java
 package {basePackage}.domain.{子域}.command;
 
+import {basePackage}.domain.{子域}.aggregate.{聚合根};
+import {basePackage}.domain.{子域}.repository.{聚合根}Repository;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 
@@ -104,137 +105,149 @@ public final class {命令名}Command {
     // 命令参数（全部 final，命令是不可变值对象）
     private final String xxx;
     private final String yyy;
+
+    /**
+     * {命令中文名}处理器
+     */
+    @AllArgsConstructor
+    public static class Handler {
+
+        private final {聚合根}Repository {聚合根小写}Repository;
+        // 如需其他依赖：领域服务、其他仓储等，通过构造器注入
+
+        /**
+         * 处理命令
+         *
+         * @param command 命令
+         * @return 命令执行结果（如聚合ID），无返回值时用 void
+         */
+        public {返回类型} handle({命令名}Command command) {
+            // 1. 加载聚合（已有聚合）或创建聚合（新建场景）
+            {聚合根} aggregate = {聚合根小写}Repository.findById(...);
+
+            // 2. 调用聚合的业务方法（业务逻辑在聚合内部）
+            aggregate.doSomething(command.getXxx(), command.getYyy());
+
+            // 3. 保存聚合（仓储负责持久化 + 发布领域事件）
+            {聚合根小写}Repository.save(aggregate);
+
+            // 4. 返回结果（可选）
+            return aggregate.getId();
+        }
+    }
 }
 ```
 
-**Command 强制规则**：
+### 创建型命令示例
+```java
+@Getter
+@AllArgsConstructor
+public final class RegisterAccountCommand {
+
+    private final String username;
+    private final String password;
+    private final String email;
+    private final String phone;
+    private final String verificationToken;
+
+    /**
+     * 注册账号命令处理器（创建型命令示例）
+     */
+    @AllArgsConstructor
+    public static class Handler {
+
+        private final UserAccountRepository userAccountRepository;
+        private final UsernameUniquenessChecker usernameUniquenessChecker;
+        private final VerificationTokenVerifier verificationTokenVerifier;
+
+        public UserId handle(RegisterAccountCommand command) {
+            // 1. 前置校验（调用领域服务）
+            usernameUniquenessChecker.check(new Username(command.getUsername()));
+            verificationTokenVerifier.verify(command.getVerificationToken());
+
+            // 2. 通过聚合的静态工厂方法创建聚合
+            UserId userId = UserId.generate();
+            Password password = Password.encrypt(command.getPassword(), passwordEncryptor);
+            UserAccount account = UserAccount.create(
+                    userId,
+                    new Username(command.getUsername()),
+                    password,
+                    new Email(command.getEmail()),
+                    new Phone(command.getPhone())
+            );
+
+            // 3. 保存聚合
+            userAccountRepository.save(account);
+
+            // 4. 返回聚合ID
+            return userId;
+        }
+    }
+}
+```
+
+### 操作型命令示例
+```java
+@Getter
+@AllArgsConstructor
+public final class ChangePasswordCommand {
+
+    private final String userId;
+    private final String oldPassword;
+    private final String newPassword;
+
+    /**
+     * 修改密码命令处理器（操作型命令示例）
+     */
+    @AllArgsConstructor
+    public static class Handler {
+
+        private final UserAccountRepository userAccountRepository;
+
+        public void handle(ChangePasswordCommand command) {
+            // 1. 加载聚合
+            UserAccount account = userAccountRepository.findById(
+                    new UserId(command.getUserId())
+            );
+            if (account == null) {
+                throw new DomainException("USER_NOT_FOUND", "User not found");
+            }
+
+            // 2. 调用聚合业务方法
+            account.changePassword(
+                    command.getOldPassword(),
+                    command.getNewPassword(),
+                    passwordEncryptor
+            );
+
+            // 3. 保存聚合
+            userAccountRepository.save(account);
+        }
+    }
+}
+```
+
+### Command 强制规则
+
 - `final class`，不可继承
 - 所有字段 `private final`，命令不可变
 - `@Getter @AllArgsConstructor`，无 setter
 - 命令不包含业务逻辑，只是数据载体
 - 命名：`{动词}{名词}Command`，如 `RegisterAccountCommand`
 
-### CommandHandler 模板
-```java
-package {basePackage}.domain.{子域}.commandhandler;
-
-import {basePackage}.domain.{子域}.command.{命令名}Command;
-import {basePackage}.domain.{子域}.aggregate.{聚合根};
-import {basePackage}.domain.{子域}.repository.{聚合根}Repository;
-import lombok.AllArgsConstructor;
-
-/**
- * {命令中文名}处理器
- */
-@AllArgsConstructor
-public class {命令名}CommandHandler {
-
-    private final {聚合根}Repository {聚合根小写}Repository;
-    // 如需其他依赖：领域服务、其他仓储等，通过构造器注入
-
-    /**
-     * 处理命令
-     *
-     * @param command 命令
-     * @return 命令执行结果（如聚合ID），无返回值时用 void
-     */
-    public {返回类型} handle({命令名}Command command) {
-        // 1. 加载聚合（已有聚合）或创建聚合（新建场景）
-        {聚合根} aggregate = {聚合根小写}Repository.findById(...);
-
-        // 2. 调用聚合的业务方法（业务逻辑在聚合内部）
-        aggregate.doSomething(command.getXxx(), command.getYyy());
-
-        // 3. 保存聚合（仓储负责持久化 + 发布领域事件）
-        {聚合根小写}Repository.save(aggregate);
-
-        // 4. 返回结果（可选）
-        return aggregate.getId();
-    }
-}
-```
-
-### 创建型命令的 CommandHandler 模板
-```java
-/**
- * 注册账号命令处理器（创建型命令示例）
- */
-@AllArgsConstructor
-public class RegisterAccountCommandHandler {
-
-    private final UserAccountRepository userAccountRepository;
-    private final UsernameUniquenessChecker usernameUniquenessChecker;
-    private final VerificationTokenVerifier verificationTokenVerifier;
-
-    public UserId handle(RegisterAccountCommand command) {
-        // 1. 前置校验（调用领域服务）
-        usernameUniquenessChecker.check(new Username(command.getUsername()));
-        verificationTokenVerifier.verify(command.getVerificationToken());
-
-        // 2. 通过聚合的静态工厂方法创建聚合
-        UserId userId = UserId.generate();
-        Password password = Password.encrypt(command.getPassword(), passwordEncryptor);
-        UserAccount account = UserAccount.create(
-                userId,
-                new Username(command.getUsername()),
-                password,
-                new Email(command.getEmail()),
-                new Phone(command.getPhone())
-        );
-
-        // 3. 保存聚合
-        userAccountRepository.save(account);
-
-        // 4. 返回聚合ID
-        return userId;
-    }
-}
-```
-
-### 操作型命令的 CommandHandler 模板
-```java
-/**
- * 修改密码命令处理器（操作型命令示例）
- */
-@AllArgsConstructor
-public class ChangePasswordCommandHandler {
-
-    private final UserAccountRepository userAccountRepository;
-
-    public void handle(ChangePasswordCommand command) {
-        // 1. 加载聚合
-        UserAccount account = userAccountRepository.findById(
-                new UserId(command.getUserId())
-        );
-        if (account == null) {
-            throw new DomainException("USER_NOT_FOUND", "User not found");
-        }
-
-        // 2. 调用聚合业务方法
-        account.changePassword(
-                command.getOldPassword(),
-                command.getNewPassword(),
-                passwordEncryptor
-        );
-
-        // 3. 保存聚合
-        userAccountRepository.save(account);
-    }
-}
-```
-
 ### CommandHandler 强制规则
 
-1. **一个 Command 对应一个 CommandHandler**：`{命令名}Command` → `{命令名}CommandHandler`
-2. **CommandHandler 属于领域层**：放在 `domain/{子域}/commandhandler/` 包下，不是应用层
-3. **只有一个 public 方法 `handle()`**：接收对应的 Command，返回执行结果或 void
-4. **依赖通过构造器注入**：`@AllArgsConstructor` + `private final` 字段
-5. **不包含事务注解**：事务边界在领域模块之外（应用层）划分
-6. **不直接操作数据库**：通过 Repository 接口操作聚合
-7. **业务逻辑在聚合内部**：CommandHandler 只做编排（加载 → 调用 → 保存），不做业务判断
-8. **领域事件由聚合注册**：聚合内部调用 `registerEvent()`，CommandHandler 不直接创建事件
-9. **前置校验委托给领域服务**：如唯一性检查、权限验证等，通过注入的领域服务完成
-10. **聚合不存在时抛出 DomainException**：不返回 null，不静默忽略
+1. **作为 Command 的内部静态类**：类名固定为 `Handler`，完整引用为 `{命令名}Command.Handler`
+2. **一个 Command 对应一个 Handler**：内部静态类保证了 1:1 关系
+3. **属于领域层**：随 Command 放在 `domain/{子域}/command/` 包下
+4. **只有一个 public 方法 `handle()`**：接收对应的 Command，返回执行结果或 void
+5. **依赖通过构造器注入**：`@AllArgsConstructor` + `private final` 字段
+6. **不包含事务注解**：事务边界在领域模块之外（应用层）划分
+7. **不直接操作数据库**：通过 Repository 接口操作聚合
+8. **业务逻辑在聚合内部**：Handler 只做编排（加载 → 调用 → 保存），不做业务判断
+9. **领域事件由聚合注册**：聚合内部调用 `registerEvent()`，Handler 不直接创建事件
+10. **前置校验委托给领域服务**：如唯一性检查、权限验证等，通过注入的领域服务完成
+11. **聚合不存在时抛出 DomainException**：不返回 null，不静默忽略
 
 ### handle() 方法的标准步骤
 
@@ -261,9 +274,10 @@ public class ChangePasswordCommandHandler {
 
 ### 禁止事项（违反即代码审查不通过）
 
-- ❌ CommandHandler 中写 if/else 业务判断逻辑（应在聚合内部）
-- ❌ CommandHandler 中直接 new DomainEvent（应由聚合 registerEvent）
-- ❌ CommandHandler 中注入 DAO/Mapper（应通过 Repository 接口）
-- ❌ CommandHandler 中加 @Transactional（事务在应用层）
-- ❌ 一个 CommandHandler 处理多种 Command
+- ❌ Handler 中写 if/else 业务判断逻辑（应在聚合内部）
+- ❌ Handler 中直接 new DomainEvent（应由聚合 registerEvent）
+- ❌ Handler 中注入 DAO/Mapper（应通过 Repository 接口）
+- ❌ Handler 中加 @Transactional（事务在应用层）
+- ❌ 一个 Handler 处理多种 Command
 - ❌ Command 中包含业务逻辑方法
+- ❌ 把 Handler 定义为独立的顶层类（必须是 Command 的内部静态类）
