@@ -35,3 +35,149 @@ description: DDD端口适配器架构（六边形架构/洋葱架构/整洁架�
 
 ## 与四层架构的关系
 让基础设施层依赖领域层就成了端口适配器架构。做 DDD 时更关注领域模块，领域模块之外再分哪些层不那么重要。
+
+---
+
+## 代码落地模板（强制约束）
+以下模板为通用的应用层实现规范。具体包名根据项目实际情况确定。
+### 模块分层结构
+```
+{project}/
+  {module}-domain/          ← 领域层（核心，不依赖外部）
+    domain/
+      {子域}/
+        aggregate/          ← 聚合根
+        command/            ← 命令定义
+        commandhandler/     ← 命令处理器
+        event/              ← 领域事件
+        model/              ← 值对象、枚举
+        repository/          ← 仓储接口（端口）
+        service/            ← 领域服务
+      shared/               ← 共享基类（AggregateRoot、DomainEvent、Identifier等）
+  {module}-application/     ← 应用层（编排、事务）
+    application/
+      {子域}/
+        {子域}ApplicationService.java
+  {module}-infrastructure/  ← 基础设施层（适配器）
+    infrastructure/
+      persistence/          ← 仓储实现、ORM 映射
+      messaging/            ← 消息发布/监听实现
+      external/             ← 外部服务适配器
+  {module}-adapter/         ← 入口适配器（可选，也可放 infrastructure）
+    adapter/
+      web/                  ← Controller / REST API
+      mq/                   ← MQ 消费者
+      scheduler/            ← 定时任务
+```
+### 依赖方向（不可违反）
+```
+adapter / infrastructure / application  →  domain
+                                          ↑
+                                    不依赖任何外部模块
+```
+- domain 不依赖 application、infrastructure、adapter
+- application 依赖 domain，不依赖 infrastructure
+- infrastructure 依赖 domain（实现端口接口）
+- adapter 依赖 application（调用应用服务）
+### Application Service 模板
+```java
+package {basePackage}.application.{子域};
+import {basePackage}.application.{子域}.req.{命令名}Req;
+import {basePackage}.domain.{子域}.command.{命令名}Command;
+import {basePackage}.domain.{子域}.commandhandler.{命令名}CommandHandler;
+import lombok.AllArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+/**
+ * {子域中文名}应用服务
+ */
+@Service
+@AllArgsConstructor
+public class {子域}ApplicationService {
+    private final {命令名}CommandHandler {命令名小写}CommandHandler;
+    // 注入该子域所有的 CommandHandler
+    /**
+     * {用例描述}
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public {返回类型} {用例方法名}({命令名}Req req) {
+        // 1. Req 转换为 Command
+        {命令名}Command command = new {命令名}Command(
+                req.getXxx(),
+                req.getYyy()
+        );
+        // 2. 调用 CommandHandler
+        return {命令名小写}CommandHandler.handle(command);
+    }
+    /**
+     * 多命令编排示例：一个用例触发多个命令，在同一事务内
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public void {复合用例方法名}({复合用例}Req req) {
+        CommandA commandA = new CommandA(req.getXxx());
+        CommandB commandB = new CommandB(req.getYyy());
+        commandHandlerA.handle(commandA);
+        commandHandlerB.handle(commandB);
+    }
+}
+```
+### Application Service 强制规则
+1. **一个子域一个 ApplicationService**：`{子域}ApplicationService`，不按聚合拆分
+2. **职责只有四件事**：Req → Command 转换 + 事务管理 + 命令分发 + 结果转换
+3. **事务在这里划分**：`@Transactional(rollbackFor = Exception.class)` 加在 ApplicationService 方法上
+4. **不包含业务逻辑**：不写 if/else 业务判断，不操作聚合字段，只做 Req→Command 转换后调用 CommandHandler.handle()
+5. **不直接依赖 Repository**：通过 CommandHandler 间接使用
+6. **可编排多个命令**：一个用例可以在同一事务内调用多个 CommandHandler
+7. **返回 DTO 而非领域对象**：如需返回数据给调用方，转换为 DTO，不暴露聚合
+8. **入参为 Req 对象**：方法入参使用 `{命令名}Req`，在方法内部转换为 Command。Command 不暴露给应用层之外
+9. **Req 类放在应用层**：`{basePackage}.application.{子域}.req` 包下，`@Getter @AllArgsConstructor` 或 `@Data`
+### Controller → ApplicationService 交互模板
+```java
+package {basePackage}.adapter.web.{子域};
+import {basePackage}.application.{子域}.{子域}ApplicationService;
+import {basePackage}.application.{子域}.req.{命令名}Req;
+import lombok.AllArgsConstructor;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+/**
+ * {子域中文名} REST API
+ */
+@RestController
+@RequestMapping("/api/{子域}")
+@AllArgsConstructor
+public class {子域}Controller {
+    private final {子域}ApplicationService {子域小写}ApplicationService;
+    @PostMapping("/{资源}")
+    public ResponseEntity<?> {接口方法}(@RequestBody {命令名}Req req) {
+        // 直接传递 Req 给应用服务，由应用服务负责转换为 Command
+        var result = {子域小写}ApplicationService.{用例方法名}(req);
+        return ResponseEntity.ok(result);
+    }
+}
+```
+}
+```
+### 完整调用链路（不可跳层）
+```
+Controller
+  │  传递 Req，调用 ApplicationService
+  ↓
+ApplicationService
+  │  Req → Command 转换，划分事务边界，调用 CommandHandler.handle(command)
+  ↓
+CommandHandler（领域层）
+  │  加载聚合 → 调用聚合业务方法 → 保存聚合
+  ↓
+Aggregate（领域层）
+  │  执行业务逻辑，注册领域事件
+  ↓
+Repository.save()（基础设施层实现）
+  │  持久化聚合 + 发布领域事件
+```
+### 禁止事项
+- ❌ Controller 直接调用 CommandHandler（必须经过 ApplicationService）
+- ❌ Controller 直接调用 Repository（必须经过 ApplicationService）
+- ❌ ApplicationService 直接操作聚合字段（必须经过 CommandHandler）
+- ❌ ApplicationService 中写业务判断逻辑（业务逻辑在聚合内部）
+- ❌ 领域层依赖应用层或基础设施层（依赖方向反转）
+- ❌ 把聚合对象直接返回给 Controller（必须转 DTO）
