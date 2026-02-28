@@ -26,19 +26,6 @@ import cn.tigger.ddd.demo.domain.user.command.RegisterAccountCommand;
 import cn.tigger.ddd.demo.domain.user.command.ResetPasswordCommand;
 import cn.tigger.ddd.demo.domain.user.command.UnlockAccountCommand;
 import cn.tigger.ddd.demo.domain.user.command.UpdateProfileCommand;
-import cn.tigger.ddd.demo.domain.user.commandhandler.ChangePasswordCommandHandler;
-import cn.tigger.ddd.demo.domain.user.commandhandler.DisableAccountCommandHandler;
-import cn.tigger.ddd.demo.domain.user.commandhandler.EnableAccountCommandHandler;
-import cn.tigger.ddd.demo.domain.user.commandhandler.LockAccountCommandHandler;
-import cn.tigger.ddd.demo.domain.user.commandhandler.LoginCommandHandler;
-import cn.tigger.ddd.demo.domain.user.commandhandler.LogoutCommandHandler;
-import cn.tigger.ddd.demo.domain.user.commandhandler.RebindEmailCommandHandler;
-import cn.tigger.ddd.demo.domain.user.commandhandler.RebindPhoneCommandHandler;
-import cn.tigger.ddd.demo.domain.user.commandhandler.RegisterAccountCommandHandler;
-import cn.tigger.ddd.demo.domain.user.commandhandler.ResetPasswordCommandHandler;
-import cn.tigger.ddd.demo.domain.user.commandhandler.UnlockAccountCommandHandler;
-import cn.tigger.ddd.demo.domain.user.commandhandler.UpdateProfileCommandHandler;
-import cn.tigger.ddd.demo.domain.user.model.UserId;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -50,18 +37,18 @@ import org.springframework.transaction.annotation.Transactional;
 @AllArgsConstructor
 public class UserAccountApplicationService {
 
-    private final RegisterAccountCommandHandler registerAccountCommandHandler;
-    private final LoginCommandHandler loginCommandHandler;
-    private final LogoutCommandHandler logoutCommandHandler;
-    private final UpdateProfileCommandHandler updateProfileCommandHandler;
-    private final ChangePasswordCommandHandler changePasswordCommandHandler;
-    private final ResetPasswordCommandHandler resetPasswordCommandHandler;
-    private final RebindPhoneCommandHandler rebindPhoneCommandHandler;
-    private final RebindEmailCommandHandler rebindEmailCommandHandler;
-    private final DisableAccountCommandHandler disableAccountCommandHandler;
-    private final EnableAccountCommandHandler enableAccountCommandHandler;
-    private final LockAccountCommandHandler lockAccountCommandHandler;
-    private final UnlockAccountCommandHandler unlockAccountCommandHandler;
+    private final RegisterAccountCommand.Handler registerAccountCommandHandler;
+    private final LoginCommand.Handler loginCommandHandler;
+    private final LogoutCommand.Handler logoutCommandHandler;
+    private final UpdateProfileCommand.Handler updateProfileCommandHandler;
+    private final ChangePasswordCommand.Handler changePasswordCommandHandler;
+    private final ResetPasswordCommand.Handler resetPasswordCommandHandler;
+    private final RebindPhoneCommand.Handler rebindPhoneCommandHandler;
+    private final RebindEmailCommand.Handler rebindEmailCommandHandler;
+    private final DisableAccountCommand.Handler disableAccountCommandHandler;
+    private final EnableAccountCommand.Handler enableAccountCommandHandler;
+    private final LockAccountCommand.Handler lockAccountCommandHandler;
+    private final UnlockAccountCommand.Handler unlockAccountCommandHandler;
 
     @Transactional(rollbackFor = Exception.class)
     public UserIdDto register(RegisterAccountReq req) {
@@ -72,8 +59,7 @@ public class UserAccountApplicationService {
                 req.getPhone(),
                 req.getVerificationToken()
         );
-        UserId userId = registerAccountCommandHandler.handle(command);
-        return new UserIdDto(userId.getValue());
+        return new UserIdDto(registerAccountCommandHandler.handle(command).getValue());
     }
 
     @Transactional(rollbackFor = Exception.class)

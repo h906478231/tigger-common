@@ -12,14 +12,20 @@
   <packaging>jar</packaging>
 
   <name>tigger-ddd-demo-domain</name>
-  <description>纯领域模块，不依赖任何技术框架</description>
+  <description>纯领域模块，仅依赖 spring-context 用于@Component扫描</description>
 
   <dependencies>
-    <!-- 领域模块只依赖 lombok，不依赖 Spring/MyBatis 等技术框架 -->
+    <!-- 领域模块依赖 lombok 和 spring-context（用于@Component扫描） -->
     <dependency>
       <groupId>org.projectlombok</groupId>
       <artifactId>lombok</artifactId>
       <version>1.18.30</version>
+      <scope>provided</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework</groupId>
+      <artifactId>spring-context</artifactId>
+      <version>5.3.30</version>
       <scope>provided</scope>
     </dependency>
   </dependencies>

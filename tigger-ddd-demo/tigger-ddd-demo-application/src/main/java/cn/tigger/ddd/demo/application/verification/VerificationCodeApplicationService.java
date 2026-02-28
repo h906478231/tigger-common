@@ -6,10 +6,8 @@ import cn.tigger.ddd.demo.application.verification.req.SendVerificationCodeReq;
 import cn.tigger.ddd.demo.application.verification.req.VerifyCodeReq;
 import cn.tigger.ddd.demo.domain.verification.command.SendVerificationCodeCommand;
 import cn.tigger.ddd.demo.domain.verification.command.VerifyCodeCommand;
-import cn.tigger.ddd.demo.domain.verification.commandhandler.SendVerificationCodeCommandHandler;
-import cn.tigger.ddd.demo.domain.verification.commandhandler.VerifyCodeCommandHandler;
-import cn.tigger.ddd.demo.domain.verification.model.VerificationToken;
 import lombok.AllArgsConstructor;
+import lombok.var;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -20,8 +18,8 @@ import org.springframework.transaction.annotation.Transactional;
 @AllArgsConstructor
 public class VerificationCodeApplicationService {
 
-    private final SendVerificationCodeCommandHandler sendVerificationCodeCommandHandler;
-    private final VerifyCodeCommandHandler verifyCodeCommandHandler;
+    private final SendVerificationCodeCommand.Handler sendVerificationCodeCommandHandler;
+    private final VerifyCodeCommand.Handler verifyCodeCommandHandler;
 
     @Transactional(rollbackFor = Exception.class)
     public CommandResultDto sendCode(SendVerificationCodeReq req) {
@@ -34,7 +32,7 @@ public class VerificationCodeApplicationService {
     @Transactional(rollbackFor = Exception.class)
     public VerificationTokenDto verifyCode(VerifyCodeReq req) {
         VerifyCodeCommand command = new VerifyCodeCommand(req.getTarget(), req.getCode(), req.getPurpose());
-        VerificationToken token = verifyCodeCommandHandler.handle(command);
+        var token = verifyCodeCommandHandler.handle(command);
         return new VerificationTokenDto(token.getToken(), token.getTarget(), token.getPurpose(), token.getExpireAt());
     }
 }
