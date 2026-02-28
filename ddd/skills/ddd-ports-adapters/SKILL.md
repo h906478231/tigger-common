@@ -83,7 +83,6 @@ adapter / infrastructure / application  →  domain
 package {basePackage}.application.{子域};
 import {basePackage}.application.{子域}.req.{命令名}Req;
 import {basePackage}.domain.{子域}.command.{命令名}Command;
-import {basePackage}.domain.{子域}.command.{命令名}Command;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -176,5 +175,6 @@ Repository.save()（基础设施层实现）
 - ❌ Controller 直接调用 Repository（必须经过 ApplicationService）
 - ❌ ApplicationService 直接操作聚合字段（必须经过 Command.Handler）
 - ❌ ApplicationService 中写业务判断逻辑（业务逻辑在聚合内部）
+- ❌ 用 `new` 创建 Command.Handler 实例（Handler 是 Spring Bean，必须通过构造器注入使用）
 - ❌ 领域层依赖应用层或基础设施层（依赖方向反转）
 - ❌ 把聚合对象直接返回给 Controller（必须转 DTO）

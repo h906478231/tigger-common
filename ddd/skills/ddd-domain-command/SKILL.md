@@ -92,8 +92,11 @@ package {basePackage}.domain.{子域}.command;
 
 import {basePackage}.domain.{子域}.aggregate.{聚合根};
 import {basePackage}.domain.{子域}.repository.{聚合根}Repository;
+import {basePackage}.domain.{子域}.aggregate.{聚合根};
+import {basePackage}.domain.{子域}.repository.{聚合根}Repository;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
+import org.springframework.stereotype.Component;
 
 /**
  * {命令中文名}
@@ -108,9 +111,11 @@ public final class {命令名}Command {
 
     /**
      * {命令中文名}处理器
+     * Spring Bean，单例注入
      */
-    @AllArgsConstructor
-    public static class Handler {
+@Component
+@AllArgsConstructor
+public static class Handler {
 
         private final {聚合根}Repository {聚合根小写}Repository;
         // 如需其他依赖：领域服务、其他仓储等，通过构造器注入
@@ -152,7 +157,9 @@ public final class RegisterAccountCommand {
 
     /**
      * 注册账号命令处理器（创建型命令示例）
+     * Spring Bean，单例注入
      */
+    @Component
     @AllArgsConstructor
     public static class Handler {
 
@@ -198,7 +205,9 @@ public final class ChangePasswordCommand {
 
     /**
      * 修改密码命令处理器（操作型命令示例）
+     * Spring Bean，单例注入
      */
+    @Component
     @AllArgsConstructor
     public static class Handler {
 
@@ -240,14 +249,15 @@ public final class ChangePasswordCommand {
 1. **作为 Command 的内部静态类**：类名固定为 `Handler`，完整引用为 `{命令名}Command.Handler`
 2. **一个 Command 对应一个 Handler**：内部静态类保证了 1:1 关系
 3. **属于领域层**：随 Command 放在 `domain/{子域}/command/` 包下
-4. **只有一个 public 方法 `handle()`**：接收对应的 Command，返回执行结果或 void
-5. **依赖通过构造器注入**：`@AllArgsConstructor` + `private final` 字段
-6. **不包含事务注解**：事务边界在领域模块之外（应用层）划分
-7. **不直接操作数据库**：通过 Repository 接口操作聚合
-8. **业务逻辑在聚合内部**：Handler 只做编排（加载 → 调用 → 保存），不做业务判断
-9. **领域事件由聚合注册**：聚合内部调用 `registerEvent()`，Handler 不直接创建事件
-10. **前置校验委托给领域服务**：如唯一性检查、权限验证等，通过注入的领域服务完成
-11. **聚合不存在时抛出 DomainException**：不返回 null，不静默忽略
+4. **Spring Bean**：必须标注 `@Component`，由 Spring 管理为单例
+5. **只有一个 public 方法 `handle()`**：接收对应的 Command，返回执行结果或 void
+6. **依赖通过构造器注入**：`@AllArgsConstructor` + `private final` 字段
+7. **不包含事务注解**：事务边界在领域模块之外（应用层）划分
+8. **不直接操作数据库**：通过 Repository 接口操作聚合
+9. **业务逻辑在聚合内部**：Handler 只做编排（加载 → 调用 → 保存），不做业务判断
+10. **领域事件由聚合注册**：聚合内部调用 `registerEvent()`，Handler 不直接创建事件
+11. **前置校验委托给领域服务**：如唯一性检查、权限验证等，通过注入的领域服务完成
+12. **聚合不存在时抛出 DomainException**：不返回 null，不静默忽略
 
 ### handle() 方法的标准步骤
 

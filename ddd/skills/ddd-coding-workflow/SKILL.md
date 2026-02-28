@@ -193,7 +193,7 @@ description: DDD代码落地的阶段化流程。根据建模文档（domain-mod
 
 **生成规则**：
 1. 一个子域一个 ApplicationService
-2. 注入该子域所有的 `{命令名}Command.Handler`
+2. 注入该子域所有的 `{命令名}Command.Handler`（Spring Bean，通过 `@Autowired` 注入）
 3. 每个用例方法对应一个或多个命令的编排
 4. `@Transactional(rollbackFor = Exception.class)` 加在方法上
 5. 不包含业务逻辑，职责只有四件事：Req→Command 转换 + 事务管理 + 命令分发 + 结果转换
