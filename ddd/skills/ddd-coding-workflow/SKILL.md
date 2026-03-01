@@ -234,7 +234,7 @@ public class {Policy名}Policy {
      * @param event 领域事件
      */
     @EventListener
-    public void on({事件名}Event event) {
+    public void handle{事件名去除Event后缀}({事件名}Event event) {
         // 1. 执行业务逻辑（可选），决定是否需要触发命令
         // ...
 
@@ -254,7 +254,7 @@ public class {Policy名}Policy {
 - 标注 `@Component`，由 Spring 管理为单例
 - 通过构造器注入需要触发的 `Command.Handler`（禁止用 `new` 创建）
 - 使用 `@EventListener` 监听领域事件
-- 监听方法命名建议为 `on`，入参为领域事件
+- 监听方法命名规则：`handle{事件名去除Event后缀}`，如 `OrderPaidEvent` → `handleOrderPaid()`
 - Policy 内部决定是否触发命令以及构造命令参数
 - 命令的实际执行由注入的 Handler 完成
 **加载 skill**：`ddd-domain-service`

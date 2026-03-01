@@ -111,7 +111,7 @@ public class NotifyShipmentAfterPaymentPolicy {
     private final NotificationService notificationService;
 
     @EventListener
-    public void on(OrderPaidEvent event) {
+    public void handle{事件名去除Event后缀}({事件名}Event event) {
         // 执行业务逻辑
         // ...
         // 触发命令
@@ -139,6 +139,8 @@ public class NotifyShipmentAfterPaymentPolicy {
 
 ### 递归风险
 Policy 触发命令 → 命令产生事件 → 事件被 Policy 监听。设计时确保过程能结束，不无限递归。
-
 ### 禁止事项
 - ❌ Policy 中用 `new` 创建 Command.Handler 实例（必须通过构造器注入）
+
+### 方法命名规则
+- 监听方法命名规则：`handle{事件名去除Event后缀}`，如 `OrderPaidEvent` → `handleOrderPaid()`
