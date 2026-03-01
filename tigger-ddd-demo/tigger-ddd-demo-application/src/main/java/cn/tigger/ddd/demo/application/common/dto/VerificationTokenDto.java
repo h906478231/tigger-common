@@ -11,7 +11,7 @@ import java.time.LocalDateTime;
  */
 @Getter
 @AllArgsConstructor
-public class VerificationTokenDto {
+public class VerificationTokenDTO {
 
     private final String token;
     private final String target;

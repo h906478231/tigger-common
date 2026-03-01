@@ -8,7 +8,7 @@ import lombok.Getter;
  */
 @Getter
 @AllArgsConstructor
-public class UserIdDto {
+public class UserIdDTO {
 
     private final String userId;
 }

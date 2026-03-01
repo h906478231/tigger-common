@@ -18,6 +18,7 @@ public final class InvalidateSessionCommand {
      * 会话失效命令处理器（预留）
      */
     @Component
+    @AllArgsConstructor
     public static class Handler {
 
         /**

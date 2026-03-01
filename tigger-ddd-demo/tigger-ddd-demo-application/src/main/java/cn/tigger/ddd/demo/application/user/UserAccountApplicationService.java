@@ -1,7 +1,7 @@
 package cn.tigger.ddd.demo.application.user;
 
-import cn.tigger.ddd.demo.application.common.dto.CommandResultDto;
-import cn.tigger.ddd.demo.application.common.dto.UserIdDto;
+import cn.tigger.ddd.demo.application.common.dto.CommandResultDTO;
+import cn.tigger.ddd.demo.application.common.dto.UserIdDTO;
 import cn.tigger.ddd.demo.application.user.req.ChangePasswordReq;
 import cn.tigger.ddd.demo.application.user.req.DisableAccountReq;
 import cn.tigger.ddd.demo.application.user.req.EnableAccountReq;
@@ -51,7 +51,7 @@ public class UserAccountApplicationService {
     private final UnlockAccountCommand.Handler unlockAccountCommandHandler;
 
     @Transactional(rollbackFor = Exception.class)
-    public UserIdDto register(RegisterAccountReq req) {
+    public UserIdDTO register(RegisterAccountReq req) {
         RegisterAccountCommand command = new RegisterAccountCommand(
                 req.getUsername(),
                 req.getPassword(),
@@ -59,83 +59,83 @@ public class UserAccountApplicationService {
                 req.getPhone(),
                 req.getVerificationToken()
         );
-        return new UserIdDto(registerAccountCommandHandler.handle(command).getValue());
+        return new UserIdDTO(registerAccountCommandHandler.handle(command).getValue());
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public CommandResultDto login(LoginReq req) {
+    public CommandResultDTO login(LoginReq req) {
         LoginCommand command = new LoginCommand(req.getUsername(), req.getPassword());
         loginCommandHandler.handle(command);
-        return CommandResultDto.success();
+        return CommandResultDTO.success();
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public CommandResultDto logout(LogoutReq req) {
+    public CommandResultDTO logout(LogoutReq req) {
         LogoutCommand command = new LogoutCommand(req.getUserId());
         logoutCommandHandler.handle(command);
-        return CommandResultDto.success();
+        return CommandResultDTO.success();
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public CommandResultDto updateProfile(UpdateProfileReq req) {
+    public CommandResultDTO updateProfile(UpdateProfileReq req) {
         UpdateProfileCommand command = new UpdateProfileCommand(req.getUserId(), req.getNickname(), req.getAvatar());
         updateProfileCommandHandler.handle(command);
-        return CommandResultDto.success();
+        return CommandResultDTO.success();
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public CommandResultDto changePassword(ChangePasswordReq req) {
+    public CommandResultDTO changePassword(ChangePasswordReq req) {
         ChangePasswordCommand command = new ChangePasswordCommand(req.getUserId(), req.getOldPassword(), req.getNewPassword());
         changePasswordCommandHandler.handle(command);
-        return CommandResultDto.success();
+        return CommandResultDTO.success();
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public CommandResultDto resetPassword(ResetPasswordReq req) {
+    public CommandResultDTO resetPassword(ResetPasswordReq req) {
         ResetPasswordCommand command = new ResetPasswordCommand(req.getUsername(), req.getNewPassword(), req.getVerificationToken());
         resetPasswordCommandHandler.handle(command);
-        return CommandResultDto.success();
+        return CommandResultDTO.success();
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public CommandResultDto rebindPhone(RebindPhoneReq req) {
+    public CommandResultDTO rebindPhone(RebindPhoneReq req) {
         RebindPhoneCommand command = new RebindPhoneCommand(req.getUserId(), req.getNewPhone(), req.getVerificationToken());
         rebindPhoneCommandHandler.handle(command);
-        return CommandResultDto.success();
+        return CommandResultDTO.success();
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public CommandResultDto rebindEmail(RebindEmailReq req) {
+    public CommandResultDTO rebindEmail(RebindEmailReq req) {
         RebindEmailCommand command = new RebindEmailCommand(req.getUserId(), req.getNewEmail(), req.getVerificationToken());
         rebindEmailCommandHandler.handle(command);
-        return CommandResultDto.success();
+        return CommandResultDTO.success();
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public CommandResultDto disable(DisableAccountReq req) {
+    public CommandResultDTO disable(DisableAccountReq req) {
         DisableAccountCommand command = new DisableAccountCommand(req.getTargetUserId(), req.getReason(), req.getOperatorId());
         disableAccountCommandHandler.handle(command);
-        return CommandResultDto.success();
+        return CommandResultDTO.success();
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public CommandResultDto enable(EnableAccountReq req) {
+    public CommandResultDTO enable(EnableAccountReq req) {
         EnableAccountCommand command = new EnableAccountCommand(req.getTargetUserId(), req.getOperatorId());
         enableAccountCommandHandler.handle(command);
-        return CommandResultDto.success();
+        return CommandResultDTO.success();
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public CommandResultDto lock(LockAccountReq req) {
+    public CommandResultDTO lock(LockAccountReq req) {
         LockAccountCommand command = new LockAccountCommand(req.getUserId());
         lockAccountCommandHandler.handle(command);
-        return CommandResultDto.success();
+        return CommandResultDTO.success();
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public CommandResultDto unlock(UnlockAccountReq req) {
+    public CommandResultDTO unlock(UnlockAccountReq req) {
         UnlockAccountCommand command = new UnlockAccountCommand(req.getUserId(), req.getOperatorId());
         unlockAccountCommandHandler.handle(command);
-        return CommandResultDto.success();
+        return CommandResultDTO.success();
     }
 }

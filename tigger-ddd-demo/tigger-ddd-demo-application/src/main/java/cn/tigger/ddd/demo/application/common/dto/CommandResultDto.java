@@ -8,12 +8,12 @@ import lombok.Getter;
  */
 @Getter
 @AllArgsConstructor
-public class CommandResultDto {
+public class CommandResultDTO {
 
     private final boolean success;
     private final String message;
 
-    public static CommandResultDto success() {
-        return new CommandResultDto(true, "OK");
+    public static CommandResultDTO success() {
+        return new CommandResultDTO(true, "OK");
     }
 }
