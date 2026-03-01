@@ -48,6 +48,27 @@ description: DDD代码落地的阶段化流程。根据建模文档（domain-mod
 **如果已存在**：跳过，直接进入阶段 2。
 **如果不存在**：按照项目代码风格创建。
 
+**设计约束**：
+1. `AggregateRoot<ID>`：
+   - 泛型参数 `ID extends Identifier<?>`
+   - 提供 `private final List<DomainEvent> domainEvents` 字段
+   - 提供 `protected void registerEvent(DomainEvent event)` 方法
+   - 提供 `public List<DomainEvent> getDomainEvents()` 返回不可变副本
+   - 提供 `public void clearEvents()` 方法
+2. `DomainEvent`：
+   - 所有字段 `private final`（不可变）
+   - 必须包含：`String eventId`（UUID）、`LocalDateTime occurredOn`、`String aggregateType`、`String aggregateId`
+   - 构造函数接收 `aggregateType` 和 `aggregateId`，内部自动生成 `eventId` 和 `occurredOn`
+3. `Identifier<T>`：
+   - 泛型参数 `T` 为 ID 值类型
+   - `private final T value` 字段
+   - 构造函数对 `value` 进行非空校验
+   - 重写 `equals()`、`hashCode()`、`toString()` 方法
+4. `DomainException`：
+   - 继承 `RuntimeException`
+   - 包含 `private final String code` 字段
+   - 构造函数接收 `code` 和 `message` 参数
+
 **加载 skill**：`ddd-aggregate`（AggregateRoot 定义）、`ddd-domain-event`（DomainEvent 定义）
 
 **验证**：编译通过。
@@ -62,6 +83,11 @@ description: DDD代码落地的阶段化流程。根据建模文档（domain-mod
 
 **生成规则**：
 1. 聚合 ID → 继承 `Identifier<T>` 的值对象类
+**ID 生成策略指导**:
+- **数据库序列**(推荐大部分场景):易实现、全局有序、空间小,适合关系型数据库场景
+- **UUIDv7**(数据库不支持序列时推荐):简单、基本有序、无需额外基础设施,适合分布式场景
+- **雪花算法**:极高性能、全局有序,需管理 worker node id,适合高并发写入场景
+- 选择原则:优先数据库序列,无序列支持时用 UUIDv7,极高性能要求时用雪花算法
 2. 状态枚举（如订单状态）→ 枚举类
 3. 复合字段（如地址、金额）→ 值对象类
 4. 简单字段（如 String、int）→ 不生成，直接在聚合中使用
@@ -156,6 +182,11 @@ description: DDD代码落地的阶段化流程。根据建模文档（domain-mod
 2. 必须包含 `save(Aggregate)` 和 `findById(AggregateId)`
 3. 根据业务需要添加其他查询方法（如 `findByUsername`）
 4. 仓储遵循整存整取原则
+**查询方法命名与返回类型指导**:
+- 按业务属性查询命名为 `findByXxx`（如 `findByUsername`、`findByTargetAndPurpose`）
+- 返回单个聚合时：可能不存在用 `Optional<Aggregate>`，必定存在直接返回 `Aggregate`
+- 查询方法参数可使用值对象类型（如 `Username`、`CodePurpose`），提升类型安全性
+- 不在仓储接口定义分页查询、批量查询（属于 CQRS 读模型范畴）
 
 **加载 skill**：`ddd-domain-service`（仓储定义）
 
@@ -177,6 +208,34 @@ description: DDD代码落地的阶段化流程。根据建模文档（domain-mod
 3. 领域服务是无状态的
 4. Policy → 根据建模文档的 Policy 清单生成，监听事件触发命令
 
+**Policy 代码模板**：
+```java
+package {basePackage}.domain.{子域}.service;
+
+import {basePackage}.domain.{子域}.command.{命令名}Command;
+import {basePackage}.domain.{子域}.event.{事件名}Event;
+
+/**
+ * {Policy 中文名}
+ */
+public class {Policy名}Policy {
+
+    /**
+     * 根据事件生成命令
+     */
+    public {命令名}Command on({事件名}Event event) {
+        // 从事件中提取数据，构造命令
+        return new {命令名}Command(event.getXxx(), ...);
+    }
+}
+```
+
+**Policy 约束**：
+- 普通类（非接口），无需 `@Component` 注解
+- 方法名固定为 `on`，入参为领域事件，返回领域命令
+- Policy 本身不执行命令，只负责事件→命令转换
+- 命令的实际执行由外部调度器或应用服务完成
+
 **加载 skill**：`ddd-domain-service`
 
 **包路径**：`{basePackage}.domain.{子域}.service`
@@ -193,7 +252,7 @@ description: DDD代码落地的阶段化流程。根据建模文档（domain-mod
 
 **生成规则**：
 1. 一个子域一个 ApplicationService
-2. 注入该子域所有的 `{命令名}Command.Handler`（Spring Bean，通过 `@Autowired` 注入）
+2. 注入该子域所有的 `{命令名}Command.Handler`（Spring Bean，通过构造器注入：`@AllArgsConstructor` + `private final` 字段）
 3. 每个用例方法对应一个或多个命令的编排
 4. `@Transactional(rollbackFor = Exception.class)` 加在方法上
 5. 不包含业务逻辑，职责只有四件事：Req→Command 转换 + 事务管理 + 命令分发 + 结果转换
@@ -201,6 +260,15 @@ description: DDD代码落地的阶段化流程。根据建模文档（domain-mod
 7. 为每个命令生成对应的 Req 类，放在 `{basePackage}.application.{子域}.req` 包下
 8. Req 类是简单的数据载体（`@Getter @AllArgsConstructor` 或 `@Data`）
 9. 返回 DTO 而非领域对象
+10. 为每个用例方法定义返回 DTO 类，放在 `{basePackage}.application.common.dto` 包下
+11. DTO 类是不可变的数据载体（`@Getter @AllArgsConstructor` + `private final` 字段）
+12. 常见 DTO 类型：
+    - `CommandResultDTO`：通用命令执行结果（success、message）
+    - `{聚合名}IdDTO`：聚合 ID 返回对象（如 `UserIdDTO`）
+    - `{业务对象}DTO`：业务数据返回对象（如 `VerificationTokenDTO`）
+13. Req 与 DTO 的职责区分：
+    - Req：入参对象，承载用户输入，放在 `{basePackage}.application.{子域}.req` 包
+    - DTO：出参对象，承载返回数据，放在 `{basePackage}.application.common.dto` 包（跨子域共享）或 `{basePackage}.application.{子域}.dto` 包（子域专用）
 
 **加载 skill**：`ddd-ports-adapters`（Application Service 模板和强制规则）
 
@@ -225,6 +293,9 @@ description: DDD代码落地的阶段化流程。根据建模文档（domain-mod
 - [ ] 每个 Command 内部都有对应的 Handler 静态类
 - [ ] 每个聚合都有对应的 Repository 接口
 - [ ] ApplicationService 覆盖了所有命令
+- [ ] 所有 Policy 类遵循事件监听模板（监听事件 → 触发命令）
+- [ ] 所有 ApplicationService 方法返回 DTO，未直接暴露领域对象
+- [ ] 每个命令都有对应的 Req 类，Req 类放在正确的包路径下
 
 ---
 
