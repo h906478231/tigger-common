@@ -97,6 +97,29 @@ DDD 工厂封装聚合从无到有的创建过程（业务上的"从无到有"�
 ### Policy 是领域服务
 无状态，封装领域逻辑。
 
+### Policy 是 Spring Bean
+标注 `@Component`，由 Spring 管理为单例。
+
+### Policy 注入 Command.Handler
+Policy 内部通过构造器注入需要触发的 `Command.Handler`，禁止用 `new` 创建 Handler 实例：
+```java
+@Component
+@AllArgsConstructor
+public class NotifyShipmentAfterPaymentPolicy {
+
+    private final ShipmentCommand.Handler shipmentCommandHandler;
+    private final NotificationService notificationService;
+
+    @EventListener
+    public void on(OrderPaidEvent event) {
+        // 执行业务逻辑
+        // ...
+        // 触发命令
+        shipmentCommandHandler.handle(new CreateShipmentCommand(...));
+    }
+}
+```
+
 ### Policy 不必异步
 建模时未说明同步异步，这是技术实现细节。根据非功能性约束选择。
 
@@ -116,3 +139,6 @@ DDD 工厂封装聚合从无到有的创建过程（业务上的"从无到有"�
 
 ### 递归风险
 Policy 触发命令 → 命令产生事件 → 事件被 Policy 监听。设计时确保过程能结束，不无限递归。
+
+### 禁止事项
+- ❌ Policy 中用 `new` 创建 Command.Handler 实例（必须通过构造器注入）
