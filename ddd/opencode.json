@@ -1,66 +1,77 @@
 {
-    "$schema": "https://opencode.ai/config.json",
-    "plugin": [
-        "oh-my-opencode"
-    ],
-    "agent": {
-        "plan": {
-            "options": {
-                "store": true
-            },
-            "permission": {}
-        },
-        "build": {
-            "options": {
-                "store": false
-            },
-            "permission": {}
-        }
+  "$schema": "https://opencode.ai/config.json",
+  "agent": {
+    "build": {
+      "options": {
+        "store": false
+      },
+      "permission": {}
     },
-    "provider": {
-        "openai": {
-            "models": {
-                "gpt-5.3-codex": {
-                    "name": "GPT-5.3 Codex",
-                    "options": {
-                        "store": false
-                    },
-                    "variants": {
-                        "low": {},
-                        "medium": {},
-                        "high": {},
-                        "xhigh": {}
-                    }
-                }
-            },
-            "options": {
-                "apiKey": "sk-77d1578abfed0f1c6917ee79af6da6e520d460c4aae89c39e844713c7cb4a322",
-                "baseURL": "http://api.yescode.cloud/v1"
-            }
-        },
-        "fucheers": {
-            "name": "fucheers",
-            "npm": "@ai-sdk/openai-compatible",
-            "models": {
-                "claude-opus-4-6": {
-                    "name": "claude-opus-4-6"
-                },
-                "claude-sonnet-4-6": {
-                    "name": "claude-sonnet-4-6"
-                }
-            },
-            "options": {
-                "baseURL": "https://www.fucheers.top/v1",
-                "apiKey": "sk-i3QsKnRJncKU26OwPVf1wC082c1A0Q5SYm3N9HAFgK3nxkSL"
-            }
-        },
-        "anthropic": {
-            "options": {
-                "baseURL": "https://bmai.kun8.vip/v1",
-                "apiKey": "bma_365580be75490617c4f1fd63f3141a30ada781ee28d3695a38ac75c25f3bbbb7"
-            },
-            "npm": "@ai-sdk/anthropic"
-        }
+    "plan": {
+      "options": {
+        "store": true
+      },
+      "permission": {}
+    }
+  },
+  "disabled_providers": [],
+  "plugin": [
+    "oh-my-opencode@latest"
+  ],
+  "provider": {
+    "anthropic": {
+      "models": {},
+      "npm": "@ai-sdk/anthropic",
+      "options": {
+        "apiKey": "bma_365580be75490617c4f1fd63f3141a30ada781ee28d3695a38ac75c25f3bbbb7",
+        "baseURL": "https://bmai.kun8.vip/v1"
+      }
     },
-    "disabled_providers": []
+    "anthropic-self": {
+      "models": {},
+      "npm": "@ai-sdk/anthropic",
+      "options": {
+        "apiKey": "bma_335278571e7f4d3e45c1a47eea596b7f50d5441ce6b82a47287b9dda9655263d",
+        "baseURL": "https://bmai.kun8.vip/v1"
+      }
+    },
+    "fucheers": {
+      "models": {
+        "claude-opus-4-6": {
+          "name": "claude-opus-4-6"
+        },
+        "claude-sonnet-4-6": {
+          "name": "claude-sonnet-4-6"
+        }
+      },
+      "npm": "@ai-sdk/openai-compatible",
+      "options": {
+        "apiKey": "sk-odxhxpmQzfZil1dADpvL145CgOIYY4iDfTfGdHXHEpoOQhVQ",
+        "baseURL": "https://www.fucheers.top/v1"
+      }
+    },
+    "openai": {
+      "models": {
+        "gpt-5.2": {
+          "name": "GPT-5.2"
+        },
+        "gpt-5.3-codex": {
+          "name": "GPT-5.3 Codex",
+          "options": {
+            "store": false
+          },
+          "variants": {
+            "high": {},
+            "low": {},
+            "medium": {},
+            "xhigh": {}
+          }
+        }
+      },
+      "options": {
+        "apiKey": "sk-77d1578abfed0f1c6917ee79af6da6e520d460c4aae89c39e844713c7cb4a322",
+        "baseURL": "http://api.yescode.cloud/v1"
+      }
+    }
+  }
 }
