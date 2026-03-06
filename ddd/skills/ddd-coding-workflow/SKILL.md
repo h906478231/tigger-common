@@ -1,416 +1,392 @@
----
+﻿---
 name: ddd-coding-workflow
-description: DDD代码落地的阶段化流程。根据建模文档（domain-model.md）按固定阶段生成领域层和应用层代码。当需要将DDD建模结果转化为代码时加载此skill。
+description: DDD 代码落地的双阶段工作流。先根据 `domain-model.md` 生成领域层代码，再根据 `application-model.md` 生成应用层代码。领域模型纯领域，应用模型负责用例编排。
 ---
 
 # DDD 代码落地工作流
 
+## 目标
+
+把建模结果按两段落地：
+
+- 第一段：领域层代码生成，只依赖 `docs/ddd/domain-model.md`
+- 第二段：应用层代码生成，依赖 `docs/ddd/domain-model.md` 和 `docs/ddd/application-model.md`
+
+`domain-model.md` 保持纯领域，不承担应用服务编排信息。
+`application-model.md` 负责承载应用层用例、请求/返回模型、事务边界和命令编排。
+
+## 架构前提
+
+1. **优先使用独立领域模块**：领域代码应放在单独的 domain 模块中，不依赖 application 模块。
+2. **无独立模块时也要独立包根**：如果用户明确不拆模块，仍必须使用独立包根隔离领域代码，例如 `{basePackage}.ddddomain`。
+3. **应用层只依赖领域公开接口**：应用层不得依赖聚合实现细节。应用层与领域层交互时，优先依赖领域模块暴露的公开接口。
+4. **领域段可以独立执行**：没有 `application-model.md` 时，可以只执行领域层生成。
+5. **应用段不得倒推建模**：`ddd-coding-workflow` 不能因为应用层生成需要而修改 `domain-model.md` 或重做聚合边界。
+
 ## 前置条件
 
-1. `docs/ddd/domain-model.md` 已存在且包含完整建模结果
-2. 项目中已有 shared 基类（AggregateRoot、DomainEvent、Identifier、DomainException），如果没有则在阶段 1 创建
+### 领域层生成前提
+
+1. `docs/ddd/domain-model.md` 已存在且包含完整纯领域建模结果
+2. 项目中已有 shared 基类（`AggregateRoot`、`DomainEvent`、`Identifier`、`DomainException`），如果没有则在阶段 1 创建
+
+### 应用层生成前提
+
+1. `docs/ddd/domain-model.md` 已存在
+2. `docs/ddd/application-model.md` 已存在且包含完整应用编排结果
+3. 领域层代码已生成并编译通过
 
 ## 输入
 
-建模文档 `docs/ddd/domain-model.md`，包含：
-- 领域事件清单（含类名）
-- 领域命令清单（含类名、前置条件）
+### 输入一：`docs/ddd/domain-model.md`
+
+至少包含：
+
+- 限界上下文/子域
+- 领域事件清单（含类名、所属聚合）
+- 事件字段定义
+- 领域命令清单（含类名、目标聚合、命令类型、前置条件）
+- 命令参数定义
 - Policy 清单（含类名）
-- 聚合设计（含聚合根、ID、状态数据、不变量、领域服务）
+- 聚合设计（含聚合根、ID、ID 值类型、状态数据、不变量、领域服务/端口）
 - 聚合间关系
 
-## 执行流程（不可跳步）
+### 输入二：`docs/ddd/application-model.md`
+
+至少包含：
+
+- 模块与依赖约束
+- 应用服务清单
+- 用例清单
+- 请求模型定义
+- 返回模型定义
+- 一致性要求与事务边界
+- 领域公开接口约束
+
+## 执行流程
 
 ```
-阶段 1：生成 shared 基类 → 验证 →
-阶段 2：生成值对象与枚举 → 验证 →
-阶段 3：生成领域事件 → 验证 →
-阶段 4：生成领域命令（含 CommandHandler 内部静态类） → 验证 →
-阶段 5：生成聚合根 → 验证 →
-阶段 6：生成仓储接口 → 验证 →
-阶段 7：生成领域服务 → 验证 →
-阶段 8：生成 Application Service → 验证 →
-阶段 9：整体编译验证 → 验证 →
-阶段 10：生成单元测试 → 验证 →
-阶段 11：生成集成测试 → 验证
+第一段：领域层生成
+[1/9] 生成 shared 基类 →
+[2/9] 生成值对象与枚举 →
+[3/9] 生成领域事件 →
+[4/9] 生成领域命令与领域公开入口 →
+[5/9] 生成聚合根 →
+[6/9] 生成仓储接口与领域端口 →
+[7/9] 生成领域服务与 Policy 骨架 →
+[8/9] 领域层编译验证 →
+[9/9] 领域层单元测试 →
+
+第二段：应用层生成
+[1/4] 生成 Req / DTO →
+[2/4] 生成 Application Service →
+[3/4] 应用层编译验证 →
+[4/4] 应用层集成测试
 ```
+
+如果缺少 `application-model.md`，执行完第一段后停止，并明确告诉用户应用层生成前置条件未满足。
 
 ---
+
+## 第一段：领域层生成
 
 ### 阶段 1：生成 shared 基类
 
-**目标**：确保领域层的基础设施类存在。
+目标：确保领域层基础类存在。
 
-**检查是否已存在**：
-- `AggregateRoot<ID>` — 聚合根基类，提供 domainEvents 管理
-- `DomainEvent` — 领域事件基类，含 eventId、occurredOn、aggregateType、aggregateId
-- `Identifier<T>` — 聚合 ID 基类
-- `DomainException` — 领域异常基类
+检查项：
 
-**如果已存在**：跳过，直接进入阶段 2。
-**如果不存在**：按照项目代码风格创建。
+- `AggregateRoot<ID>`
+- `DomainEvent`
+- `Identifier<T>`
+- `DomainException`
 
-**设计约束**：
-1. `AggregateRoot<ID>`：
-   - 泛型参数 `ID extends Identifier<?>`
-   - 提供 `private final List<DomainEvent> domainEvents` 字段
-   - 提供 `protected void registerEvent(DomainEvent event)` 方法
-   - 提供 `public List<DomainEvent> getDomainEvents()` 返回不可变副本
-   - 提供 `public void clearEvents()` 方法
-2. `DomainEvent`：
-   - 所有字段 `private final`（不可变）
-   - 必须包含：`String eventId`（UUID）、`LocalDateTime occurredOn`、`String aggregateType`、`String aggregateId`
-   - 构造函数接收 `aggregateType` 和 `aggregateId`，内部自动生成 `eventId` 和 `occurredOn`
-3. `Identifier<T>`：
-   - 泛型参数 `T` 为 ID 值类型
-   - `private final T value` 字段
-   - 构造函数对 `value` 进行非空校验
-   - 重写 `equals()`、`hashCode()`、`toString()` 方法
-4. `DomainException`：
-   - 继承 `RuntimeException`
-   - 包含 `private final String code` 字段
-   - 构造函数接收 `code` 和 `message` 参数
+设计约束：
 
-**加载 skill**：`ddd-aggregate`（AggregateRoot 定义）、`ddd-domain-event`（DomainEvent 定义）
+- `AggregateRoot<ID>` 提供 `domainEvents` 管理能力
+- `DomainEvent` 必须包含 `eventId`、`occurredOn`、`aggregateType`、`aggregateId`
+- `Identifier<T>` 负责 ID 值封装与相等性判断
+- `DomainException` 继承 `RuntimeException`
 
-**验证**：编译通过。
+加载 skill：`ddd-aggregate`、`ddd-domain-event`
 
----
+验证：编译通过。
 
 ### 阶段 2：生成值对象与枚举
 
-**目标**：根据建模文档中聚合的"内部状态数据"，生成值对象和枚举类。
+目标：根据 `domain-model.md` 的事件字段、命令参数、聚合状态数据生成值对象和枚举。
 
-**输入来源**：建模文档 → 聚合设计 → 内部状态数据字段列表
+生成规则：
 
-**生成规则**：
 1. 聚合 ID → 继承 `Identifier<T>` 的值对象类
-**ID 生成策略指导**:
-- **数据库序列**(推荐大部分场景):易实现、全局有序、空间小,适合关系型数据库场景
-- **UUIDv7**(数据库不支持序列时推荐):简单、基本有序、无需额外基础设施,适合分布式场景
-- **雪花算法**:极高性能、全局有序,需管理 worker node id,适合高并发写入场景
-- 选择原则:优先数据库序列,无序列支持时用 UUIDv7,极高性能要求时用雪花算法
-2. 状态枚举（如订单状态）→ 枚举类
-3. 复合字段（如地址、金额）→ 值对象类
-4. 简单字段（如 String、int）→ 不生成，直接在聚合中使用
+2. 状态枚举 → 枚举类
+3. 复合语义字段（如地址、金额、目标、用途）→ 值对象类
+4. 简单标量字段 → 在聚合或命令中直接使用
+5. 优先复用已有值对象，避免同义字段重复生成
 
-**加载 skill**：`ddd-value-object`
+包路径：
 
-**包路径**：`{basePackage}.domain.{子域}.model`
+- 独立领域模块时：`{domainBasePackage}.model`
+- 单模块隔离时：`{basePackage}.ddddomain.model`
 
-**验证**：编译通过。
+加载 skill：`ddd-value-object`
 
----
+验证：编译通过。
 
 ### 阶段 3：生成领域事件
 
-**目标**：根据建模文档的事件清单，生成领域事件类。
+目标：根据领域事件清单和事件字段定义生成事件类。
 
-**输入来源**：建模文档 → 领域事件清单
+生成规则：
 
-**生成规则**：
 1. 每个事件一个类，继承 `DomainEvent`
 2. 类名必须以 `Event` 结尾
-3. 事件是不可变的：所有字段 `private final`，`@Getter`，无 setter
-4. 构造函数调用 `super(aggregateType, aggregateId)` 并初始化所有字段
-5. 事件携带足够的业务信息（减少消费方回查聚合）
+3. 事件字段完全来自 `domain-model.md`
+4. 事件必须不可变：`private final` + getter，无 setter
+5. 事件构造函数调用 `super(aggregateType, aggregateId)`
+6. 事件携带足够业务信息，减少消费方回查聚合
 
-**加载 skill**：`ddd-domain-event`
+包路径：
 
-**包路径**：`{basePackage}.domain.{子域}.event`
+- 独立领域模块时：`{domainBasePackage}.event`
+- 单模块隔离时：`{basePackage}.ddddomain.event`
 
-**验证**：编译通过。
+加载 skill：`ddd-domain-event`
 
----
+验证：编译通过。
 
-### 阶段 4：生成领域命令（含 CommandHandler）
+### 阶段 4：生成领域命令与领域公开入口
 
-**目标**：根据建模文档的命令清单，生成命令类及其内部的 CommandHandler 静态类。
+目标：根据领域命令清单生成命令类，并为应用层暴露稳定的领域入口。
 
-**输入来源**：建模文档 → 领域命令清单 + 聚合设计
+生成规则：
 
-**生成规则**：
-1. 每个命令一个 `final class`，类名必须以 `Command` 结尾
-2. 命令是不可变值对象：所有字段 `private final`，`@Getter @AllArgsConstructor`
-3. 命令不包含业务逻辑，只是数据载体
-4. 命令参数来自建模文档的"输入数据"列
-5. 每个 Command 内部定义一个 `public static class Handler`，作为该命令的处理器
-6. Handler 只有一个 public 方法 `handle(XxxCommand command)`
-7. Handler 依赖通过构造器注入（`@AllArgsConstructor` + `private final` 字段）
-8. Handler 不包含事务注解（事务在应用层）
-9. 创建型命令 Handler：前置校验 → 聚合工厂创建 → 保存
-10. 操作型命令 Handler：加载聚合 → 空值检查 → 调用业务方法 → 保存
-11. 业务逻辑在聚合内部，Handler 只做编排
+1. 每个命令一个 `final class`，类名以 `Command` 结尾
+2. 命令参数完全来自 `domain-model.md`
+3. 命令只做数据承载，不写业务逻辑
+4. 默认生成领域公开入口接口，例如 `RegisterAccountCommandHandler`
+5. 默认生成实现类，例如 `RegisterAccountCommandHandlerImpl`
+6. 应用层和 Policy 优先依赖公开接口，不依赖实现类
+7. 如果项目已有稳定的 `XxxCommand.Handler` 风格，可遵循现有风格，但必须保证应用层只依赖领域公共 API 包
+8. 创建型命令实现：前置校验 → 聚合工厂创建 → 保存
+9. 操作型命令实现：加载聚合 → 空值检查 → 调用业务方法 → 保存
+10. 业务逻辑在聚合内部，公开入口实现只做编排
 
-**加载 skill**：`ddd-domain-command`（Command + Handler 模板和强制规则）
+包路径建议：
 
-**包路径**：`{basePackage}.domain.{子域}.command`
+- 命令：`{domainBasePackage}.command` 或 `{basePackage}.ddddomain.command`
+- 公开接口：`{domainBasePackage}.api` 或 `{basePackage}.ddddomain.api`
+- 实现类：`{domainBasePackage}.command.impl` 或 `{basePackage}.ddddomain.command.impl`
 
-**验证**：编译通过。
+加载 skill：`ddd-domain-command`
 
----
+验证：
+
+- 每个命令都有对应命令类
+- 每个命令都有对应领域公开入口
+- 应用层不依赖实现类
 
 ### 阶段 5：生成聚合根
 
-**目标**：根据建模文档的聚合设计，生成聚合根类。
+目标：根据聚合设计生成聚合根类。
 
-**输入来源**：建模文档 → 聚合设计（聚合根、ID、承担的命令、产生的事件、内部状态数据、不变量）
+生成规则：
 
-**生成规则**：
 1. 继承 `AggregateRoot<{聚合ID类型}>`
-2. 内部状态字段来自建模文档的"内部状态数据"
-3. 创建型命令 → 静态工厂方法 `create(...)`，内部调用 `registerEvent()`
-4. 操作型命令 → 实例方法，内部执行业务逻辑 + `registerEvent()`
+2. 内部状态字段来自聚合设计中的状态数据
+3. 创建型命令 → 静态工厂方法 `create(...)`
+4. 操作型命令 → 实例业务方法
 5. 不变量 → 在业务方法中用 guard clause 强制保证
-6. 私有构造函数，防止外部直接 new
-7. `@Getter` 暴露只读状态，无 public setter
+6. 私有构造函数，禁止外部直接 new
+7. 只暴露只读状态，不提供 public setter
 
-**加载 skill**：`ddd-aggregate`
+包路径：
 
-**包路径**：`{basePackage}.domain.{子域}.aggregate`
+- 独立领域模块时：`{domainBasePackage}.aggregate`
+- 单模块隔离时：`{basePackage}.ddddomain.aggregate`
 
-**验证**：编译通过。
+加载 skill：`ddd-aggregate`
 
----
+验证：编译通过。
 
-### 阶段 6：生成仓储接口
+### 阶段 6：生成仓储接口与领域端口
 
-**目标**：为每个聚合生成仓储接口（端口）。
+目标：为聚合和领域能力生成稳定的领域端口。
 
-**输入来源**：建模文档 → 聚合设计
+生成规则：
 
-**生成规则**：
-1. 接口定义在领域层，实现在基础设施层
-2. 必须包含 `save(Aggregate)` 和 `findById(AggregateId)`
-3. 根据业务需要添加其他查询方法（如 `findByUsername`）
-4. 仓储遵循整存整取原则
-**查询方法命名与返回类型指导**:
-- 按业务属性查询命名为 `findByXxx`（如 `findByUsername`、`findByTargetAndPurpose`）
-- 返回单个聚合时：可能不存在用 `Optional<Aggregate>`，必定存在直接返回 `Aggregate`
-- 查询方法参数可使用值对象类型（如 `Username`、`CodePurpose`），提升类型安全性
-- 不在仓储接口定义分页查询、批量查询（属于 CQRS 读模型范畴）
+1. 为每个聚合生成 Repository 接口
+2. Repository 至少包含 `save()` 和 `findById()`
+3. 仅生成建模文档明确需要的查询方法，不因应用层方便性临时新增查询
+4. 唯一性校验、密码加密、外部验证等能力生成领域端口接口
+5. 接口定义在领域层，具体实现在基础设施层
 
-**加载 skill**：`ddd-domain-service`（仓储定义）
+包路径：
 
-**包路径**：`{basePackage}.domain.{子域}.repository`
+- 独立领域模块时：`{domainBasePackage}.repository`、`{domainBasePackage}.port`
+- 单模块隔离时：`{basePackage}.ddddomain.repository`、`{basePackage}.ddddomain.port`
 
-**验证**：编译通过。
+加载 skill：`ddd-domain-service`
 
----
+验证：编译通过。
 
-### 阶段 7：生成领域服务
+### 阶段 7：生成领域服务与 Policy 骨架
 
-**目标**：根据建模文档中聚合关联的领域服务，生成领域服务接口或类。
+目标：根据聚合设计和 Policy 清单生成领域服务与 Policy 骨架。
 
-**输入来源**：建模文档 → 聚合设计 → 领域服务字段
+生成规则：
 
-**生成规则**：
-1. 需要外部实现的（如唯一性检查）→ 定义为接口（端口），实现在基础设施层
-2. 纯领域逻辑的 → 直接实现为类
-3. 领域服务是无状态的
-4. Policy → 根据建模文档的 Policy 清单生成，监听事件触发命令
+1. 纯领域逻辑 → 生成领域服务类
+2. 需外部实现的能力 → 生成接口（端口）
+3. Policy 只根据 `domain-model.md` 的 Policy 清单生成骨架，不自行扩展监听链路
+4. Policy 默认依赖领域公开入口接口，而不是实现类
+5. 若技术实现需要 Spring 事件监听器，可在代码骨架中体现，但不得改变建模语义
 
-**Policy 代码模板**：
-```java
-package {basePackage}.domain.{子域}.service;
+包路径：
 
-import {basePackage}.domain.{子域}.command.{命令名}Command;
-import {basePackage}.domain.{子域}.event.{事件名}Event;
-import lombok.AllArgsConstructor;
-import org.springframework.stereotype.Component;
-import org.springframework.context.event.EventListener;
+- 独立领域模块时：`{domainBasePackage}.service`
+- 单模块隔离时：`{basePackage}.ddddomain.service`
 
-/**
- * {Policy 中文名}
- * Spring Bean，通过监听领域事件触发命令
- */
-@Component
-@AllArgsConstructor
-public class {Policy名}Policy {
+加载 skill：`ddd-domain-service`
 
-    private final {命令名}Command.Handler {命令名小写}CommandHandler;
+验证：编译通过。
 
-    /**
-     * 监听领域事件，触发相应命令
-     *
-     * @param event 领域事件
-     */
-    @EventListener
-    public void handle{事件名去除Event后缀}({事件名}Event event) {
-        // 1. 执行业务逻辑（可选），决定是否需要触发命令
-        // ...
+### 阶段 8：领域层编译验证
 
-        // 2. 构造命令
-        {命令名}Command command = new {命令名}Command(
-                event.getXxx(),
-                event.getYyy()
-        );
+目标：确保领域层代码独立编译通过。
 
-        // 3. 执行命令
-        {命令名小写}CommandHandler.handle(command);
-    }
-}
-```
+验证通过标准：
 
-**Policy 约束**：
-- 标注 `@Component`，由 Spring 管理为单例
-- 通过构造器注入需要触发的 `Command.Handler`（禁止用 `new` 创建）
-- 使用 `@EventListener` 监听领域事件
-- 监听方法命名规则：`handle{事件名去除Event后缀}`，如 `OrderPaidEvent` → `handleOrderPaid()`
-- Policy 内部决定是否触发命令以及构造命令参数
-- 命令的实际执行由注入的 Handler 完成
-**加载 skill**：`ddd-domain-service`
+- [ ] 领域层无编译错误
+- [ ] 领域层不依赖 application 包或 application 模块
+- [ ] 每个命令都有公开入口
+- [ ] 每个聚合都有对应 Repository 接口
+- [ ] Policy 仅依赖领域公开 API
 
-**包路径**：`{basePackage}.domain.{子域}.service`
+### 阶段 9：领域层单元测试
 
-**验证**：编译通过。
+目标：基于 `domain-model.md` 为领域层生成完整测试。
 
----
+测试范围：
 
-### 阶段 8：生成 Application Service
+- 聚合根业务方法
+- 不变量
+- 领域命令公开入口
+- Policy 事件触发关系
 
-**目标**：为每个子域生成应用服务，作为外部调用领域层的入口。
+加载 skill：`ddd-unit-testing`
 
-**输入来源**：建模文档 → 领域命令清单（按子域分组）
+验证：
 
-**生成规则**：
-1. 一个子域一个 ApplicationService
-2. 注入该子域所有的 `{命令名}Command.Handler`（Spring Bean，通过构造器注入：`@AllArgsConstructor` + `private final` 字段）
-3. 每个用例方法对应一个或多个命令的编排
-4. `@Transactional(rollbackFor = Exception.class)` 加在方法上
-5. 不包含业务逻辑，职责只有四件事：Req→Command 转换 + 事务管理 + 命令分发 + 结果转换
-6. 入参为 `{命令名}Req` 对象，在方法内部转换为 Command。Command 不暴露给应用层之外
-7. 为每个命令生成对应的 Req 类，放在 `{basePackage}.application.{子域}.req` 包下
-8. Req 类是简单的数据载体（`@Getter @AllArgsConstructor` 或 `@Data`）
-9. 返回 DTO 而非领域对象
-10. 为每个用例方法定义返回 DTO 类，放在 `{basePackage}.application.common.dto` 包下
-11. DTO 类是不可变的数据载体（`@Getter @AllArgsConstructor` + `private final` 字段）
-12. 常见 DTO 类型：
-    - `CommandResultDTO`：通用命令执行结果（success、message）
-    - `{聚合名}IdDTO`：聚合 ID 返回对象（如 `UserIdDTO`）
-    - `{业务对象}DTO`：业务数据返回对象（如 `VerificationTokenDTO`）
-13. Req 与 DTO 的职责区分：
-    - Req：入参对象，承载用户输入，放在 `{basePackage}.application.{子域}.req` 包
-    - DTO：出参对象，承载返回数据，放在 `{basePackage}.application.common.dto` 包（跨子域共享）或 `{basePackage}.application.{子域}.dto` 包（子域专用）
-
-**加载 skill**：`ddd-ports-adapters`（Application Service 模板和强制规则）
-
-**包路径**：`{basePackage}.application.{子域}`
-
-**验证**：编译通过。
-
----
-
-### 阶段 9：整体编译验证
-
-**目标**：确保所有生成的代码可以编译通过。
-
-**执行步骤**：
-1. 对所有变更文件执行 `lsp_diagnostics`，确认无编译错误
-2. 如果项目有构建命令，执行编译验证
-3. 检查依赖方向：领域层不依赖应用层或基础设施层
-
-**验证通过标准**：
-- [ ] 所有文件编译无错误
-- [ ] 领域层无外部依赖（除基础框架如 lombok、slf4j）
-- [ ] 每个 Command 内部都有对应的 Handler 静态类
-- [ ] 每个聚合都有对应的 Repository 接口
-- [ ] ApplicationService 覆盖了所有命令
-- [ ] 所有 Policy 类遵循事件监听模板（监听事件 → 触发命令）
-- [ ] 所有 ApplicationService 方法返回 DTO，未直接暴露领域对象
-- [ ] 每个命令都有对应的 Req 类，Req 类放在正确的包路径下
-
----
-
-### 阶段 10：生成单元测试
-
-**目标**：为领域层核心逻辑生成单元测试，基于建模文档全量覆盖所有业务场景。
-
-**输入来源**：建模文档 + 阶段1-8生成的所有领域层代码
-
-**生成规则**：
-1. **聚合根测试**：基于建模文档的"前置条件"和"不变量"生成完整场景测试
-   - 创建方法：成功路径 + 每个参数校验 + 组合规则校验
-   - 业务方法：成功路径 + 每个前置条件违反场景 + 状态转换场景 + 边界值场景
-   - 不变量：每个不变量的验证测试 + 破坏场景测试
-2. **Command测试**：基于建模文档的"领域命令清单"中的"前置条件"生成完整场景测试
-   - 成功路径：验证保存 + 验证事件产生
-   - 每个前置条件违反场景：验证抛出异常 + 验证未保存（或状态未变更）
-   - 领域服务校验失败场景
-   - 聚合不存在场景（操作型命令）
-3. **Policy测试**：每个Policy至少1个测试（验证事件触发命令）
-4. **测试命名**：`{方法名}_{前置条件}_{预期结果}()` 格式
-5. **领域事件验证**：每个业务方法测试必须验证产生了正确的领域事件
-6. **使用真实聚合**：不mock聚合根，测试真实业务逻辑
-7. **Mock基础设施**：Repository、领域服务接口使用Mockito mock
-
-**加载 skill**：`ddd-unit-testing`（单元测试模板和完整场景覆盖规则）
-
-**包路径**：与被测试类相同，但在 `src/test/java` 下
-
-**验证**：
-- [ ] 每个聚合根的每个业务方法都有完整场景覆盖（成功路径 + 所有前置条件违反场景）
-- [ ] 每个Command的每个前置条件都有对应的测试
+- [ ] 聚合根场景覆盖完整
+- [ ] 命令前置条件都有对应测试
 - [ ] 每个不变量都有验证测试
-- [ ] 每个Policy至少有1个测试
-- [ ] 执行 `mvn test -Dtest=*Test` 所有单元测试通过
-- [ ] 单元测试执行时间 < 30秒
+- [ ] 每个 Policy 至少有 1 个测试
 
 ---
 
-### 阶段 11：生成集成测试
+## 第二段：应用层生成
 
-**目标**：为基础设施层生成集成测试，验证持久化和事件发布。
+### 阶段 1：生成 Req / DTO
 
-**输入来源**：阶段6生成的Repository接口 + 阶段8生成的ApplicationService
+目标：根据 `application-model.md` 生成应用层请求模型和返回模型。
 
-**生成规则**：
-1. **Repository集成测试**：每个Repository至少2个测试（save + findById）
-2. **ApplicationService集成测试**：每个ApplicationService至少1个测试（完整用例流程）
-3. **使用内存数据库**：H2或配置test profile
-4. **验证事务边界**：测试异常时事务回滚
-5. **测试命名**：`{被测试类名}IntegrationTest.java`
+生成规则：
 
-**加载 skill**：`ddd-unit-testing`（集成测试模板和规则）
+1. Req 只来自 `application-model.md` 的请求模型定义
+2. DTO 只来自 `application-model.md` 的返回模型定义
+3. 不从 `domain-model.md` 反推 Req 或 DTO
+4. Req 与 DTO 只做数据传递，不写业务逻辑
 
-**包路径**：与被测试类相同，但在 `src/test/java` 下
+包路径：
 
-**验证**：
-- [ ] 每个Repository至少有2个测试
-- [ ] 每个ApplicationService至少有1个测试
-- [ ] 执行 `mvn test -Dtest=*IntegrationTest` 所有集成测试通过
-- [ ] 集成测试执行时间 < 2分钟
+- `application.{子域}.req`
+- `application.{子域}.dto` 或 `application.common.dto`
+
+加载 skill：`ddd-ports-adapters`
+
+验证：编译通过。
+
+### 阶段 2：生成 Application Service
+
+目标：根据 `application-model.md` 的应用服务清单和用例清单生成应用服务。
+
+生成规则：
+
+1. Application Service 的边界来自 `application-model.md`，不从纯领域模型猜测
+2. 每个用例方法对应一个明确的用例
+3. Application Service 只做四件事：Req → 调用领域公开接口 → 事务管理 → 结果转换
+4. 应用层依赖领域公开接口，不依赖聚合实现或领域实现类
+5. 方法上的事务边界和一致性要求来自 `application-model.md`
+6. 一个用例可以编排多个领域公开接口
+7. 不在应用层写领域业务判断
+8. 如果 `application-model.md` 标注最终一致，则只生成编排边界和调用骨架，不生成 MQ、Outbox、补偿等基础设施实现
+
+包路径：
+
+- `application.{子域}`
+
+加载 skill：`ddd-ports-adapters`
+
+验证：
+
+- [ ] 所有用例都有对应方法
+- [ ] 所有方法只依赖领域公开接口
+- [ ] 事务边界与 `application-model.md` 一致
+- [ ] 未直接暴露领域对象给外部
+
+### 阶段 3：应用层编译验证
+
+目标：确保应用层与领域层协作正确，且依赖方向未破坏。
+
+验证通过标准：
+
+- [ ] 应用层编译通过
+- [ ] 应用层不依赖领域实现包
+- [ ] 领域层仍不依赖应用层
+- [ ] 所有 Req / DTO 放在正确包路径
+
+### 阶段 4：应用层集成测试
+
+目标：验证应用层用例编排、事务边界和与领域层的集成行为。
+
+测试范围：
+
+- Application Service 用例流程
+- 事务提交与回滚
+- Repository 与领域公开入口集成
+
+加载 skill：`ddd-unit-testing`
+
+验证：
+
+- [ ] 每个 Application Service 至少有 1 个集成测试
+- [ ] 关键事务边界都有回滚测试
+- [ ] 集成测试只验证已建模的用例，不额外发明用例
 
 ---
 
-## 关键约束（贯穿全流程）
+## 关键约束
 
-1. **不可跳步**：必须按 1→2→3→4→5→6→7→8→9→10→11 顺序执行
-2. **每阶段必须验证**：生成代码后立即验证编译，不通过则修复后再进入下一阶段
-3. **严格遵循建模文档**：类名、字段、关系必须与 `domain-model.md` 一致
-4. **加载对应 skill**：每个阶段必须加载指定的 skill，遵循其中的强制规则和代码模板
-5. **依赖方向不可违反**：domain ← application ← adapter/infrastructure
-6. **不生成基础设施层代码**：本流程只生成领域层和应用层，基础设施层（Repository 实现、MQ 适配器等）单独处理
-7. **匹配项目现有风格**：如果项目中已有 DDD 代码，新生成的代码必须与现有风格一致
-8. **测试全量覆盖**：基于建模文档全量生成测试，不能只测试几个方法
+1. **两段生成明确分离**：领域层生成和应用层生成必须逻辑分段，领域层可以独立完成。
+2. **`domain-model.md` 纯领域**：coding workflow 不能要求它承载应用层信息。
+3. **应用层信息只来自 `application-model.md`**：不得从纯领域模型推断 Application Service、Req、DTO、事务用例。
+4. **领域模块优先独立**：若项目支持多模块，优先生成独立 domain 模块。
+5. **无独立模块时也要隔离包根**：至少用 `ddddomain` 等专属包根隔离领域代码。
+6. **应用层通过接口与领域交互**：这一点是强依赖。
+7. **不生成基础设施层代码**：MQ、Outbox、Repository 实现、外部适配器等仍单独处理。
+8. **严格遵循建模文档**：类名、字段、用例、关系必须与 `domain-model.md` / `application-model.md` 一致。
+9. **如果输入文档缺字段，停止并反馈**：不能自行补齐关键建模信息。
 
 ## 增量生成规则
 
-当建模文档更新后重新执行代码落地时：
-- 只生成新增或变更的部分，不重新生成未变更的代码
-- 新增的类正常创建
-- 变更的类用 edit 工具增量修改
-- 删除的建模对象对应的代码需要手动确认后删除
+- `domain-model.md` 变化 → 重新执行第一段，必要时再执行第二段
+- `application-model.md` 变化且 `domain-model.md` 未变 → 只执行第二段
+- 新增或变更的类用增量方式更新
+- 删除的建模对象对应代码需人工确认后删除
 
-### 测试同步规则
+## 与 `ddd-architect` 的衔接
 
-当建模文档变更后，测试必须同步更新：
-
-| 建模变更 | 测试更新策略 |
-|---------|-------------|
-| 新增聚合 | 生成完整测试套件（聚合单元测试 + Repository集成测试） |
-| 新增命令 | 生成Command单元测试 |
-| 修改聚合业务方法 | 更新对应测试的断言和验证逻辑 |
-| 修改不变量 | 更新不变量验证测试 |
-| 新增Policy | 生成Policy单元测试 |
-| 删除命令/聚合 | 标记对应测试为待删除（需人工确认） |
+- `ddd-architect` 负责输出 `domain-model.md` 和 `application-model.md`
+- `ddd-coding-workflow` 只消费，不重做建模
+- 如果落地时发现模型缺口，正确流程是：回到 `ddd-architect` 修正文档，再重新执行对应段落
