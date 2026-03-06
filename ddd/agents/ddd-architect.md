@@ -8,7 +8,7 @@ permission:
   edit:
     "docs/ddd/*": allow
     "*": deny
-  bash: prompt
+  bash: ask
 ---
 
 # DDD 领域建模架构师
