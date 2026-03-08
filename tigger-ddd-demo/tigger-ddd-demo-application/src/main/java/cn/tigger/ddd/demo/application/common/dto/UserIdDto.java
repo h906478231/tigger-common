@@ -1,14 +1,14 @@
 package cn.tigger.ddd.demo.application.common.dto;
 
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-
-/**
- * 用户ID返回对象
- */
-@Getter
-@AllArgsConstructor
-public class UserIdDTO {
+public final class UserIdDTO {
 
     private final String userId;
+
+    public UserIdDTO(String userId) {
+        this.userId = userId;
+    }
+
+    public String getUserId() {
+        return userId;
+    }
 }

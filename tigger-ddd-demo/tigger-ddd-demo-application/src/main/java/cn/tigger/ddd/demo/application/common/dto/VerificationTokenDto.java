@@ -1,20 +1,20 @@
 package cn.tigger.ddd.demo.application.common.dto;
 
-import cn.tigger.ddd.demo.domain.verification.model.CodePurpose;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
+public final class VerificationTokenDTO {
 
-import java.time.LocalDateTime;
+    private final String verificationToken;
+    private final String purpose;
 
-/**
- * 验证凭证返回对象
- */
-@Getter
-@AllArgsConstructor
-public class VerificationTokenDTO {
+    public VerificationTokenDTO(String verificationToken, String purpose) {
+        this.verificationToken = verificationToken;
+        this.purpose = purpose;
+    }
 
-    private final String token;
-    private final String target;
-    private final CodePurpose purpose;
-    private final LocalDateTime expireAt;
+    public String getVerificationToken() {
+        return verificationToken;
+    }
+
+    public String getPurpose() {
+        return purpose;
+    }
 }

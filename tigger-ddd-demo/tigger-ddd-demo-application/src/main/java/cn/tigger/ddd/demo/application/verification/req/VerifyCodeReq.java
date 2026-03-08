@@ -1,13 +1,26 @@
 package cn.tigger.ddd.demo.application.verification.req;
 
-import cn.tigger.ddd.demo.domain.verification.model.CodePurpose;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
+public final class VerifyCodeReq {
 
-@Getter
-@AllArgsConstructor
-public class VerifyCodeReq {
     private final String target;
     private final String code;
-    private final CodePurpose purpose;
+    private final String purpose;
+
+    public VerifyCodeReq(String target, String code, String purpose) {
+        this.target = target;
+        this.code = code;
+        this.purpose = purpose;
+    }
+
+    public String getTarget() {
+        return target;
+    }
+
+    public String getCode() {
+        return code;
+    }
+
+    public String getPurpose() {
+        return purpose;
+    }
 }

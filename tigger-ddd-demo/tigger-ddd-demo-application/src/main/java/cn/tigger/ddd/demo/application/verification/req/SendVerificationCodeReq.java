@@ -1,14 +1,26 @@
 package cn.tigger.ddd.demo.application.verification.req;
 
-import cn.tigger.ddd.demo.domain.verification.model.Channel;
-import cn.tigger.ddd.demo.domain.verification.model.CodePurpose;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
+public final class SendVerificationCodeReq {
 
-@Getter
-@AllArgsConstructor
-public class SendVerificationCodeReq {
     private final String target;
-    private final CodePurpose purpose;
-    private final Channel channel;
+    private final String purpose;
+    private final String channel;
+
+    public SendVerificationCodeReq(String target, String purpose, String channel) {
+        this.target = target;
+        this.purpose = purpose;
+        this.channel = channel;
+    }
+
+    public String getTarget() {
+        return target;
+    }
+
+    public String getPurpose() {
+        return purpose;
+    }
+
+    public String getChannel() {
+        return channel;
+    }
 }
