@@ -12,10 +12,9 @@
   <packaging>jar</packaging>
 
   <name>tigger-ddd-demo-domain</name>
-  <description>纯领域模块，仅依赖 spring-context 用于@Component扫描</description>
+  <description>DDD domain module</description>
 
   <dependencies>
-    <!-- 领域模块依赖 lombok 和 spring-context（用于@Component扫描） -->
     <dependency>
       <groupId>org.projectlombok</groupId>
       <artifactId>lombok</artifactId>
@@ -27,6 +26,13 @@
       <artifactId>spring-context</artifactId>
       <version>5.3.30</version>
       <scope>provided</scope>
+    </dependency>
+
+    <dependency>
+      <groupId>junit</groupId>
+      <artifactId>junit</artifactId>
+      <version>4.13.2</version>
+      <scope>test</scope>
     </dependency>
   </dependencies>
 </project>

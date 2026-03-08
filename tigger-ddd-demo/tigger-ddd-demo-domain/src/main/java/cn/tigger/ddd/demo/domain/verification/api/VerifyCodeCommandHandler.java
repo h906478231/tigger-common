@@ -1,6 +1,7 @@
 package cn.tigger.ddd.demo.domain.verification.api;
 
 import cn.tigger.ddd.demo.domain.api.CommandHandler;
+import cn.tigger.ddd.demo.domain.shared.DomainEventCollector;
 import cn.tigger.ddd.demo.domain.shared.DomainException;
 import cn.tigger.ddd.demo.domain.verification.aggregate.VerificationCode;
 import cn.tigger.ddd.demo.domain.verification.command.VerifyCodeCommand;
@@ -16,6 +17,7 @@ public class VerifyCodeCommandHandler implements CommandHandler<VerifyCodeComman
 
     private final VerificationCodeRepository verificationCodeRepository;
     private final VerificationTokenIssuer verificationTokenIssuer;
+    private final DomainEventCollector domainEventCollector;
 
     @Override
     public VerificationToken handle(VerifyCodeCommand command) {
@@ -24,6 +26,7 @@ public class VerifyCodeCommandHandler implements CommandHandler<VerifyCodeComman
                 .orElseThrow(() -> new DomainException("CODE_NOT_FOUND", "Verification code not found"));
         VerificationToken token = aggregate.verify(command.getCode(), verificationTokenIssuer);
         verificationCodeRepository.save(aggregate);
+        domainEventCollector.collect(aggregate.pullDomainEvents());
         return token;
     }
 }

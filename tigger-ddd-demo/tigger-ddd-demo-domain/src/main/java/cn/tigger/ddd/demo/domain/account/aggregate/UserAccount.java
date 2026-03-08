@@ -51,7 +51,7 @@ public class UserAccount extends AggregateRoot<UserId> {
     private UserAccount() {
     }
 
-    public static UserAccount create(UserId id, Username username, EncryptedPassword password, Email email, Phone phone) {
+    static UserAccount create(UserId id, Username username, EncryptedPassword password, Email email, Phone phone) {
         if (id == null || username == null || password == null) {
             throw new IllegalArgumentException("id, username, password must not be null");
         }

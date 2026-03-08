@@ -5,6 +5,7 @@ import cn.tigger.ddd.demo.domain.account.aggregate.UserAccount;
 import cn.tigger.ddd.demo.domain.account.command.RebindEmailCommand;
 import cn.tigger.ddd.demo.domain.account.repository.UserAccountRepository;
 import cn.tigger.ddd.demo.domain.account.service.VerificationTokenVerifier;
+import cn.tigger.ddd.demo.domain.shared.DomainEventCollector;
 import cn.tigger.ddd.demo.domain.shared.DomainException;
 import cn.tigger.ddd.demo.domain.verification.model.CodePurpose;
 import cn.tigger.ddd.demo.domain.verification.model.VerificationTarget;
@@ -17,6 +18,7 @@ public class RebindEmailCommandHandler implements CommandHandler<RebindEmailComm
 
     private final UserAccountRepository userAccountRepository;
     private final VerificationTokenVerifier verificationTokenVerifier;
+    private final DomainEventCollector domainEventCollector;
 
     @Override
     public Void handle(RebindEmailCommand command) {
@@ -31,6 +33,7 @@ public class RebindEmailCommandHandler implements CommandHandler<RebindEmailComm
         }
         aggregate.rebindEmail(command.getNewEmail());
         userAccountRepository.save(aggregate);
+        domainEventCollector.collect(aggregate.pullDomainEvents());
         return null;
     }
 }

@@ -5,6 +5,7 @@ import cn.tigger.ddd.demo.domain.account.aggregate.UserAccount;
 import cn.tigger.ddd.demo.domain.account.command.EnableAccountCommand;
 import cn.tigger.ddd.demo.domain.account.repository.UserAccountRepository;
 import cn.tigger.ddd.demo.domain.account.service.AdminPermissionChecker;
+import cn.tigger.ddd.demo.domain.shared.DomainEventCollector;
 import cn.tigger.ddd.demo.domain.shared.DomainException;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -15,6 +16,7 @@ public class EnableAccountCommandHandler implements CommandHandler<EnableAccount
 
     private final UserAccountRepository userAccountRepository;
     private final AdminPermissionChecker adminPermissionChecker;
+    private final DomainEventCollector domainEventCollector;
 
     @Override
     public Void handle(EnableAccountCommand command) {
@@ -25,6 +27,7 @@ public class EnableAccountCommandHandler implements CommandHandler<EnableAccount
         }
         aggregate.enable(command.getOperatorId());
         userAccountRepository.save(aggregate);
+        domainEventCollector.collect(aggregate.pullDomainEvents());
         return null;
     }
 }

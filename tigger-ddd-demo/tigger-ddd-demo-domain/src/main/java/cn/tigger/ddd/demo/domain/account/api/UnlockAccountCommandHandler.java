@@ -5,6 +5,7 @@ import cn.tigger.ddd.demo.domain.account.aggregate.UserAccount;
 import cn.tigger.ddd.demo.domain.account.command.UnlockAccountCommand;
 import cn.tigger.ddd.demo.domain.account.repository.UserAccountRepository;
 import cn.tigger.ddd.demo.domain.account.service.AdminPermissionChecker;
+import cn.tigger.ddd.demo.domain.shared.DomainEventCollector;
 import cn.tigger.ddd.demo.domain.shared.DomainException;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -15,6 +16,7 @@ public class UnlockAccountCommandHandler implements CommandHandler<UnlockAccount
 
     private final UserAccountRepository userAccountRepository;
     private final AdminPermissionChecker adminPermissionChecker;
+    private final DomainEventCollector domainEventCollector;
 
     @Override
     public Void handle(UnlockAccountCommand command) {
@@ -27,6 +29,7 @@ public class UnlockAccountCommandHandler implements CommandHandler<UnlockAccount
         }
         aggregate.unlock(command.getOperatorId());
         userAccountRepository.save(aggregate);
+        domainEventCollector.collect(aggregate.pullDomainEvents());
         return null;
     }
 }

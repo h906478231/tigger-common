@@ -4,6 +4,7 @@ import cn.tigger.ddd.demo.domain.api.CommandHandler;
 import cn.tigger.ddd.demo.domain.account.aggregate.UserAccount;
 import cn.tigger.ddd.demo.domain.account.command.LockAccountCommand;
 import cn.tigger.ddd.demo.domain.account.repository.UserAccountRepository;
+import cn.tigger.ddd.demo.domain.shared.DomainEventCollector;
 import cn.tigger.ddd.demo.domain.shared.DomainException;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -13,6 +14,7 @@ import org.springframework.stereotype.Component;
 public class LockAccountCommandHandler implements CommandHandler<LockAccountCommand, Void> {
 
     private final UserAccountRepository userAccountRepository;
+    private final DomainEventCollector domainEventCollector;
 
     @Override
     public Void handle(LockAccountCommand command) {
@@ -22,6 +24,7 @@ public class LockAccountCommandHandler implements CommandHandler<LockAccountComm
         }
         aggregate.lockBySystem();
         userAccountRepository.save(aggregate);
+        domainEventCollector.collect(aggregate.pullDomainEvents());
         return null;
     }
 }

@@ -33,8 +33,8 @@ public class VerificationCode extends AggregateRoot<VerificationCodeId> {
     private VerificationCode() {
     }
 
-    public static VerificationCode create(VerificationCodeId id, VerificationTarget target, VerificationCodeValue code,
-                                          CodePurpose purpose, VerificationChannel channel, int expireSeconds) {
+    static VerificationCode create(VerificationCodeId id, VerificationTarget target, VerificationCodeValue code,
+                                   CodePurpose purpose, VerificationChannel channel, int expireSeconds) {
         VerificationCode aggregate = new VerificationCode();
         aggregate.setId(id);
         aggregate.target = target;

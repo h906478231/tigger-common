@@ -7,6 +7,7 @@ import cn.tigger.ddd.demo.domain.account.model.EncryptedPassword;
 import cn.tigger.ddd.demo.domain.account.model.PasswordEncryptor;
 import cn.tigger.ddd.demo.domain.account.repository.UserAccountRepository;
 import cn.tigger.ddd.demo.domain.account.service.VerificationTokenVerifier;
+import cn.tigger.ddd.demo.domain.shared.DomainEventCollector;
 import cn.tigger.ddd.demo.domain.shared.DomainException;
 import cn.tigger.ddd.demo.domain.verification.model.CodePurpose;
 import cn.tigger.ddd.demo.domain.verification.model.VerificationTarget;
@@ -20,6 +21,7 @@ public class ResetPasswordCommandHandler implements CommandHandler<ResetPassword
     private final UserAccountRepository userAccountRepository;
     private final VerificationTokenVerifier verificationTokenVerifier;
     private final PasswordEncryptor passwordEncryptor;
+    private final DomainEventCollector domainEventCollector;
 
     @Override
     public Void handle(ResetPasswordCommand command) {
@@ -34,6 +36,7 @@ public class ResetPasswordCommandHandler implements CommandHandler<ResetPassword
         }
         aggregate.resetPassword(EncryptedPassword.fromRaw(command.getNewPlainPassword(), passwordEncryptor));
         userAccountRepository.save(aggregate);
+        domainEventCollector.collect(aggregate.pullDomainEvents());
         return null;
     }
 }

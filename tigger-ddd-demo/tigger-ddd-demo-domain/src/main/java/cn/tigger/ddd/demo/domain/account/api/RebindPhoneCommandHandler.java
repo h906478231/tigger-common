@@ -5,6 +5,7 @@ import cn.tigger.ddd.demo.domain.account.aggregate.UserAccount;
 import cn.tigger.ddd.demo.domain.account.command.RebindPhoneCommand;
 import cn.tigger.ddd.demo.domain.account.repository.UserAccountRepository;
 import cn.tigger.ddd.demo.domain.account.service.VerificationTokenVerifier;
+import cn.tigger.ddd.demo.domain.shared.DomainEventCollector;
 import cn.tigger.ddd.demo.domain.shared.DomainException;
 import cn.tigger.ddd.demo.domain.verification.model.CodePurpose;
 import cn.tigger.ddd.demo.domain.verification.model.VerificationTarget;
@@ -17,6 +18,7 @@ public class RebindPhoneCommandHandler implements CommandHandler<RebindPhoneComm
 
     private final UserAccountRepository userAccountRepository;
     private final VerificationTokenVerifier verificationTokenVerifier;
+    private final DomainEventCollector domainEventCollector;
 
     @Override
     public Void handle(RebindPhoneCommand command) {
@@ -31,6 +33,7 @@ public class RebindPhoneCommandHandler implements CommandHandler<RebindPhoneComm
         }
         aggregate.rebindPhone(command.getNewPhone());
         userAccountRepository.save(aggregate);
+        domainEventCollector.collect(aggregate.pullDomainEvents());
         return null;
     }
 }
