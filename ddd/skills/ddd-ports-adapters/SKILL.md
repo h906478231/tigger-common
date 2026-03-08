@@ -1,180 +1,278 @@
 ---
 name: ddd-ports-adapters
-description: DDD端口适配器架构（六边形架构/洋葱架构/整洁架构）。依赖翻转原则、领域模块居中、可测试性、可重构性、对象转化。当设计系统架构或模块依赖关系时加载此skill。
+description: DDD端口适配器架构（六边形架构/洋葱架构/整洁架构）。聚焦领域模块隔离、应用层编排、领域公开接口、基础设施适配器与双文档输入边界。当设计系统架构或模块依赖关系时加载此skill。
 ---
 
 # DDD 端口适配器架构
 
 > 来源: https://ddd-fans.github.io/ddd-guideline/
 
-## 定义
-端口适配器模式，又叫六边形架构、洋葱架构、整洁架构。遵循依赖翻转原则（DIP），利用编程技巧将领域模块居于架构核心，让领域模块不依赖别的模块，别的模块来依赖领域模块。
+## 一、目标
 
-## 何时采用
-建议所有项目实现领域模型时都使用端口适配器。除非语言不支持接口/抽象类等抽象机制，否则都应使用。成本极小，收益很高。
+端口适配器架构的核心是把领域模块放在中心位置，让业务语义先稳定下来，再由应用层和基础设施层围绕它完成编排与适配。遵循依赖翻转原则（DIP），利用编程技巧将领域模块居于架构核心，让领域模块不依赖别的模块，别的模块来依赖领域模块。
 
-## 为什么 DDD 要采用端口适配器
+在当前工作流中，它同时承担两个边界约束：
 
-### 有利于实现纯粹干净的领域模型
-领域模块中定义接口（端口），用领域语言表达。在领域模块外写适配器实现接口并使用具体技术（如 SQL）。通过依赖注入将适配器注入领域对象。既保持领域模块只有纯粹业务逻辑，又能与外部技术结合。
+1. 领域层代码只由 `docs/ddd/domain-model.md` 驱动。
+2. 应用层代码只由 `docs/ddd/application-model.md` 驱动，不从纯领域模型反推。
 
-### 提升可测试性
-领域对象最多只依赖接口/抽象类，这些依赖很容易被 mock，领域对象变得特别容易被测试。
+## 二、模块与依赖边界
 
-### 提升可重构能力
-领域模型代码不依赖外部，模块内重构更容易。只要保持事件、命令、端口语义正确，内部可任意重构。单元测试保证重构影响可见、可控、可验证。
+### 优先方案：独立模块
 
-### 有助于简化建模
-领域对象可随时通过依赖翻转排除具体实现，大大降低对实现的担心，让建模者更专注于问题域和领域模型。
-
-## 对象转化变多怎么办
-就这么办。领域模型不使用外部对象，也不把领域对象暴露给外部，必然需要 DTO 和领域模型间的转化。对象职责应单一，不应一个对象同时承担前端格式、数据库结构、领域对象的责任。可通过技术手段降低转化成本（更富表达力的语言、代码生成框架等）。
-
-## 领域模块不依赖外部的纯粹度
-没必要纯粹到不能依赖日志框架。为了开发便利性，依赖诸如日志这样的基础框架是可以接受的。
-
-## 与四层架构的关系
-让基础设施层依赖领域层就成了端口适配器架构。做 DDD 时更关注领域模块，领域模块之外再分哪些层不那么重要。
-
----
-
-## 代码落地模板（强制约束）
-以下模板为通用的应用层实现规范。具体包名根据项目实际情况确定。
-### 模块分层结构
 ```
 {project}/
-  {module}-domain/          ← 领域层（核心，不依赖外部）
-    domain/
-      {子域}/
-        aggregate/          ← 聚合根
-        command/            ← 命令定义 + 命令处理器（Handler 为 Command 内部静态类）
-        event/              ← 领域事件
-        model/              ← 值对象、枚举
-        repository/          ← 仓储接口（端口）
-        service/            ← 领域服务
-      shared/               ← 共享基类（AggregateRoot、DomainEvent、Identifier等）
-  {module}-application/     ← 应用层（编排、事务）
-    application/
-      {子域}/
-        {子域}ApplicationService.java
-  {module}-infrastructure/  ← 基础设施层（适配器）
-    infrastructure/
-      persistence/          ← 仓储实现、ORM 映射
-      messaging/            ← 消息发布/监听实现
-      external/             ← 外部服务适配器
-  {module}-adapter/         ← 入口适配器（可选，也可放 infrastructure）
-    adapter/
-      web/                  ← Controller / REST API
-      mq/                   ← MQ 消费者
-      scheduler/            ← 定时任务
+  {module}-domain/          <- 领域层，核心模块
+  {module}-application/     <- 应用层，编排与事务
+  {module}-infrastructure/  <- 基础设施层，持久化/消息/外部系统适配
+  {module}-adapter/         <- web/mq/scheduler 等入口适配器
 ```
+
+### 退化方案：单模块隔离
+
+如果当前项目不拆模块，也必须至少用独立包根隔离领域代码，例如：
+
+- 领域层：`{basePackage}.ddddomain`
+- 应用层：`{basePackage}.application`
+- 基础设施层：`{basePackage}.infrastructure`
+- 入口适配器：`{basePackage}.adapter`
+
 ### 依赖方向（不可违反）
+
 ```
-adapter / infrastructure / application  →  domain
-                                          ↑
-                                    不依赖任何外部模块
+adapter -> application -> domain
+infrastructure -> domain
 ```
+
+约束：
+
 - domain 不依赖 application、infrastructure、adapter
-- application 依赖 domain，不依赖 infrastructure
-- infrastructure 依赖 domain（实现端口接口）
-- adapter 依赖 application（调用应用服务）
-### Application Service 模板
+- application 依赖 domain，但只依赖领域公开接口和领域模型公共类型
+- infrastructure 依赖 domain，用于实现仓储、端口、监听适配器等
+- adapter 依赖 application，不直接操作聚合和仓储
+
+## 三、双文档输入边界
+
+### `domain-model.md` 负责
+
+- 聚合、命令、事件、值对象、仓储端口、领域服务、Policy 语义
+- 领域层对外暴露的公开入口名称
+
+### `application-model.md` 负责
+
+- Application Service 清单
+- 用例清单
+- Req / DTO 定义
+- 命令编排顺序
+- 事务边界与一致性要求
+
+### 不允许的倒推
+
+- 不从 `domain-model.md` 猜测 Application Service 数量
+- 不从 `domain-model.md` 猜测 Req / DTO
+- 不从 `domain-model.md` 猜测 Controller 结构
+- 若缺少 `application-model.md`，可以只生成领域层，不生成应用层
+
+## 四、领域公开入口
+
+应用层与 Policy 应依赖每个命令对应的专用公开入口实现类，例如 `RegisterAccountCommandHandler`、`LockAccountCommandHandler`。通用 `CommandHandler<C, R>` 只作为这些专用入口的父接口，用于约束输入/输出类型。
+
+推荐做法：
+
+- `api` 包放通用父接口 `CommandHandler<C, R>` 与专用公开入口实现类 `XxxCommandHandler`
+- `api` 包直接放专用公开入口实现类，例如 `RegisterAccountCommandHandler`
+- `command` 包保留命令对象与其内部处理实现（如静态 `Handler`）或等价内部实现
+- 应用层通过 `XxxCommandHandler` 调用领域能力，不直接注入 `CommandHandler<C, R>`
+- 基础设施层实现 repository / port
+
+这保证了：
+
+- 领域模型可以独立编译与测试
+- 应用层依赖稳定的专用公开入口命名，而不是面向泛型接口装配
+- 泛型只作为签名约束，不污染应用层注入类型
+
+## 五、推荐包结构
+
+### 领域层
+
+```text
+{domainBasePackage}/
+  shared/
+  {子域}/
+    api/
+    aggregate/
+    command/
+    event/
+    model/
+    repository/
+    port/
+    service/
+```
+
+### 应用层
+
+```
+{applicationBasePackage}/
+  service/
+  req/
+  dto/
+```
+
+### 基础设施层
+
+```
+{infrastructureBasePackage}/
+  persistence/
+  messaging/
+  external/
+```
+
+### 入口适配器
+
+```
+{adapterBasePackage}/
+  web/
+  mq/
+  scheduler/
+```
+
+## 六、Application Service 规则
+
+### 来源
+
+Application Service 的边界、数量、方法名、Req、DTO、事务边界都必须来自 `application-model.md`，不能使用“一子域一个 ApplicationService”之类的固定套路强推。
+
+### 职责
+
+Application Service 只做四件事：
+
+1. Req -> 领域值对象/枚举/命令转换
+2. 调用一个或多个领域公开接口
+3. 划分事务边界
+4. 结果转换为 DTO
+
+### 禁止下沉
+
+- 不直接依赖聚合实现类
+- 不直接依赖仓储
+- 不绕过 `api` 直接依赖 `command` 包内实现细节
+- 不在 Application Service 中写领域规则判断
+- 外部输入若是 `String` / `Long` 等标量，需先转换为领域值对象或枚举，再构造命令
+
+### 推荐模板
+
 ```java
-package {basePackage}.application.{子域};
-import {basePackage}.application.{子域}.req.{命令名}Req;
-import {basePackage}.domain.{子域}.command.{命令名}Command;
+package {applicationBasePackage}.service;
+
+import {applicationBasePackage}.dto.UserIdDTO;
+import {applicationBasePackage}.req.RegisterAccountReq;
+import {domainBasePackage}.api.RegisterAccountCommandHandler;
+import {domainBasePackage}.model.UserId;
+import {domainBasePackage}.command.RegisterAccountCommand;
+import {domainBasePackage}.model.Email;
+import {domainBasePackage}.model.Phone;
+import {domainBasePackage}.model.PlainPassword;
+import {domainBasePackage}.model.Username;
+import {domainBasePackage}.model.VerificationToken;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-/**
- * {子域中文名}应用服务
- */
+
 @Service
 @AllArgsConstructor
-public class {子域}ApplicationService {
-    private final {命令名}Command.Handler {命令名小写}CommandHandler;
-    // 注入该子域所有的 Command.Handler
-    /**
-     * {用例描述}
-     */
+public class AccountApplicationService {
+
+    private final RegisterAccountCommandHandler registerAccountCommandHandler;
+
     @Transactional(rollbackFor = Exception.class)
-    public {返回类型} {用例方法名}({命令名}Req req) {
-        // 1. Req 转换为 Command
-        {命令名}Command command = new {命令名}Command(
-                req.getXxx(),
-                req.getYyy()
+    public UserIdDTO registerAccount(RegisterAccountReq req) {
+        RegisterAccountCommand command = new RegisterAccountCommand(
+                new Username(req.getUsername()),
+                new PlainPassword(req.getPassword()),
+                req.getEmail() == null ? null : new Email(req.getEmail()),
+                req.getPhone() == null ? null : new Phone(req.getPhone()),
+                new VerificationToken(req.getVerificationToken())
         );
-        // 2. 调用 CommandHandler
-        return {命令名小写}CommandHandler.handle(command);
-    }
-    /**
-     * 多命令编排示例：一个用例触发多个命令，在同一事务内
-     */
-    @Transactional(rollbackFor = Exception.class)
-    public void {复合用例方法名}({复合用例}Req req) {
-        CommandA commandA = new CommandA(req.getXxx());
-        CommandB commandB = new CommandB(req.getYyy());
-        commandAHandler.handle(commandA);
-        commandBHandler.handle(commandB);
+
+        return new UserIdDTO(registerAccountCommandHandler.handle(command).getValue());
     }
 }
 ```
-### Application Service 强制规则
-1. **一个子域一个 ApplicationService**：`{子域}ApplicationService`，不按聚合拆分
-2. **职责只有四件事**：Req → Command 转换 + 事务管理 + 命令分发 + 结果转换
-3. **事务在这里划分**：`@Transactional(rollbackFor = Exception.class)` 加在 ApplicationService 方法上
-4. **不包含业务逻辑**：不写 if/else 业务判断，不操作聚合字段，只做 Req→Command 转换后调用 Command.Handler.handle()
-5. **不直接依赖 Repository**：通过 CommandHandler 间接使用
-6. **可编排多个命令**：一个用例可以在同一事务内调用多个 Command.Handler
-7. **返回 DTO 而非领域对象**：如需返回数据给调用方，转换为 DTO，不暴露聚合
-8. **入参为 Req 对象**：方法入参使用 `{命令名}Req`，在方法内部转换为 Command。Command 不暴露给应用层之外
-9. **Req 类放在应用层**：`{basePackage}.application.{子域}.req` 包下，`@Getter @AllArgsConstructor` 或 `@Data`
-### Controller → ApplicationService 交互模板
+
+### 多命令编排模板
+
 ```java
-package {basePackage}.adapter.web.{子域};
-import {basePackage}.application.{子域}.{子域}ApplicationService;
-import {basePackage}.application.{子域}.req.{命令名}Req;
+@Transactional(rollbackFor = Exception.class)
+public CommandResultDTO disableAccount(DisableAccountReq req) {
+    disableAccountCommandHandler.handle(new DisableAccountCommand(
+            req.getTargetUserId(),
+            req.getReason(),
+            req.getOperatorId()
+    ));
+
+    sessionInvalidationCommandHandler.handle(new InvalidateSessionCommand(
+            req.getTargetUserId()
+    ));
+
+    return CommandResultDTO.success();
+}
+```
+
+是否允许这种编排，必须以 `application-model.md` 的用例定义为准。
+
+## 七、Controller 与其他入口适配器
+
+### Controller 规则
+
+- Controller 只接收外部请求并调用 Application Service。
+- Controller 不直接 new 领域命令实现。
+- Controller 不直接调用仓储或聚合。
+
+```java
+package {adapterBasePackage}.web;
+
+import {applicationBasePackage}.service.AccountApplicationService;
+import {applicationBasePackage}.req.RegisterAccountReq;
 import lombok.AllArgsConstructor;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
-/**
- * {子域中文名} REST API
- */
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
 @RestController
-@RequestMapping("/api/{子域}")
+@RequestMapping("/accounts")
 @AllArgsConstructor
-public class {子域}Controller {
-    private final {子域}ApplicationService {子域小写}ApplicationService;
-    @PostMapping("/{资源}")
-    public ResponseEntity<?> {接口方法}(@RequestBody {命令名}Req req) {
-        // 直接传递 Req 给应用服务，由应用服务负责转换为 Command
-        var result = {子域小写}ApplicationService.{用例方法名}(req);
-        return ResponseEntity.ok(result);
+public class AccountController {
+
+    private final AccountApplicationService accountApplicationService;
+
+    @PostMapping("/register")
+    public ResponseEntity<?> register(@RequestBody RegisterAccountReq req) {
+        return ResponseEntity.ok(accountApplicationService.registerAccount(req));
     }
 }
 ```
-### 完整调用链路（不可跳层）
-```
-Controller
-  │  传递 Req，调用 ApplicationService
-  ↓
-ApplicationService
-  │  Req → Command 转换，划分事务边界，调用 Command.Handler.handle(command)
-  ↓
-Command.Handler（领域层，Command 的内部静态类）
-  │  加载聚合 → 调用聚合业务方法 → 保存聚合
-  ↓
-Aggregate（领域层）
-  │  执行业务逻辑，注册领域事件
-  ↓
-Repository.save()（基础设施层实现）
-  │  持久化聚合 + 发布领域事件
-```
-### 禁止事项
-- ❌ Controller 直接调用 Command.Handler（必须经过 ApplicationService）
-- ❌ Controller 直接调用 Repository（必须经过 ApplicationService）
-- ❌ ApplicationService 直接操作聚合字段（必须经过 Command.Handler）
-- ❌ ApplicationService 中写业务判断逻辑（业务逻辑在聚合内部）
-- ❌ 用 `new` 创建 Command.Handler 实例（Handler 是 Spring Bean，必须通过构造器注入使用）
-- ❌ 领域层依赖应用层或基础设施层（依赖方向反转）
-- ❌ 把聚合对象直接返回给 Controller（必须转 DTO）
+
+### 监听器 / 调度器规则
+
+- MQ 消费者、Spring 监听器、Scheduler 都属于 adapter / infrastructure。
+- 它们可以调用 Application Service，也可以把事件转交给纯领域 Policy。
+- 具体选型来自实现约束，不能反向修改建模边界。
+
+## 八、检查清单
+
+- [ ] 领域代码位于独立模块或独立包根 `ddddomain`
+- [ ] 应用层只依赖领域公开接口
+- [ ] Application Service 的边界来自 `application-model.md`
+- [ ] Req / DTO 只来自 `application-model.md`
+- [ ] adapter 没有越过 application 直接操作 domain 内部实现
+- [ ] infrastructure 只实现端口，不倒推建模
+
+## 九、禁止事项
+
+- ❌ 用“一子域一个 ApplicationService”覆盖建模文档
+- ❌ 从纯领域模型猜 Req / DTO / Controller
+- ❌ Application Service 直接依赖仓储或聚合实现
+- ❌ Controller 直接调用领域实现类或仓储
+- ❌ 因为技术实现方便而打破 `domain -> application` 的依赖边界

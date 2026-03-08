@@ -1,4 +1,4 @@
-﻿---
+---
 name: ddd-coding-workflow
 description: DDD 代码落地的双阶段工作流。先根据 `domain-model.md` 生成领域层代码，再根据 `application-model.md` 生成应用层代码。领域模型纯领域，应用模型负责用例编排。
 ---
@@ -47,7 +47,7 @@ description: DDD 代码落地的双阶段工作流。先根据 `domain-model.md`
 - 事件字段定义
 - 领域命令清单（含类名、目标聚合、命令类型、前置条件）
 - 命令参数定义
-- Policy 清单（含类名）
+- Policy 清单（含类名、是否有状态、触发动作是否已建模）
 - 聚合设计（含聚合根、ID、ID 值类型、状态数据、不变量、领域服务/端口）
 - 聚合间关系
 
@@ -164,27 +164,28 @@ description: DDD 代码落地的双阶段工作流。先根据 `domain-model.md`
 1. 每个命令一个 `final class`，类名以 `Command` 结尾
 2. 命令参数完全来自 `domain-model.md`
 3. 命令只做数据承载，不写业务逻辑
-4. 默认生成领域公开入口接口，例如 `RegisterAccountCommandHandler`
-5. 默认生成实现类，例如 `RegisterAccountCommandHandlerImpl`
-6. 应用层和 Policy 优先依赖公开接口，不依赖实现类
-7. 如果项目已有稳定的 `XxxCommand.Handler` 风格，可遵循现有风格，但必须保证应用层只依赖领域公共 API 包
-8. 创建型命令实现：前置校验 → 聚合工厂创建 → 保存
-9. 操作型命令实现：加载聚合 → 空值检查 → 调用业务方法 → 保存
-10. 业务逻辑在聚合内部，公开入口实现只做编排
+4. 默认在 `api` 包生成通用父接口 `CommandHandler<C, R>`
+5. 为每个命令生成专用公开入口实现类 `XxxCommandHandler`，例如 `RegisterAccountCommandHandler implements CommandHandler<RegisterAccountCommand, UserId>`
+6. 无返回值命令的专用处理器统一继承或实现 `CommandHandler<XxxCommand, Void>`
+7. 在 `api` 包直接生成专用公开处理器实现类；应用层与 Policy 默认依赖 `XxxCommandHandler`，不直接注入 `CommandHandler<C, R>`
+8. 专用公开入口实现类 `XxxCommandHandler` 直接承载命令处理逻辑，不再额外生成 `Adapter` 类或命令内部 `Handler` 入口
+9. 创建型命令实现：前置校验 → 聚合工厂创建 → 保存
+10. 操作型命令实现：加载聚合 → 空值检查 → 调用业务方法 → 保存
+11. 业务逻辑在聚合内部，公开入口实现只做编排
 
 包路径建议：
 
 - 命令：`{domainBasePackage}.command` 或 `{basePackage}.ddddomain.command`
 - 公开接口：`{domainBasePackage}.api` 或 `{basePackage}.ddddomain.api`
-- 实现类：`{domainBasePackage}.command.impl` 或 `{basePackage}.ddddomain.command.impl`
+- 实现类：`{domainBasePackage}.api` 或 `{basePackage}.ddddomain.api`
 
 加载 skill：`ddd-domain-command`
 
 验证：
 
 - 每个命令都有对应命令类
-- 每个命令都有对应领域公开入口
-- 应用层不依赖实现类
+- 每个命令都有对应的 `XxxCommandHandler` 公开入口，其签名由 `CommandHandler<C, R>` 约束
+- 应用层直接依赖 `api/XxxCommandHandler`，不依赖 `command` 包内实现细节
 
 ### 阶段 5：生成聚合根
 
@@ -239,8 +240,10 @@ description: DDD 代码落地的双阶段工作流。先根据 `domain-model.md`
 1. 纯领域逻辑 → 生成领域服务类
 2. 需外部实现的能力 → 生成接口（端口）
 3. Policy 只根据 `domain-model.md` 的 Policy 清单生成骨架，不自行扩展监听链路
-4. Policy 默认依赖领域公开入口接口，而不是实现类
-5. 若技术实现需要 Spring 事件监听器，可在代码骨架中体现，但不得改变建模语义
+4. Policy 默认依赖专用公开入口实现类 `XxxCommandHandler`；`CommandHandler<C, R>` 只作为其签名约束
+5. 若 Policy 标记“是否有状态 = 是”，停止按普通 Policy 生成，要求补充 SAGA / 流程管理器建模后再继续
+6. 若 Policy 的触发动作在命令清单中不存在且被标记为“预留”，则跳过代码生成，仅保留语义占位并向用户报告
+7. 若技术实现需要 Spring 事件监听器，可在代码骨架中体现，但不得改变建模语义
 
 包路径：
 
@@ -259,7 +262,7 @@ description: DDD 代码落地的双阶段工作流。先根据 `domain-model.md`
 
 - [ ] 领域层无编译错误
 - [ ] 领域层不依赖 application 包或 application 模块
-- [ ] 每个命令都有公开入口
+- [ ] 每个命令的专用公开入口实现类都由 `CommandHandler<C, R>` 约束
 - [ ] 每个聚合都有对应 Repository 接口
 - [ ] Policy 仅依赖领域公开 API
 
@@ -281,7 +284,7 @@ description: DDD 代码落地的双阶段工作流。先根据 `domain-model.md`
 - [ ] 聚合根场景覆盖完整
 - [ ] 命令前置条件都有对应测试
 - [ ] 每个不变量都有验证测试
-- [ ] 每个 Policy 至少有 1 个测试
+- [ ] 每个已生成的 Policy 至少有 1 个测试
 
 ---
 
@@ -315,12 +318,13 @@ description: DDD 代码落地的双阶段工作流。先根据 `domain-model.md`
 
 1. Application Service 的边界来自 `application-model.md`，不从纯领域模型猜测
 2. 每个用例方法对应一个明确的用例
-3. Application Service 只做四件事：Req → 调用领域公开接口 → 事务管理 → 结果转换
-4. 应用层依赖领域公开接口，不依赖聚合实现或领域实现类
-5. 方法上的事务边界和一致性要求来自 `application-model.md`
-6. 一个用例可以编排多个领域公开接口
-7. 不在应用层写领域业务判断
-8. 如果 `application-model.md` 标注最终一致，则只生成编排边界和调用骨架，不生成 MQ、Outbox、补偿等基础设施实现
+3. Application Service 只做四件事：Req → 调用专用领域公开入口 → 事务管理 → 结果转换
+4. Req 中的外部标量字段必须按 `domain-model.md` 的命令参数类型转换为值对象、枚举或标识后再构造命令
+5. 应用层依赖领域公开接口，不依赖聚合实现或领域实现类
+6. 方法上的事务边界和一致性要求来自 `application-model.md`
+7. 一个用例可以编排多个领域公开接口
+8. 不在应用层写领域业务判断
+9. 如果 `application-model.md` 标注最终一致，则只生成编排边界和调用骨架，不生成 MQ、Outbox、补偿等基础设施实现
 
 包路径：
 
@@ -376,7 +380,9 @@ description: DDD 代码落地的双阶段工作流。先根据 `domain-model.md`
 6. **应用层通过接口与领域交互**：这一点是强依赖。
 7. **不生成基础设施层代码**：MQ、Outbox、Repository 实现、外部适配器等仍单独处理。
 8. **严格遵循建模文档**：类名、字段、用例、关系必须与 `domain-model.md` / `application-model.md` 一致。
-9. **如果输入文档缺字段，停止并反馈**：不能自行补齐关键建模信息。
+9. **状态型 Policy 不能降级生成**：遇到 `是否有状态 = 是` 的 Policy，必须回到建模补充 SAGA / 流程管理器信息。
+10. **预留动作不生成悬空代码**：若 Policy 指向的动作尚未建模为命令或公开接口，只能跳过生成并报告。
+11. **如果输入文档缺字段，停止并反馈**：不能自行补齐关键建模信息。
 
 ## 增量生成规则
 

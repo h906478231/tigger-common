@@ -1,146 +1,205 @@
 ---
 name: ddd-domain-service
-description: DDD领域服务、工厂、仓储、监听器(Policy)的建模与实现。无状态对象、工厂创建聚合、仓储整存整取、Policy事件监听触发命令。当设计领域服务层对象时加载此skill。
+description: DDD领域服务、工厂、仓储、Policy 的建模与实现。聚焦无状态对象、仓储端口、领域服务协作与 Policy 骨架，不预设具体监听技术。当设计领域服务层对象时加载此skill。
 ---
 
-# DDD 领域服务、工厂、仓储、监听器(Policy)
+# DDD 领域服务、工厂、仓储、Policy
 
 > 来源: https://ddd-fans.github.io/ddd-guideline/
 
-## 一、领域服务
+## 一、职责边界
 
-### 建模定义
-领域服务是领域模型中无状态的对象，一般封装一种算法或对象交互流程。
+- `docs/ddd/domain-model.md` 负责定义领域服务、仓储端口、Policy 的语义结论。
+- `docs/ddd/application-model.md` 负责定义应用服务边界、事务边界、用例编排。
+- 领域服务 skill 负责领域层对象的职责与协作，不负责生成 Req/DTO/Application Service。
+- Policy 是否以 Spring 事件监听器、消息消费器、调度器或直接方法调用实现，是后续落地选择，不是建模事实。
 
-### 何时建模领域服务
-有一个功能要实现，且该功能无状态、不适合放到聚合/实体/值对象上时，就建一个对象专门实现，这个无状态对象就是领域服务。
-
-### 工厂、仓储、CommandHandler、Policy 都是领域服务
-是的，它们都是无状态的领域对象。
-
-### 聚合不需要对应的领域服务
-不存在"聚合的领域服务"这种说法。领域模块内任何对象都可以调用聚合，不必经过领域服务。
-
-### 实现要点
-- 一般都是单例（无状态、线程安全）
-- 持有的其它领域服务引用不算状态数据
-- 不是只有领域服务才能调用聚合函数
-- 事件风暴建模不特别关注领域服务，但结果隐含 CommandHandler、Repository、Factory、Policy 等
-- 领域服务不在领域模块中心位置，但是领域对象间协作的胶水
-
----
-
-## 二、工厂
+## 二、领域服务
 
 ### 定义
-DDD 工厂封装聚合从无到有的创建过程（业务上的"从无到有"，非技术上的对象实例化）。仓储载入聚合不使用工厂（聚合之前已存在）。
 
-### 工厂是领域服务
-无状态，封装领域逻辑，符合领域服务定义。
+领域服务是领域模型中的无状态对象，封装算法、跨对象协作或不适合放进某个聚合内部的领域逻辑。
 
-### 每个聚合都要有工厂吗
-大部分要。少数一直存在、没有创建过程的聚合不需要。
+### 何时建模领域服务
 
-### 实体和值对象不需要工厂
-工厂针对聚合。聚合内对象由聚合根负责创建。
+- 功能明显属于领域逻辑。
+- 功能本身无状态。
+- 放进某个聚合会让聚合职责失衡。
+- 需要多个领域对象或端口协作完成。
 
-### 工厂可以是抽象的
-聚合实现类在领域模块外时，工厂自然是抽象的。
+### 常见类型
 
-### 工厂参数
-接受命令或普通参数都可以，取决于哪个更易读、更易重用。
+- 领域服务
+- 工厂
+- 仓储
+- Policy
+- 领域公开入口实现（命令处理实现）
 
-### "已创建"事件在哪发
-在工厂发出更好，避免仓储载入时误调构造函数发出创建事件。
+### 实现要点
 
-### 工厂可以调用仓储、使用别的聚合
-当然可以。
-
-### 校验逻辑放哪
-- 只有特定命令需要的校验 → CommandHandler
-- 所有创建场景都需要的校验 → 工厂
+- 一般为单例、无状态。
+- 通过构造器注入依赖。
+- 可以依赖仓储接口、领域端口和其他领域服务。
+- 不承担 HTTP、Req、DTO、Controller、ORM 实体等职责。
 
 ---
 
-## 三、仓储
+## 三、工厂
 
-### 核心原则：整存整取
-- 从仓储获取的聚合是完整可用的
-- 保存时完整保存聚合信息
-- 聚合是整体，语义上不存在存取部分
-- 让领域模块专注于解决领域问题
+### 定义
 
-### 性能瓶颈处理
-- 不改模型：延迟加载减少载入量、脏数据检查增量更新
-- 改模型：拆分聚合
+工厂封装聚合从无到有的创建过程。它处理创建阶段的领域规则，而不是技术层面的对象实例化。
 
-### 可按非 id 属性查询
-除 id 外可按需提供 findByName、findByCode 等。
+### 规则
 
-### 实现方式
-
-| 方式 | 特点 | 适用场景 |
-|------|------|---------|
-| 全量查询和更新 | 简单但性能差、可能有并发 bug | 聚合不大时 |
-| ORM 映射聚合 | 最推荐，简单强大 | 聚合可被 ORM 映射时 |
-| 手动实现部分 ORM | 子类化增强聚合（延迟加载、增量更新） | 不能用 ORM 又需性能时 |
-| ORM 不直接映射聚合 | ORM 映射中间对象，子类化桥接 | 聚合不适合直接映射时 |
-| 直接访问数据库 | 所有状态变更抽象化，子类直接操作 DB | 极端场景 |
-
-### 仓储接口定义在领域模块内
-一般定义为接口/抽象类型，具体实现在领域模块外（与技术相关、与问题域无关）。
+- 聚合创建逻辑复杂时，优先使用工厂。
+- 所有创建场景都需要的校验放工厂。
+- 仅某个命令需要的临时校验，放命令实现或应用编排层。
+- 创建事件由工厂或聚合创建流程注册，不要放到仓储载入逻辑里。
 
 ---
 
-## 四、监听器 (Policy)
+## 四、仓储
 
-### Policy 是领域服务
-无状态，封装领域逻辑。
+### 核心原则
 
-### Policy 是 Spring Bean
-标注 `@Component`，由 Spring 管理为单例。
+- 语义上整存整取。
+- 接口定义在领域层，实现在基础设施层。
+- Repository 至少提供 `save()` 和 `findById()`。
+- 仅生成建模文档明确需要的查询方法，不因“代码方便”临时新增查询。
 
-### Policy 注入 Command.Handler
-Policy 内部通过构造器注入需要触发的 `Command.Handler`，禁止用 `new` 创建 Handler 实例：
+### 性能处理
+
+- 先考虑延迟加载、脏检查、缓存等实现优化。
+- 若性能问题来自聚合过大，应回到建模阶段重新拆分聚合。
+
+---
+
+## 五、Policy
+
+### 定义
+
+Policy 是无状态的领域规则对象，用于响应某个业务事实后触发后续领域动作。它描述的是“当某事件发生时，业务上应该继续做什么”。
+
+### 建模边界
+
+- Policy 名称、触发事件、目标动作来自 `domain-model.md`。
+- Policy 是否由应用层同事务调用、Spring 同步事件触发、异步消息触发或调度器触发，不在本 skill 中预设。
+- 如果一个流程需要长期持有状态，应升级为 SAGA/流程管理器，而不是把状态塞进 Policy。
+
+### 依赖规则
+
+1. Policy 优先依赖专用公开入口实现类，例如 `LockAccountCommandHandler`；`CommandHandler<C, R>` 只用于说明其输入输出签名。
+2. Policy 不直接依赖命令实现类。
+3. Policy 不直接依赖应用服务。
+4. Policy 不应使用 `new` 创建命令处理实现。
+5. 事件应尽量携带足够业务信息，减少 Policy 回查聚合。
+
+### 一致性语义
+
+- 需要强一致时，Policy 可能在同一事务内被同步触发。
+- 允许最终一致时，Policy 也可能由异步机制触发。
+- 这是实现与部署决策，不应由 Policy 类名或代码模板强行决定。
+
+### 推荐骨架：纯领域 Policy
+
 ```java
-@Component
+package {domainBasePackage}.service;
+
+import {domainBasePackage}.api.LockAccountCommandHandler;
+import {domainBasePackage}.command.LockAccountCommand;
+import {domainBasePackage}.event.LoginFailedEvent;
+import lombok.AllArgsConstructor;
+
 @AllArgsConstructor
-public class NotifyShipmentAfterPaymentPolicy {
+public class LockAccountAfterLoginFailedPolicy {
 
-    private final ShipmentCommand.Handler shipmentCommandHandler;
-    private final NotificationService notificationService;
+    private final LockAccountCommandHandler lockAccountCommandHandler;
 
-    @EventListener
-    public void handle{事件名去除Event后缀}({事件名}Event event) {
-        // 执行业务逻辑
-        // ...
-        // 触发命令
-        shipmentCommandHandler.handle(new CreateShipmentCommand(...));
+    public void on(LoginFailedEvent event) {
+        if (event.getFailedLoginCount() < 5) {
+            return;
+        }
+
+        lockAccountCommandHandler.handle(new LockAccountCommand(
+                event.getUserId(),
+                event.getFailedLoginCount(),
+                event.getOccurredAt()
+        ));
     }
 }
 ```
 
-### Policy 不必异步
-建模时未说明同步异步，这是技术实现细节。根据非功能性约束选择。
+### 可选适配器：Spring 事件监听包装
 
-### 大部分实现为事件监听器
-如果监听事件方式不易实现，可改成 CommandHandler 协作执行多个命令。监听事件更灵活、更易扩展；显式协作更直观但耦合更强。
+如果项目最终选择 Spring 事件机制，可以在领域外层增加监听适配器，把事件转交给纯领域 Policy：
 
-### 一致性保证
-- 同一数据库事务内 → 强一致（绝大部分情况应使用）
-- 不在同一事务 → 最终一致性（发件箱模式）
-- 只要强一致性够用就不要用最终一致性
+```java
+package {basePackage}.infrastructure.messaging;
 
-### Policy 不应回查聚合
-尽量让领域事件携带足够多的业务信息，减少 Policy 再次查询聚合。
+import {domainBasePackage}.event.LoginFailedEvent;
+import {domainBasePackage}.service.LockAccountAfterLoginFailedPolicy;
+import lombok.AllArgsConstructor;
+import org.springframework.context.event.EventListener;
+import org.springframework.stereotype.Component;
 
-### Policy 需要状态时
-委托给有状态的聚合（SAGA/流程管理器）。Policy 根据事件决定初始化或载入哪个 SAGA，由 SAGA 决定如何触发命令。
+@Component
+@AllArgsConstructor
+public class LoginFailedPolicyListener {
 
-### 递归风险
-Policy 触发命令 → 命令产生事件 → 事件被 Policy 监听。设计时确保过程能结束，不无限递归。
-### 禁止事项
-- ❌ Policy 中用 `new` 创建 Command.Handler 实例（必须通过构造器注入）
+    private final LockAccountAfterLoginFailedPolicy policy;
 
-### 方法命名规则
-- 监听方法命名规则：`handle{事件名去除Event后缀}`，如 `OrderPaidEvent` → `handleOrderPaid()`
+    @EventListener
+    public void handle(LoginFailedEvent event) {
+        policy.on(event);
+    }
+}
+```
+
+如果项目明确把 Policy 本身实现为 Spring Bean，也可以直接在 Policy 类上使用 `@Component` / `@EventListener`，但这只是实现风格，不应在建模或 codegen 阶段被默认硬编码成唯一方案。
+
+### 何时不用 Policy
+
+- 聚合内部规则 -> 放进聚合。
+- 同一个用例中的显式编排 -> 放进 Application Service。
+- 需要持久状态的长流程 -> 使用 SAGA / 流程管理器。
+
+---
+
+## 六、推荐包结构
+
+独立领域模块时：
+
+```
+{domainBasePackage}.service
+{domainBasePackage}.repository
+{domainBasePackage}.port
+{domainBasePackage}.api
+```
+
+单模块隔离时：
+
+```
+{basePackage}.ddddomain.service
+{basePackage}.ddddomain.repository
+{basePackage}.ddddomain.port
+{basePackage}.ddddomain.api
+```
+
+---
+
+## 七、检查清单
+
+- [ ] 领域服务是无状态对象
+- [ ] 仓储接口只暴露建模文档明确需要的能力
+- [ ] Policy 依赖领域公开接口，而不是实现类
+- [ ] Policy 技术实现没有被错误固化成唯一方案
+- [ ] 需要长期状态的流程没有误建成 Policy
+
+## 八、禁止事项
+
+- ❌ 在领域服务中写 Req / DTO / Controller 逻辑
+- ❌ Policy 直接依赖应用服务
+- ❌ Policy 直接 `new` 命令实现类
+- ❌ 把 `@EventListener` 当成 Policy 的唯一实现方式
+- ❌ 为了解决性能问题而绕过聚合边界直接改数据库语义
