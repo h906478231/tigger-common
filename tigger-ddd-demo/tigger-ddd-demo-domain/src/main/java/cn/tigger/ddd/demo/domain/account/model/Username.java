@@ -1,25 +1,26 @@
 package cn.tigger.ddd.demo.domain.account.model;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonValue;
+
 import java.util.Objects;
 
-/**
- * 用户名值对象
- * <p>不可变，创建后不可修改。长度限制 3-32 字符</p>
- */
 public class Username {
 
     private final String value;
 
+    @JsonCreator(mode = JsonCreator.Mode.DELEGATING)
     public Username(String value) {
         if (value == null || value.trim().isEmpty()) {
-            throw new IllegalArgumentException("用户名不能为空");
+            throw new IllegalArgumentException("Username must not be blank");
         }
         if (value.length() < 3 || value.length() > 32) {
-            throw new IllegalArgumentException("用户名长度必须在3-32字符之间");
+            throw new IllegalArgumentException("Username length must be between 3 and 32");
         }
         this.value = value;
     }
 
+    @JsonValue
     public String getValue() {
         return value;
     }

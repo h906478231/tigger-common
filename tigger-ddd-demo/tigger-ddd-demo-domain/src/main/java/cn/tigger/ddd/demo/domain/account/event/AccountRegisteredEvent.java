@@ -5,6 +5,8 @@ import cn.tigger.ddd.demo.domain.account.model.Phone;
 import cn.tigger.ddd.demo.domain.account.model.UserId;
 import cn.tigger.ddd.demo.domain.account.model.Username;
 import cn.tigger.ddd.demo.domain.shared.DomainEvent;
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Getter;
 
 import java.time.LocalDateTime;
@@ -18,7 +20,12 @@ public class AccountRegisteredEvent extends DomainEvent {
     private final Phone phone;
     private final LocalDateTime registeredAt;
 
-    public AccountRegisteredEvent(UserId userId, Username username, Email email, Phone phone, LocalDateTime registeredAt) {
+    @JsonCreator
+    public AccountRegisteredEvent(@JsonProperty("userId") UserId userId,
+                                  @JsonProperty("username") Username username,
+                                  @JsonProperty("email") Email email,
+                                  @JsonProperty("phone") Phone phone,
+                                  @JsonProperty("registeredAt") LocalDateTime registeredAt) {
         super("UserAccount", userId.getValue());
         this.userId = userId;
         this.username = username;

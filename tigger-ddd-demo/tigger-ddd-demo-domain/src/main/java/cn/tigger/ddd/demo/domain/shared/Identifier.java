@@ -1,13 +1,9 @@
 package cn.tigger.ddd.demo.domain.shared;
 
+import com.fasterxml.jackson.annotation.JsonValue;
+
 import java.util.Objects;
 
-/**
- * 聚合ID基类
- * <p>所有聚合标识符的抽象父类，不可变，通过内部值定义相等性</p>
- *
- * @param <T> ID值的类型
- */
 public abstract class Identifier<T> {
 
     private final T value;
@@ -19,6 +15,7 @@ public abstract class Identifier<T> {
         this.value = value;
     }
 
+    @JsonValue
     public T getValue() {
         return value;
     }

@@ -1,12 +1,11 @@
 package cn.tigger.ddd.demo.domain.account.model;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonValue;
+
 import java.util.Objects;
 import java.util.regex.Pattern;
 
-/**
- * 手机号值对象
- * <p>不可变，含格式校验。允许为空（用 {@link #empty()} 创建）</p>
- */
 public class Phone {
 
     private static final Pattern PHONE_PATTERN =
@@ -18,22 +17,17 @@ public class Phone {
         this.value = value;
     }
 
-    /**
-     * 创建手机号值对象，校验格式
-     */
+    @JsonCreator(mode = JsonCreator.Mode.DELEGATING)
     public static Phone of(String value) {
         if (value == null || value.trim().isEmpty()) {
             return empty();
         }
         if (!PHONE_PATTERN.matcher(value).matches()) {
-            throw new IllegalArgumentException("手机号格式不正确");
+            throw new IllegalArgumentException("Invalid phone format");
         }
         return new Phone(value);
     }
 
-    /**
-     * 创建空手机号
-     */
     public static Phone empty() {
         return new Phone(null);
     }
@@ -42,6 +36,7 @@ public class Phone {
         return value == null;
     }
 
+    @JsonValue
     public String getValue() {
         return value;
     }
