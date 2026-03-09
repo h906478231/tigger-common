@@ -1,16 +1,19 @@
-# 搴旂敤缂栨帓璁捐鏂囨。
+# 应用编排设计文档
 
-> 鏈€鍚庢洿鏂帮細2026-03-06
-> 闇€姹傛憳瑕侊細鐢ㄦ埛鍙敞鍐?鐧诲綍/鐧诲嚭/淇敼璧勬枡/淇敼鎴栭噸缃瘑鐮侊紝绠＄悊鍛樺彲绂佺敤/鍚敤/瑙ｉ攣璐﹀彿锛屾敮鎸侀獙璇佺爜鏍￠獙涓庨槻鍒疯鍒欍€?> 渚濊禆棰嗗煙鍩虹嚎锛歞ocs/ddd/domain-model.md
+> 最后更新：2026-03-09
+> 需求摘要：用户可注册、登录、登出、修改资料、修改或重置密码；管理员可禁用、启用、解锁账号；支持验证码校验与防刷规则。
+> 依赖领域基线：docs/ddd/domain-model.md
 
-## 1. 妯″潡涓庝緷璧栫害鏉?
-- 棰嗗煙浠ｇ爜缁勭粐锛氫紭鍏堢嫭绔嬮鍩熸ā鍧?`identity-domain`锛涜嫢褰撳墠椤圭洰涓嶆媶妯″潡锛屽垯缁熶竴浣跨敤 `cn.tigger.ddddomain.identity` 浣滀负棰嗗煙浠ｇ爜鍖呮牴
-- 搴旂敤浠ｇ爜缁勭粐锛氫紭鍏堢嫭绔嬪簲鐢ㄦā鍧?`identity-application`锛涜嫢褰撳墠椤圭洰涓嶆媶妯″潡锛屽垯缁熶竴浣跨敤 `cn.tigger.application.identity` 浣滀负搴旂敤灞傚寘鏍?- 渚濊禆鏂瑰悜锛歞omain 涓嶄緷璧?application锛沘pplication 鍙兘渚濊禆 domain 鍏紑鎺ュ彛锛屼笉寰椾緷璧栬仛鍚堝疄鐜板寘
-- 棰嗗煙鍏紑鎺ュ彛鍖咃細
-  - 鐙珛妯″潡鏃讹細`cn.tigger.identity.domain.api`
-  - 鍗曟ā鍧楅殧绂绘椂锛歚cn.tigger.ddddomain.identity.api`
-- 领域公开入口形态：应用层默认依赖专用处理器实现类 `XxxCommandHandler`；如需明确输入/输出签名，可写成 `XxxCommandHandler : CommandHandler<XxxCommand, XxxResult>`
-## 2. 搴旂敤鏈嶅姟娓呭崟
+## 1. 模块与依赖约束
+- 领域代码组织：优先独立领域模块 `identity-domain`；若当前项目不拆模块，则统一使用 `cn.tigger.ddddomain.identity` 作为领域代码包根。
+- 应用代码组织：优先独立应用模块 `identity-application`；若当前项目不拆模块，则统一使用 `cn.tigger.application.identity` 作为应用层包根。
+- 依赖方向：domain 不依赖 application；application 只能依赖 domain 公开接口，不得依赖聚合实现包。
+- 领域公开接口包：
+  - 独立模块时：`cn.tigger.identity.domain.api`
+  - 单模块隔离时：`cn.tigger.ddddomain.identity.api`
+- 领域公开入口形态：应用层默认依赖专用处理器实现类 `XxxCommandHandler`；如需明确输入/输出签名，可写成 `XxxCommandHandler : CommandHandler<XxxCommand, XxxResult>`。
+
+## 2. 应用服务清单
 
 | 编号 | 应用服务 | 所属子域 | 负责用例 | 依赖的领域公开入口（如 `XxxCommandHandler`） |
 |------|---------|---------|---------|------------------|
@@ -18,164 +21,152 @@
 | A2 | AccountApplicationService | account | U3, U4, U5, U6, U7, U8, U9, U10 | RegisterAccountCommandHandler : CommandHandler<RegisterAccountCommand, UserId>, LoginCommandHandler : CommandHandler<LoginCommand, LoginCommandResult>, LogoutCommandHandler : CommandHandler<LogoutCommand, Void>, UpdateProfileCommandHandler : CommandHandler<UpdateProfileCommand, Void>, ChangePasswordCommandHandler : CommandHandler<ChangePasswordCommand, Void>, ResetPasswordCommandHandler : CommandHandler<ResetPasswordCommand, Void>, RebindPhoneCommandHandler : CommandHandler<RebindPhoneCommand, Void>, RebindEmailCommandHandler : CommandHandler<RebindEmailCommand, Void> |
 | A3 | AccountAdminApplicationService | account | U11, U12, U13 | DisableAccountCommandHandler : CommandHandler<DisableAccountCommand, Void>, EnableAccountCommandHandler : CommandHandler<EnableAccountCommand, Void>, UnlockAccountCommandHandler : CommandHandler<UnlockAccountCommand, Void> |
 
-## 3. 鐢ㄤ緥娓呭崟
+## 3. 用例清单
 
-| 编号 | 用例名称 | 应用服务 | 方法名 | 请求模型 | 调用的领域入口（如 `XxxCommandHandler`） | 命令序列 | 一致性要求 | 事务边界 | 返回模型 |
-|------|---------|---------|-------|---------|---------------|---------|-----------|---------|---------|
-| U1 | 发送验证码 | VerificationApplicationService | sendVerificationCode | SendVerificationCodeReq | SendVerificationCodeCommandHandler : CommandHandler<SendVerificationCodeCommand, VerificationCodeId> | C1 | 强一致 | 单事务 | CommandResultDTO |
-| U2 | 校验验证码 | VerificationApplicationService | verifyCode | VerifyCodeReq | VerifyCodeCommandHandler : CommandHandler<VerifyCodeCommand, VerificationToken> | C2 | 强一致 | 单事务 | VerificationTokenDTO |
-| U3 | 注册账号 | AccountApplicationService | registerAccount | RegisterAccountReq | RegisterAccountCommandHandler : CommandHandler<RegisterAccountCommand, UserId> | C3 | 强一致 | 单事务 | UserIdDTO |
-| U4 | 登录 | AccountApplicationService | login | LoginReq | LoginCommandHandler : CommandHandler<LoginCommand, LoginCommandResult> | C4 | 强一致 | 单事务 | LoginResultDTO |
-| U5 | 登出 | AccountApplicationService | logout | LogoutReq | LogoutCommandHandler : CommandHandler<LogoutCommand, Void> | C5 | 强一致 | 单事务 | CommandResultDTO |
-| U6 | 修改个人信息 | AccountApplicationService | updateProfile | UpdateProfileReq | UpdateProfileCommandHandler : CommandHandler<UpdateProfileCommand, Void> | C6 | 强一致 | 单事务 | CommandResultDTO |
-| U7 | 修改密码 | AccountApplicationService | changePassword | ChangePasswordReq | ChangePasswordCommandHandler : CommandHandler<ChangePasswordCommand, Void> | C7 | 强一致 | 单事务 | CommandResultDTO |
-| U8 | 重置密码 | AccountApplicationService | resetPassword | ResetPasswordReq | ResetPasswordCommandHandler : CommandHandler<ResetPasswordCommand, Void> | C8 | 核心写模型强一致；会话失效事件后续最终一致（预留） | 单事务 | CommandResultDTO |
-| U9 | 换绑手机号 | AccountApplicationService | rebindPhone | RebindPhoneReq | RebindPhoneCommandHandler : CommandHandler<RebindPhoneCommand, Void> | C9 | 强一致 | 单事务 | CommandResultDTO |
-| U10 | 换绑邮箱 | AccountApplicationService | rebindEmail | RebindEmailReq | RebindEmailCommandHandler : CommandHandler<RebindEmailCommand, Void> | C10 | 强一致 | 单事务 | CommandResultDTO |
-| U11 | 禁用账号 | AccountAdminApplicationService | disableAccount | DisableAccountReq | DisableAccountCommandHandler : CommandHandler<DisableAccountCommand, Void> | C11 | 核心写模型强一致；会话失效事件后续最终一致（预留） | 单事务 | CommandResultDTO |
-| U12 | 启用账号 | AccountAdminApplicationService | enableAccount | EnableAccountReq | EnableAccountCommandHandler : CommandHandler<EnableAccountCommand, Void> | C12 | 强一致 | 单事务 | CommandResultDTO |
-| U13 | 手动解锁账号 | AccountAdminApplicationService | unlockAccount | UnlockAccountReq | UnlockAccountCommandHandler : CommandHandler<UnlockAccountCommand, Void> | C14 | 强一致 | 单事务 | CommandResultDTO |
+| 编号 | 用例名称 | 应用服务 | 方法名 | 请求模型 | 调用的领域入口（如 `XxxCommandHandler`） | 命令序列 | 一致性要求 | 事务边界 | 外部协作类型 | 执行方式 | 失败语义 | 返回模型 |
+|------|---------|---------|-------|---------|---------------|---------|-----------|---------|-------------|---------|---------|---------|
+| U1 | 发送验证码 | VerificationApplicationService | sendVerificationCode | SendVerificationCodeReq | SendVerificationCodeCommandHandler : CommandHandler<SendVerificationCodeCommand, VerificationCodeId> | C1 | 强一致 | 单事务 | 无 | 同步编排 | 同事务回滚 | CommandResultDTO |
+| U2 | 校验验证码 | VerificationApplicationService | verifyCode | VerifyCodeReq | VerifyCodeCommandHandler : CommandHandler<VerifyCodeCommand, VerificationToken> | C2 | 强一致 | 单事务 | 无 | 同步编排 | 同事务回滚 | VerificationTokenDTO |
+| U3 | 注册账号 | AccountApplicationService | registerAccount | RegisterAccountReq | RegisterAccountCommandHandler : CommandHandler<RegisterAccountCommand, UserId> | C3 | 强一致 | 单事务 | 无 | 同步编排 | 同事务回滚 | UserIdDTO |
+| U4 | 登录 | AccountApplicationService | login | LoginReq | LoginCommandHandler : CommandHandler<LoginCommand, LoginCommandResult> | C4 | 强一致 | 单事务 | 无 | 同步编排 | 同事务回滚 | LoginResultDTO |
+| U5 | 登出 | AccountApplicationService | logout | LogoutReq | LogoutCommandHandler : CommandHandler<LogoutCommand, Void> | C5 | 强一致 | 单事务 | 无 | 同步编排 | 同事务回滚 | CommandResultDTO |
+| U6 | 修改个人信息 | AccountApplicationService | updateProfile | UpdateProfileReq | UpdateProfileCommandHandler : CommandHandler<UpdateProfileCommand, Void> | C6 | 强一致 | 单事务 | 无 | 同步编排 | 同事务回滚 | CommandResultDTO |
+| U7 | 修改密码 | AccountApplicationService | changePassword | ChangePasswordReq | ChangePasswordCommandHandler : CommandHandler<ChangePasswordCommand, Void> | C7 | 强一致 | 单事务 | 无 | 同步编排 | 同事务回滚 | CommandResultDTO |
+| U8 | 重置密码 | AccountApplicationService | resetPassword | ResetPasswordReq | ResetPasswordCommandHandler : CommandHandler<ResetPasswordCommand, Void> | C8 | 核心写模型强一致 | 单事务 | 无 | 同步编排 | 同事务回滚 | CommandResultDTO |
+| U9 | 换绑手机号 | AccountApplicationService | rebindPhone | RebindPhoneReq | RebindPhoneCommandHandler : CommandHandler<RebindPhoneCommand, Void> | C9 | 强一致 | 单事务 | 无 | 同步编排 | 同事务回滚 | CommandResultDTO |
+| U10 | 换绑邮箱 | AccountApplicationService | rebindEmail | RebindEmailReq | RebindEmailCommandHandler : CommandHandler<RebindEmailCommand, Void> | C10 | 强一致 | 单事务 | 无 | 同步编排 | 同事务回滚 | CommandResultDTO |
+| U11 | 禁用账号 | AccountAdminApplicationService | disableAccount | DisableAccountReq | DisableAccountCommandHandler : CommandHandler<DisableAccountCommand, Void> | C11 | 核心写模型强一致；会话失效后续最终一致（预留） | 单事务 | 无 | 同步编排 + 提交后事件（预留） | 核心写模型同事务回滚；后续动作重试直到成功 | CommandResultDTO |
+| U12 | 启用账号 | AccountAdminApplicationService | enableAccount | EnableAccountReq | EnableAccountCommandHandler : CommandHandler<EnableAccountCommand, Void> | C12 | 强一致 | 单事务 | 无 | 同步编排 | 同事务回滚 | CommandResultDTO |
+| U13 | 手动解锁账号 | AccountAdminApplicationService | unlockAccount | UnlockAccountReq | UnlockAccountCommandHandler : CommandHandler<UnlockAccountCommand, Void> | C14 | 强一致 | 单事务 | 无 | 同步编排 | 同事务回滚 | CommandResultDTO |
 
-## 4. 璇锋眰妯″瀷
+## 4. 请求模型
 
 ### 4.1 SendVerificationCodeReq
-
-| 瀛楁鍚?| 绫诲瀷 | 蹇呭～ | 鍚箟 |
+| 字段名 | 类型 | 必填 | 含义 |
 |--------|------|------|------|
-| target | String | 鏄?| 楠岃瘉鐩爣鍘熷杈撳叆 |
-| purpose | String | 鏄?| 楠岃瘉鐮佺敤閫?|
-| channel | String | 鏄?| 鍙戦€佹笭閬?|
+| target | String | 是 | 验证目标原始输入 |
+| purpose | String | 是 | 验证码用途 |
+| channel | String | 是 | 发送渠道 |
 
 ### 4.2 VerifyCodeReq
-
-| 瀛楁鍚?| 绫诲瀷 | 蹇呭～ | 鍚箟 |
+| 字段名 | 类型 | 必填 | 含义 |
 |--------|------|------|------|
-| target | String | 鏄?| 楠岃瘉鐩爣鍘熷杈撳叆 |
-| code | String | 鏄?| 鐢ㄦ埛杈撳叆楠岃瘉鐮?|
-| purpose | String | 鏄?| 鏍￠獙鐢ㄩ€?|
+| target | String | 是 | 验证目标原始输入 |
+| code | String | 是 | 用户输入验证码 |
+| purpose | String | 是 | 校验用途 |
 
 ### 4.3 RegisterAccountReq
-
-| 瀛楁鍚?| 绫诲瀷 | 蹇呭～ | 鍚箟 |
+| 字段名 | 类型 | 必填 | 含义 |
 |--------|------|------|------|
-| username | String | 鏄?| 鐢ㄦ埛鍚?|
-| password | String | 鏄?| 鏄庢枃瀵嗙爜 |
-| email | String | 鍚?| 娉ㄥ唽閭 |
-| phone | String | 鍚?| 娉ㄥ唽鎵嬫満鍙?|
-| verificationToken | String | 鏄?| 娉ㄥ唽鍑瘉 |
+| username | String | 是 | 用户名 |
+| password | String | 是 | 明文密码 |
+| email | String | 否 | 注册邮箱 |
+| phone | String | 否 | 注册手机号 |
+| verificationToken | String | 是 | 注册凭证 |
 
 ### 4.4 LoginReq
-
-| 瀛楁鍚?| 绫诲瀷 | 蹇呭～ | 鍚箟 |
+| 字段名 | 类型 | 必填 | 含义 |
 |--------|------|------|------|
-| username | String | 鏄?| 鐢ㄦ埛鍚?|
-| password | String | 鏄?| 鏄庢枃瀵嗙爜 |
+| username | String | 是 | 用户名 |
+| password | String | 是 | 明文密码 |
 
 ### 4.5 LogoutReq
-
-| 瀛楁鍚?| 绫诲瀷 | 蹇呭～ | 鍚箟 |
+| 字段名 | 类型 | 必填 | 含义 |
 |--------|------|------|------|
-| userId | String | 鏄?| 褰撳墠鐢ㄦ埛 ID |
+| userId | String | 是 | 当前用户 ID |
 
 ### 4.6 UpdateProfileReq
-
-| 瀛楁鍚?| 绫诲瀷 | 蹇呭～ | 鍚箟 |
+| 字段名 | 类型 | 必填 | 含义 |
 |--------|------|------|------|
-| userId | String | 鏄?| 褰撳墠鐢ㄦ埛 ID |
-| nickname | String | 鍚?| 鏂版樀绉?|
-| avatarUrl | String | 鍚?| 鏂板ご鍍忓湴鍧€ |
+| userId | String | 是 | 当前用户 ID |
+| nickname | String | 否 | 新昵称 |
+| avatarUrl | String | 否 | 新头像地址 |
 
 ### 4.7 ChangePasswordReq
-
-| 瀛楁鍚?| 绫诲瀷 | 蹇呭～ | 鍚箟 |
+| 字段名 | 类型 | 必填 | 含义 |
 |--------|------|------|------|
-| userId | String | 鏄?| 褰撳墠鐢ㄦ埛 ID |
-| oldPassword | String | 鏄?| 鏃у瘑鐮?|
-| newPassword | String | 鏄?| 鏂板瘑鐮?|
+| userId | String | 是 | 当前用户 ID |
+| oldPassword | String | 是 | 旧密码 |
+| newPassword | String | 是 | 新密码 |
 
 ### 4.8 ResetPasswordReq
-
-| 瀛楁鍚?| 绫诲瀷 | 蹇呭～ | 鍚箟 |
+| 字段名 | 类型 | 必填 | 含义 |
 |--------|------|------|------|
-| username | String | 鏄?| 鐢ㄦ埛鍚?|
-| newPassword | String | 鏄?| 鏂板瘑鐮?|
-| verificationToken | String | 鏄?| 閲嶇疆瀵嗙爜鍑瘉 |
+| username | String | 是 | 用户名 |
+| newPassword | String | 是 | 新密码 |
+| verificationToken | String | 是 | 重置密码凭证 |
 
 ### 4.9 RebindPhoneReq
-
-| 瀛楁鍚?| 绫诲瀷 | 蹇呭～ | 鍚箟 |
+| 字段名 | 类型 | 必填 | 含义 |
 |--------|------|------|------|
-| userId | String | 鏄?| 褰撳墠鐢ㄦ埛 ID |
-| newPhone | String | 鏄?| 鏂版墜鏈哄彿 |
-| verificationToken | String | 鏄?| 鎹㈢粦鎵嬫満鍙峰嚟璇?|
+| userId | String | 是 | 当前用户 ID |
+| newPhone | String | 是 | 新手机号 |
+| verificationToken | String | 是 | 换绑手机号凭证 |
 
 ### 4.10 RebindEmailReq
-
-| 瀛楁鍚?| 绫诲瀷 | 蹇呭～ | 鍚箟 |
+| 字段名 | 类型 | 必填 | 含义 |
 |--------|------|------|------|
-| userId | String | 鏄?| 褰撳墠鐢ㄦ埛 ID |
-| newEmail | String | 鏄?| 鏂伴偖绠?|
-| verificationToken | String | 鏄?| 鎹㈢粦閭鍑瘉 |
+| userId | String | 是 | 当前用户 ID |
+| newEmail | String | 是 | 新邮箱 |
+| verificationToken | String | 是 | 换绑邮箱凭证 |
 
 ### 4.11 DisableAccountReq
-
-| 瀛楁鍚?| 绫诲瀷 | 蹇呭～ | 鍚箟 |
+| 字段名 | 类型 | 必填 | 含义 |
 |--------|------|------|------|
-| targetUserId | String | 鏄?| 鐩爣璐﹀彿 ID |
-| reason | String | 鏄?| 绂佺敤鍘熷洜 |
-| operatorId | String | 鏄?| 绠＄悊鍛樻搷浣滀汉 ID |
+| targetUserId | String | 是 | 目标账号 ID |
+| reason | String | 是 | 禁用原因 |
+| operatorId | String | 是 | 管理员操作人 ID |
 
 ### 4.12 EnableAccountReq
-
-| 瀛楁鍚?| 绫诲瀷 | 蹇呭～ | 鍚箟 |
+| 字段名 | 类型 | 必填 | 含义 |
 |--------|------|------|------|
-| targetUserId | String | 鏄?| 鐩爣璐﹀彿 ID |
-| operatorId | String | 鏄?| 绠＄悊鍛樻搷浣滀汉 ID |
+| targetUserId | String | 是 | 目标账号 ID |
+| operatorId | String | 是 | 管理员操作人 ID |
 
 ### 4.13 UnlockAccountReq
-
-| 瀛楁鍚?| 绫诲瀷 | 蹇呭～ | 鍚箟 |
+| 字段名 | 类型 | 必填 | 含义 |
 |--------|------|------|------|
-| userId | String | 鏄?| 鐩爣璐﹀彿 ID |
-| operatorId | String | 鏄?| 绠＄悊鍛樻搷浣滀汉 ID |
+| userId | String | 是 | 目标账号 ID |
+| operatorId | String | 是 | 管理员操作人 ID |
 
-## 5. 杩斿洖妯″瀷
+## 5. 返回模型
 
 ### 5.1 CommandResultDTO
-
-| 瀛楁鍚?| 绫诲瀷 | 鏉ユ簮 | 鍚箟 |
+| 字段名 | 类型 | 来源 | 含义 |
 |--------|------|------|------|
-| success | boolean | 搴旂敤灞傚皝瑁?| 鐢ㄤ緥鏄惁鎴愬姛 |
-| code | String | 搴旂敤灞傚皝瑁?| 缁撴灉鐮?|
-| message | String | 搴旂敤灞傚皝瑁?| 缁撴灉娑堟伅 |
+| success | boolean | 应用层封装 | 用例是否成功 |
+| code | String | 应用层封装 | 结果码 |
+| message | String | 应用层封装 | 结果消息 |
 
 ### 5.2 VerificationTokenDTO
-
-| 瀛楁鍚?| 绫诲瀷 | 鏉ユ簮 | 鍚箟 |
+| 字段名 | 类型 | 来源 | 含义 |
 |--------|------|------|------|
-| verificationToken | String | VerifyCodeCommand 缁撴灉 | 涓€娆℃€ч獙璇佸嚟璇?|
-| purpose | String | VerifyCodeCommand 缁撴灉 | 鍑瘉鐢ㄩ€?|
+| verificationToken | String | VerifyCodeCommand 结果 | 一次性验证凭证 |
+| purpose | String | VerifyCodeCommand 结果 | 凭证用途 |
 
 ### 5.3 UserIdDTO
-
-| 瀛楁鍚?| 绫诲瀷 | 鏉ユ簮 | 鍚箟 |
+| 字段名 | 类型 | 来源 | 含义 |
 |--------|------|------|------|
-| userId | String | RegisterAccountCommand 缁撴灉 | 鏂版敞鍐岀敤鎴?ID |
+| userId | String | RegisterAccountCommand 结果 | 新注册用户 ID |
 
 ### 5.4 LoginResultDTO
-
-| 瀛楁鍚?| 绫诲瀷 | 鏉ユ簮 | 鍚箟 |
+| 字段名 | 类型 | 来源 | 含义 |
 |--------|------|------|------|
-| success | boolean | LoginCommand 缁撴灉 | 鐧诲綍鏄惁鎴愬姛 |
-| userId | String? | LoginCommand 缁撴灉 | 鐧诲綍鎴愬姛鏃惰繑鍥炵敤鎴?ID |
-| accountStatus | String | LoginCommand 缁撴灉 | 褰撳墠璐﹀彿鐘舵€?|
-| lockedUntil | String? | LoginCommand 缁撴灉 | 閿佸畾鎴鏃堕棿锛屾湭閿佸畾涓虹┖ |
-| message | String | 搴旂敤灞傚皝瑁?| 鐧诲綍缁撴灉鎻忚堪 |
+| success | boolean | LoginCommand 结果 | 登录是否成功 |
+| userId | String? | LoginCommand 结果 | 登录成功时返回用户 ID |
+| accountStatus | String | LoginCommand 结果 | 当前账号状态 |
+| lockedUntil | String? | LoginCommand 结果 | 锁定截止时间，未锁定时为空 |
+| message | String | 应用层封装 | 登录结果描述 |
 
-## 6. 搴旂敤缂栨帓绾︽潫涓庡緟纭闂
+## 6. 应用编排约束
+- `LockAccountCommand` 属于策略驱动的内部命令，不作为外部 Application Service 用例暴露。
+- `UnlockAccountCommand` 同时存在系统自动解锁与管理员手动解锁两种触发方式；本文档仅覆盖管理员手动解锁用例，自动解锁仍由 Policy / Scheduler 编排。
+- `InvalidateSession` 相关动作仍处于预留状态，不生成对应 Application Service；后续如接入会话系统，应走提交后事件或 Outbox 链路。
+- `AccountLockAutoUnlockPolicy` 的定时/调度落地约束见 `docs/ddd/scheduling-constraints.md`。
+- 若后续新增跨事务远程写入、补偿或等待外部回调的身份流程，必须先补充 Saga/流程管理器建模，不得按当前单事务应用编排直接实现。
+- 若后续不拆独立领域模块，则领域代码统一落到 `cn.tigger.ddddomain.identity` 包根，应用层统一落到 `cn.tigger.application.identity`。
 
-- `LockAccountCommand` 灞炰簬绛栫暐椹卞姩鐨勫唴閮ㄥ懡浠わ紝涓嶄綔涓哄閮?Application Service 鐢ㄤ緥鏆撮湶
-- `UnlockAccountCommand` 鍚屾椂瀛樺湪绯荤粺鑷姩瑙ｉ攣涓庣鐞嗗憳鎵嬪姩瑙ｉ攣涓ょ瑙﹀彂鏂瑰紡锛涙湰鏂囦欢浠呰鐩栫鐞嗗憳鎵嬪姩瑙ｉ攣鐢ㄤ緥锛岃嚜鍔ㄨВ閿佷粛鐢?Policy / Scheduler 缂栨帓
-- `InvalidateSession` 鐩稿叧鍔ㄤ綔浠嶅浜庨鐣欑姸鎬侊紝鏈枃浠朵笉鐢熸垚瀵瑰簲 Application Service锛岀敤棰嗗煙浜嬩欢鍗犱綅
-- `AccountLockAutoUnlockPolicy` 鐨勫畾鏃?璋冨害钀藉湴绾︽潫瑙?`docs/ddd/scheduling-constraints.md`
-- 鑻ュ悗缁笉鎷嗙嫭绔嬮鍩熸ā鍧楋紝鍒欓鍩熶唬鐮佺粺涓€钀藉埌 `cn.tigger.ddddomain.identity` 鍖呮牴锛屽簲鐢ㄥ眰缁熶竴钀藉埌 `cn.tigger.application.identity`
+## 7. 待确认问题
+| 编号 | 问题描述 | 涉及用例 | 影响决策 | 状态 |
+|------|---------|---------|---------|------|
+| - | 当前无阻塞当前编码工作的待确认问题 | - | - | 已确认 |

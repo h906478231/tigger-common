@@ -83,3 +83,24 @@ ORM 和 DDD 没有必然关系，不使用 ORM 也完全可以实现 DDD。
 - 重复消费不影响业务逻辑 → 兼容重复消费
 - 影响业务逻辑 → 消费端做幂等
 - 生成领域事件时给事件生成 id 作为幂等唯一标识
+
+## 四、Outbox-first 本地事件投递规则
+
+当系统既需要本地 Spring 事件，又需要后续接入 Outbox 持久化时，默认采用 Outbox-first，而不是“事务内直接发 Spring 事件”。
+
+### 推荐链路
+1. 事务内完成主写模型保存。
+2. 同一事务内写入 Outbox 记录。
+3. 事务提交后由 relay / scheduler 读取 Outbox。
+4. relay 再发布本地 Spring 事件、MQ 消息或远程 HTTP 调用。
+
+### 原因
+- 统一事实源，避免一部分事件只存在于内存、一部分事件落库。
+- 失败后可重试、可审计、可补发。
+- Spring 事件、MQ、HTTP 都变成同一条 Outbox 链路的不同下游适配器。
+
+### 生成与实现决策
+- 若 `application-model.md` 标注最终一致，默认采用 Outbox-first。
+- 事务内不要生成“写模型成功后立即直发远程 HTTP”的代码。
+- 提交后本地 Spring 事件也优先由 Outbox relay 触发，而不是绕过 Outbox 直接发布。
+- 监听方与远程调用方都必须按 `eventId` 做幂等。
