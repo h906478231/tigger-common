@@ -144,12 +144,13 @@ Application Service 的边界、数量、方法名、Req、DTO、事务边界都
 
 ### 职责
 
-Application Service 只做四件事：
+Application Service 只做五件事：
 
 1. Req -> 领域值对象/枚举/命令转换
-2. 调用一个或多个领域公开接口
-3. 划分事务边界
-4. 结果转换为 DTO
+2. 必要时执行用例级串行化控制（如按聚合 ID 获取分布式锁）
+3. 调用一个或多个领域公开接口
+4. 划分事务边界
+5. 结果转换为 DTO
 
 ### 禁止下沉
 
@@ -158,6 +159,7 @@ Application Service 只做四件事：
 - 不绕过 `api` 直接依赖 `command` 包内实现细节
 - 不在 Application Service 中写领域规则判断
 - 外部输入若是 `String` / `Long` 等标量，需先转换为领域值对象或枚举，再构造命令
+- 若选择 Redis 分布式锁，锁获取属于应用编排步骤，不放进聚合和领域服务内部。
 
 ### 推荐模板
 
@@ -219,6 +221,73 @@ public CommandResultDTO disableAccount(DisableAccountReq req) {
 ```
 
 是否允许这种编排，必须以 `application-model.md` 的用例定义为准。
+
+### 分布式锁服务示例
+
+下例展示“必须串行化”且采用 Redis 分布式锁时的推荐边界：Application Service 先按聚合 ID 获取锁，再调用领域公开入口。领域模块不直接依赖 Redis 客户端。
+
+```java
+package {applicationBasePackage}.lock;
+
+import java.time.Duration;
+import java.util.function.Supplier;
+
+public interface AggregateLockService {
+
+    <T> T executeWithLock(String lockKey, Duration leaseTime, Supplier<T> action);
+}
+```
+
+```java
+package {applicationBasePackage}.service;
+
+import {applicationBasePackage}.lock.AggregateLockService;
+import {applicationBasePackage}.req.ConfirmOrderReq;
+import {domainBasePackage}.api.ConfirmOrderCommandHandler;
+import {domainBasePackage}.command.ConfirmOrderCommand;
+import lombok.AllArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.Duration;
+
+@Service
+@AllArgsConstructor
+public class OrderApplicationService {
+
+    private final AggregateLockService aggregateLockService;
+    private final ConfirmOrderCommandHandler confirmOrderCommandHandler;
+
+    @Transactional(rollbackFor = Exception.class)
+    public void confirmOrder(ConfirmOrderReq req) {
+        String lockKey = "order:" + req.getOrderId();
+        aggregateLockService.executeWithLock(lockKey, Duration.ofSeconds(10), () -> {
+            confirmOrderCommandHandler.handle(new ConfirmOrderCommand(req.getOrderId(), req.getOperatorId()));
+            return null;
+        });
+    }
+}
+```
+
+```java
+package {infrastructureBasePackage}.lock;
+
+import {applicationBasePackage}.lock.AggregateLockService;
+import lombok.AllArgsConstructor;
+
+import java.time.Duration;
+import java.util.function.Supplier;
+
+@AllArgsConstructor
+public class RedisAggregateLockService implements AggregateLockService {
+
+    @Override
+    public <T> T executeWithLock(String lockKey, Duration leaseTime, Supplier<T> action) {
+        // 这里放具体 Redis / Redisson 加锁、续租、释放逻辑
+        return action.get();
+    }
+}
+```
 
 ## 七、Controller 与其他入口适配器
 

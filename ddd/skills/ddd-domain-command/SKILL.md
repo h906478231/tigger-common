@@ -41,68 +41,9 @@ public interface CommandHandler<C, R> {
     R handle(C command);
 }
 ```
+注：上例只对应数据库悲观锁或等价仓储锁定读取方案。若采用 Redis 分布式锁，应在 Application Service 侧先获取锁，再调用该处理器。
 
-```java
-package {domainBasePackage}.api;
-
-import {domainBasePackage}.command.RegisterAccountCommand;
-import {domainBasePackage}.model.UserId;
-import lombok.AllArgsConstructor;
-import org.springframework.stereotype.Component;
-
-@Component
-@AllArgsConstructor
-public class RegisterAccountCommandHandler implements CommandHandler<RegisterAccountCommand, UserId> {
-
-    @Override
-    public UserId handle(RegisterAccountCommand command) {
-        // ...
-    }
-}
-```
-
-### 3. 命令处理器只做领域动作
-- 从仓储加载聚合。
-- 调用聚合行为或领域服务。
-- 保存聚合。
-- 返回领域结果对象、聚合 ID 或 `Void`。
-- 不处理 HTTP、JSON、Req/DTO 等适配器问题。
-
-### 4. 返回值约定
-- 有业务结果时，返回明确领域结果类型。
-- 无业务结果时，统一使用 `Void`，约定 `handle(...)` 返回 `null`。
-
-## 推荐包结构
-
-### 独立领域模块
-```text
-{domainModule}/
-  src/main/java/
-    {domainBasePackage}/
-      api/               <- CommandHandler<C, R> 与 XxxCommandHandler
-      aggregate/
-      command/
-      event/
-      model/
-      repository/
-      port/
-      service/
-      shared/
-```
-
-### 单模块但独立领域包
-```text
-{basePackage}.ddddomain.api
-{basePackage}.ddddomain.aggregate
-{basePackage}.ddddomain.command
-{basePackage}.ddddomain.event
-{basePackage}.ddddomain.model
-{basePackage}.ddddomain.repository
-{basePackage}.ddddomain.port
-{basePackage}.ddddomain.service
-```
-
-## 模板
+### 模板
 
 ### 模板：泛型父接口
 ```java
@@ -199,6 +140,66 @@ public class DisableAccountCommandHandler implements CommandHandler<DisableAccou
 }
 ```
 
+### 模板：带并发控制的操作型命令公开入口实现类
+```java
+package {domainBasePackage}.api;
+
+import {domainBasePackage}.aggregate.Order;
+import {domainBasePackage}.command.ConfirmOrderCommand;
+import {domainBasePackage}.repository.OrderRepository;
+import lombok.AllArgsConstructor;
+import org.springframework.stereotype.Component;
+
+@Component
+@AllArgsConstructor
+public class ConfirmOrderCommandHandler implements CommandHandler<ConfirmOrderCommand, Void> {
+
+    private final OrderRepository orderRepository;
+
+    @Override
+    public Void handle(ConfirmOrderCommand command) {
+        Order order = orderRepository.findByIdForUpdate(command.getOrderId()); // 或等价的串行化读取方式
+        order.confirm(command.getOperatorId());
+        orderRepository.save(order); // 乐观锁模式下此处必须做版本校验
+        return null;
+    }
+}
+```
+
+注：上例只对应数据库悲观锁或等价仓储锁定读取方案。若采用 Redis 分布式锁，应在 Application Service 侧先获取锁，再调用该处理器。
+
+### 模板：组合式乐观并发控制处理器
+```java
+package {domainBasePackage}.api;
+
+import {domainBasePackage}.aggregate.UserAccount;
+import {domainBasePackage}.command.ChangePhoneCommand;
+import {domainBasePackage}.repository.UserAccountRepository;
+import {domainBasePackage}.repository.VersionedAggregate;
+import lombok.AllArgsConstructor;
+import org.springframework.stereotype.Component;
+
+@Component
+@AllArgsConstructor
+public class ChangePhoneCommandHandler implements CommandHandler<ChangePhoneCommand, Void> {
+
+    private final UserAccountRepository userAccountRepository;
+
+    @Override
+    public Void handle(ChangePhoneCommand command) {
+        VersionedAggregate<UserAccount> loaded = userAccountRepository.findById(command.getUserId());
+        UserAccount account = loaded.getAggregate();
+
+        account.changePhone(command.getPhone());
+
+        userAccountRepository.save(loaded);
+        return null;
+    }
+}
+```
+
+注：这里的 `VersionedAggregate<UserAccount>` 只是“聚合 + 版本令牌”的组合包装，不是新的聚合，也不是通过继承扩展原聚合。仓储方法名可以保持普通的 `findById`，推荐让命令处理器直接 `save(loaded)`，而不是显式读取裸 `version` 值。
+
 ## 检查清单
 - [ ] 命令都来自 `domain-model.md`，没有偷做应用层建模。
 - [ ] 命令参数优先使用值对象、枚举、聚合 ID。
@@ -206,6 +207,8 @@ public class DisableAccountCommandHandler implements CommandHandler<DisableAccou
 - [ ] 应用层与 Policy 依赖 `api` 中的 `XxxCommandHandler`，不直接注入泛型接口。
 - [ ] 无返回值命令统一返回 `Void`。
 - [ ] 命令处理器中完成加载聚合、调用行为、保存聚合。
+- [ ] 命令处理器遵守目标聚合的并发语义，不做裸覆盖保存。
+- [ ] 若采用组合式乐观锁，命令处理器使用 `VersionedAggregate<T>` 或等价包装承载版本令牌，优先直接 `save(loaded)`，不通过继承扩展聚合。
 
 ## 反模式
 - 不要把命令处理器写成 Application Service、Controller 或 DTO 转换器。
@@ -213,3 +216,5 @@ public class DisableAccountCommandHandler implements CommandHandler<DisableAccou
 - 不要在命令处理器中混入 HTTP / JSON / MQ 等适配器细节。
 - 不要为了公开入口再额外生成 `Adapter` 类。
 - 不要让命令处理器反推应用层编排。
+- 不要把“业务锁字段”误当成并发控制实现。
+- 不要对整存整取聚合做无版本校验的覆盖式保存。
