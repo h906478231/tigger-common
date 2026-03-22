@@ -225,17 +225,6 @@ public class UserAccount extends AggregateRoot<UserId> {
         registerEvent(new AccountUnlockedEvent(getId(), operatorId, now));
     }
 
-    public void lockBySystem() {
-        if (accountStatus == AccountStatus.DISABLED) {
-            throw new DomainException("ACCOUNT_DISABLED", "Account is disabled");
-        }
-        if (accountStatus == AccountStatus.LOCKED && lockedUntil != null && lockedUntil.isAfter(LocalDateTime.now())) {
-            throw new DomainException("ACCOUNT_ALREADY_LOCKED", "Account is already locked");
-        }
-        failedLoginCount = 5;
-        lockAccount();
-    }
-
     private void assertNotDisabledOrLocked() {
         if (accountStatus == AccountStatus.DISABLED) {
             throw new DomainException("ACCOUNT_DISABLED", "Account is disabled");

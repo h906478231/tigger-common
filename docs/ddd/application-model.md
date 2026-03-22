@@ -1,6 +1,6 @@
 # 应用编排设计文档
 
-> 最后更新：2026-03-09
+> 最后更新：2026-03-15
 > 需求摘要：用户可注册、登录、登出、修改资料、修改或重置密码；管理员可禁用、启用、解锁账号；支持验证码校验与防刷规则。
 > 依赖领域基线：docs/ddd/domain-model.md
 
@@ -159,8 +159,9 @@
 | message | String | 应用层封装 | 登录结果描述 |
 
 ## 6. 应用编排约束
-- `LockAccountCommand` 属于策略驱动的内部命令，不作为外部 Application Service 用例暴露。
+- `LockAccountCommand` 已删除。「连续失败 5 次→锁定」是 `UserAccount` 聚合不变量，由 C4（LoginCommand）执行时聚合内部自动完成，不再作为独立命令存在。
 - `UnlockAccountCommand` 同时存在系统自动解锁与管理员手动解锁两种触发方式；本文档仅覆盖管理员手动解锁用例，自动解锁仍由 Policy / Scheduler 编排。
+- C4（LoginCommand）执行时，聚合内部可能产生多种事件组合：E5（登录成功）/ E12（登录失败）/ E12+E13（失败并触发锁定）/ E14+E5（自动解锁后登录成功）/ E14+E12（自动解锁后登录失败）。这些均在单个命令的单事务内完成。
 - `InvalidateSession` 相关动作仍处于预留状态，不生成对应 Application Service；后续如接入会话系统，应走提交后事件或 Outbox 链路。
 - `AccountLockAutoUnlockPolicy` 的定时/调度落地约束见 `docs/ddd/scheduling-constraints.md`。
 - 若后续新增跨事务远程写入、补偿或等待外部回调的身份流程，必须先补充 Saga/流程管理器建模，不得按当前单事务应用编排直接实现。

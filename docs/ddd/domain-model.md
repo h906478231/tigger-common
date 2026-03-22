@@ -1,8 +1,20 @@
 # 领域模型设计文档
 
-> 最后更新：2026-03-06
+> 最后更新：2026-03-15
 > 需求摘要：用户可注册/登录/登出/修改资料/修改或重置密码，管理员可禁用/启用/解锁账号，支持验证码校验与防刷规则。
 > 限界上下文：身份与账号（identity）
+
+### 事件基类标准字段（所有事件继承）
+
+| 标准字段 | 类型 | 含义 |
+|----------|------|------|
+| eventId | EventId | 事件唯一标识（幂等消费依据） |
+| eventType | String | 事件类型（类全限定名） |
+| aggregateType | String | 发出事件的聚合类型 |
+| aggregateId | String | 发出事件的聚合 ID |
+| occurredAt | LocalDateTime | 事件发生时间 |
+
+> 以下各事件字段表仅列出**业务特有字段**，标准字段通过事件基类继承，不再重复标注。
 
 ## 1. 领域事件清单
 
@@ -10,7 +22,7 @@
 |------|---------|------|---------|---------|---------|---------|
 | E1 | 已发送验证码 | VerificationCodeSentEvent | verification | VerificationCode | 系统向目标（邮箱/手机号）发送验证码 | - |
 | E2 | 已验证验证码 | VerificationCodeVerifiedEvent | verification | VerificationCode | 验证码校验通过，生成一次性验证凭证 | E1 |
-| E3 | 验证码已过期 | VerificationCodeExpiredEvent | verification | VerificationCode | 验证码超过有效期失效 | E1 |
+| E3 | 验证码已过期 | VerificationCodeExpiredEvent | verification | VerificationCode | 验证码超过有效期失效（由 C2 校验时检测触发） | E1 |
 | E4 | 已注册账号 | AccountRegisteredEvent | account | UserAccount | 用户完成注册并创建账号 | E2 |
 | E5 | 已登录 | AccountLoggedInEvent | account | UserAccount | 用户通过身份校验并登录成功 | E4 |
 | E6 | 已登出 | AccountLoggedOutEvent | account | UserAccount | 用户主动退出登录 | E5 |
@@ -20,7 +32,7 @@
 | E10 | 已换绑手机号 | PhoneReboundEvent | account | UserAccount | 用户通过验证码换绑手机号 | E2, E4 |
 | E11 | 已换绑邮箱 | EmailReboundEvent | account | UserAccount | 用户通过验证码换绑邮箱 | E2, E4 |
 | E12 | 登录失败已记录 | LoginFailedEvent | account | UserAccount | 一次登录失败被记录并累计失败计数 | E4 |
-| E13 | 已锁定账号 | AccountLockedEvent | account | UserAccount | 连续失败达到阈值，账号被锁定 | E12 |
+| E13 | 已锁定账号 | AccountLockedEvent | account | UserAccount | 连续失败达到阈值，聚合内部自动锁定（由 C4 登录时触发） | E12 |
 | E14 | 已解锁账号 | AccountUnlockedEvent | account | UserAccount | 系统自动或管理员手动解锁账号 | E13 |
 | E15 | 已禁用账号 | AccountDisabledEvent | account | UserAccount | 管理员将账号设为禁用状态 | E4 |
 | E16 | 已启用账号 | AccountEnabledEvent | account | UserAccount | 管理员启用账号，结果状态由锁定时间决定 | E15 |
@@ -34,7 +46,6 @@
 | purpose | CodePurpose | 验证码用途 |
 | channel | VerificationChannel | 发送渠道 |
 | expireAt | LocalDateTime | 过期时间 |
-| createdAt | LocalDateTime | 发送时间 |
 
 ### 1.2 事件字段：VerificationCodeVerifiedEvent
 
@@ -44,7 +55,6 @@
 | target | VerificationTarget | 验证目标 |
 | purpose | CodePurpose | 验证码用途 |
 | verificationToken | VerificationToken | 一次性验证凭证 |
-| verifiedAt | LocalDateTime | 校验通过时间 |
 
 ### 1.3 事件字段：VerificationCodeExpiredEvent
 
@@ -53,7 +63,6 @@
 | verificationCodeId | VerificationCodeId | 验证码聚合 ID |
 | target | VerificationTarget | 验证目标 |
 | purpose | CodePurpose | 验证码用途 |
-| expiredAt | LocalDateTime | 失效时间 |
 
 ### 1.4 事件字段：AccountRegisteredEvent
 
@@ -63,7 +72,6 @@
 | username | Username | 用户名 |
 | email | Email? | 注册邮箱，可空 |
 | phone | Phone? | 注册手机号，可空 |
-| registeredAt | LocalDateTime | 注册时间 |
 
 ### 1.5 事件字段：AccountLoggedInEvent
 
@@ -71,14 +79,12 @@
 |--------|------|------|
 | userId | UserId | 用户账号 ID |
 | username | Username | 用户名 |
-| loggedInAt | LocalDateTime | 登录成功时间 |
 
 ### 1.6 事件字段：AccountLoggedOutEvent
 
 | 字段名 | 类型 | 含义 |
 |--------|------|------|
 | userId | UserId | 用户账号 ID |
-| loggedOutAt | LocalDateTime | 登出时间 |
 
 ### 1.7 事件字段：ProfileUpdatedEvent
 
@@ -87,21 +93,18 @@
 | userId | UserId | 用户账号 ID |
 | nickname | Nickname? | 新昵称，可空 |
 | avatarUrl | AvatarUrl? | 新头像地址，可空 |
-| updatedAt | LocalDateTime | 修改时间 |
 
 ### 1.8 事件字段：PasswordChangedEvent
 
 | 字段名 | 类型 | 含义 |
 |--------|------|------|
 | userId | UserId | 用户账号 ID |
-| changedAt | LocalDateTime | 密码修改时间 |
 
 ### 1.9 事件字段：PasswordResetEvent
 
 | 字段名 | 类型 | 含义 |
 |--------|------|------|
 | userId | UserId | 用户账号 ID |
-| resetAt | LocalDateTime | 密码重置时间 |
 
 ### 1.10 事件字段：PhoneReboundEvent
 
@@ -109,7 +112,6 @@
 |--------|------|------|
 | userId | UserId | 用户账号 ID |
 | newPhone | Phone | 新手机号 |
-| reboundAt | LocalDateTime | 换绑完成时间 |
 
 ### 1.11 事件字段：EmailReboundEvent
 
@@ -117,7 +119,6 @@
 |--------|------|------|
 | userId | UserId | 用户账号 ID |
 | newEmail | Email | 新邮箱 |
-| reboundAt | LocalDateTime | 换绑完成时间 |
 
 ### 1.12 事件字段：LoginFailedEvent
 
@@ -126,7 +127,6 @@
 | userId | UserId | 用户账号 ID |
 | username | Username | 用户名 |
 | failedLoginCount | int | 当前累计失败次数 |
-| occurredAt | LocalDateTime | 失败记录时间 |
 
 ### 1.13 事件字段：AccountLockedEvent
 
@@ -135,7 +135,6 @@
 | userId | UserId | 用户账号 ID |
 | lockCount | int | 当前锁定轮次 |
 | lockedUntil | LocalDateTime | 锁定截止时间 |
-| occurredAt | LocalDateTime | 锁定时间 |
 
 ### 1.14 事件字段：AccountUnlockedEvent
 
@@ -143,7 +142,6 @@
 |--------|------|------|
 | userId | UserId | 用户账号 ID |
 | operatorId | UserId? | 手动解锁操作人，可空；系统自动解锁时为空 |
-| unlockedAt | LocalDateTime | 解锁时间 |
 
 ### 1.15 事件字段：AccountDisabledEvent
 
@@ -152,7 +150,6 @@
 | userId | UserId | 用户账号 ID |
 | reason | String | 禁用原因 |
 | operatorId | UserId | 管理员操作人 ID |
-| disabledAt | LocalDateTime | 禁用时间 |
 
 ### 1.16 事件字段：AccountEnabledEvent
 
@@ -161,16 +158,15 @@
 | userId | UserId | 用户账号 ID |
 | operatorId | UserId | 管理员操作人 ID |
 | enabledResultStatus | AccountStatus | 启用后的结果状态 |
-| enabledAt | LocalDateTime | 启用时间 |
 
 ## 2. 领域命令清单
 
 | 编号 | 命令名称 | 类名 | 所属子域 | 触发者 | 目标聚合 | 命令类型 | 输入模型 | 前置条件 | 产生事件 |
 |------|---------|------|---------|--------|---------|---------|---------|---------|---------|
 | C1 | 发送验证码 | SendVerificationCodeCommand | verification | 用户 | VerificationCode | 创建型 | SendVerificationCodeParams | target 格式合法；同一 target+purpose 发送间隔满足 N 秒 | E1 |
-| C2 | 校验验证码 | VerifyCodeCommand | verification | 用户 | VerificationCode | 操作型 | VerifyCodeParams | 验证码存在且状态为 PENDING；未过期；用途匹配 | E2 |
+| C2 | 校验验证码 | VerifyCodeCommand | verification | 用户 | VerificationCode | 操作型 | VerifyCodeParams | 验证码存在且状态为 PENDING；用途匹配 | E2（成功）或 E3（已过期） |
 | C3 | 注册账号 | RegisterAccountCommand | account | 用户 | UserAccount | 创建型 | RegisterAccountParams | verificationToken 有效且用途为 REGISTER；用户名未被占用；email/phone 至少一个非空 | E4 |
-| C4 | 登录 | LoginCommand | account | 用户 | UserAccount | 操作型 | LoginParams | 账号存在；账号非 DISABLED；若为 LOCKED 则需已过锁定时间 | E5 或 E12 |
+| C4 | 登录 | LoginCommand | account | 用户 | UserAccount | 操作型 | LoginParams | 账号存在；账号非 DISABLED；若为 LOCKED 且 lockedUntil > now 则拒绝 | E5 / E12 / E12+E13 / E14+E5 / E14+E12 |
 | C5 | 登出 | LogoutCommand | account | 用户 | UserAccount | 操作型 | LogoutParams | 用户当前存在有效登录态 | E6 |
 | C6 | 修改个人信息 | UpdateProfileCommand | account | 用户 | UserAccount | 操作型 | UpdateProfileParams | 账号状态为 ACTIVE | E7 |
 | C7 | 修改密码 | ChangePasswordCommand | account | 用户 | UserAccount | 操作型 | ChangePasswordParams | 账号状态为 ACTIVE；oldPassword 校验通过 | E8 |
@@ -179,7 +175,6 @@
 | C10 | 换绑邮箱 | RebindEmailCommand | account | 用户 | UserAccount | 操作型 | RebindEmailParams | 账号状态为 ACTIVE；verificationToken 用途为 REBIND_EMAIL；newEmail 格式合法 | E11 |
 | C11 | 禁用账号 | DisableAccountCommand | account | 管理员 | UserAccount | 操作型 | DisableAccountParams | 操作人具备管理员权限；账号状态为 ACTIVE 或 LOCKED | E15 |
 | C12 | 启用账号 | EnableAccountCommand | account | 管理员 | UserAccount | 操作型 | EnableAccountParams | 操作人具备管理员权限；账号状态为 DISABLED | E16 |
-| C13 | 锁定账号 | LockAccountCommand | account | 系统 | UserAccount | 操作型 | LockAccountParams | 连续登录失败次数达到 5 次 | E13 |
 | C14 | 解锁账号 | UnlockAccountCommand | account | 系统/管理员 | UserAccount | 操作型 | UnlockAccountParams | 账号状态为 LOCKED | E14 |
 
 ### 2.1 命令参数：SendVerificationCodeCommand
@@ -276,13 +271,7 @@
 | targetUserId | UserId | 目标账号 ID |
 | operatorId | UserId | 管理员操作人 ID |
 
-### 2.13 命令参数：LockAccountCommand
-
-| 参数名 | 类型 | 含义 |
-|--------|------|------|
-| userId | UserId | 目标账号 ID |
-
-### 2.14 命令参数：UnlockAccountCommand
+### 2.13 命令参数：UnlockAccountCommand
 
 | 参数名 | 类型 | 含义 |
 |--------|------|------|
@@ -291,11 +280,11 @@
 
 ## 3. Policy 清单
 
-| 编号 | 策略名称 | 类名 | 所属子域 | 监听事件 | 触发命令 | 业务规则描述 | 是否有状态 |
+| 编号 | 策略名称 | 类名 | 所属子域 | 触发方式 | 触发命令 | 业务规则描述 | 是否有状态 |
 |------|---------|------|---------|---------|---------|-------------|-----------|
-| P1 | 锁定到期自动解锁 | AccountLockAutoUnlockPolicy | account | E13 AccountLockedEvent | C14 UnlockAccountCommand | 账号被锁定后，依据 `lockedUntil` 由调度检查机制触发解锁；流程状态保存在 `UserAccount` 聚合内 | 否 |
-| P2 | 禁用后会话失效（预留） | AccountDisabledSessionInvalidatePolicy | account | E15 AccountDisabledEvent | InvalidateSession（预留） | 当前无会话领域对象，先发布事件，后续接入会话系统再消费 | 否 |
-| P3 | 重置密码后会话失效（预留） | PasswordResetSessionInvalidatePolicy | account | E9 PasswordResetEvent | InvalidateSession（预留） | 当前无会话领域对象，先发布事件，后续接入会话系统再消费 | 否 |
+| P1 | 锁定到期自动解锁 | AccountLockAutoUnlockPolicy | account | 调度器定期扫描 `status=LOCKED AND lockedUntil ≤ now` 的账号 | C14 UnlockAccountCommand（operatorId=null） | 账号被锁定后，由调度检查机制在到期后触发解锁；流程状态保存在 `UserAccount` 聚合内；实现约束见 `docs/ddd/scheduling-constraints.md` | 否（状态在聚合内） |
+| P2 | 禁用后会话失效（预留） | AccountDisabledSessionInvalidatePolicy | account | 监听 E15 AccountDisabledEvent | InvalidateSession（预留） | 当前无会话领域对象，先发布事件，后续接入会话系统再消费 | 否 |
+| P3 | 重置密码后会话失效（预留） | PasswordResetSessionInvalidatePolicy | account | 监听 E9 PasswordResetEvent | InvalidateSession（预留） | 当前无会话领域对象，先发布事件，后续接入会话系统再消费 | 否 |
 
 ## 4. 聚合设计
 
@@ -342,7 +331,7 @@
 - 聚合根：UserAccount
 - 聚合 ID：UserId
 - ID 值类型：UUID
-- 承担的命令：C3 RegisterAccountCommand，C4 LoginCommand，C5 LogoutCommand，C6 UpdateProfileCommand，C7 ChangePasswordCommand，C8 ResetPasswordCommand，C9 RebindPhoneCommand，C10 RebindEmailCommand，C11 DisableAccountCommand，C12 EnableAccountCommand，C13 LockAccountCommand，C14 UnlockAccountCommand
+- 承担的命令：C3 RegisterAccountCommand，C4 LoginCommand，C5 LogoutCommand，C6 UpdateProfileCommand，C7 ChangePasswordCommand，C8 ResetPasswordCommand，C9 RebindPhoneCommand，C10 RebindEmailCommand，C11 DisableAccountCommand，C12 EnableAccountCommand，C14 UnlockAccountCommand
 - 产生的事件：E4 AccountRegisteredEvent，E5 AccountLoggedInEvent，E6 AccountLoggedOutEvent，E7 ProfileUpdatedEvent，E8 PasswordChangedEvent，E9 PasswordResetEvent，E10 PhoneReboundEvent，E11 EmailReboundEvent，E12 LoginFailedEvent，E13 AccountLockedEvent，E14 AccountUnlockedEvent，E15 AccountDisabledEvent，E16 AccountEnabledEvent
 
 #### 内部状态数据
@@ -379,8 +368,9 @@
 
 - `username` 不可变且在全局范围唯一
 - `email` 与 `phone` 不能同时为空
-- `DISABLED` 与 `LOCKED` 状态下不允许进行资料修改、密码变更、换绑敏感信息
-- 连续失败达到 5 次进入 `LOCKED`，锁定时长按 `lockCount * 5` 分钟递增
+- `DISABLED` 状态下不允许登录、资料修改、密码变更、换绑敏感信息
+- `LOCKED` 且 `lockedUntil > now` 时不允许登录（但允许重置密码）
+- 连续失败达到 5 次，聚合**必须自动**进入 `LOCKED` 状态，锁定时长按 `lockCount * 5` 分钟递增（此为聚合不变量，由 C4 登录命令内部执行，不由外部命令触发）
 - 解锁后 `failedLoginCount` 与 `lockCount` 均重置为 0
 - 账号启用后的目标状态受 `lockedUntil` 约束：未过期为 `LOCKED`，过期为 `ACTIVE`
 

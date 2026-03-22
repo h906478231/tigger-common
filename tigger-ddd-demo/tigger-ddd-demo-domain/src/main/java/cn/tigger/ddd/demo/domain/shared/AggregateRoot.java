@@ -12,6 +12,10 @@ public abstract class AggregateRoot<ID extends Identifier<?>> {
     private ID id;
     private final List<DomainEvent> domainEvents = new ArrayList<>();
 
+    public ID getId() {
+        return id;
+    }
+
     protected void setId(ID id) {
         this.id = id;
     }
