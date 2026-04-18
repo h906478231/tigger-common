@@ -194,7 +194,12 @@ description: DDD事件风暴建模工作流。强制6阶段流程：识别领域
 - [ ] 业务锁规则没有被误当成技术并发控制
 - [ ] 高争用对象没有被错误塞进过大的聚合边界
 
-#### 5.5 Policy 递归风险检查
+#### 5.5 聚合协作清晰性
+- [ ] 每条跨聚合协作都已声明上游/下游、触发点、协作载体、发起层、一致性
+- [ ] 已区分"运行时协作入口"与"事实来源事件"
+- [ ] 已区分聚合之间协作、Policy 自动化和外部系统协作
+
+#### 5.6 Policy 递归风险检查
 - [ ] 每个 Policy 触发的命令不会产生被同一 Policy 监听的事件（直接递归）
 - [ ] 多个 Policy 之间不存在循环触发（间接递归）：Policy A → Command X → Event Y → Policy B → Command Z → Event W → Policy A
 - [ ] 所有 Policy 链路都有明确的终止条件（业务逻辑保证不会无限循环）
@@ -211,8 +216,64 @@ description: DDD事件风暴建模工作流。强制6阶段流程：识别领域
 2. 领域命令清单（含参数、前置条件）
 3. Policy 清单
 4. 聚合设计（含聚合根、ID、状态数据、不变量、并发语义、乐观并发令牌方案、业务锁规则）
-5. 聚合间关系图（文字描述：哪个聚合通过什么事件影响哪个聚合）
+5. 聚合协作视图（必须同时包含：协作原则、协作矩阵、关键协作时序；明确谁发起、通过什么载体协作、位于哪一层、采用强一致/最终一致/长流程中的哪一种）
 6. 待确认问题清单（建模过程中发现的需要和用户/业务方确认的问题）
+
+### 聚合协作视图输出规范
+
+当存在两个及以上独立聚合时，不能只写"聚合 A 影响聚合 B"，必须至少从以下 4 个层次表达：
+
+1. **协作原则**：说明是否允许直接引用、允许的协作方式、禁止做什么
+2. **协作矩阵**：逐条列出协作关系
+3. **关键协作时序**：对关键用例给出编号步骤或 Mermaid `sequenceDiagram`
+4. **数据拥有权**：明确某个数据/规则最终由哪个聚合负责
+
+**推荐格式**：
+
+```markdown
+## 5. 聚合协作视图
+
+### 5.1 协作原则
+- `Order` 与 `Inventory` 都是独立聚合，不直接持有对方对象引用，只允许持有对方 ID。
+- 跨聚合状态推进只能通过应用层编排、领域事件、Policy 或 Saga 完成。
+- 若要求跨两个聚合单事务强一致写入，先回到建模重新检查聚合边界。
+
+### 5.2 协作矩阵
+
+| 协作编号 | 上游聚合 | 下游聚合 | 触发点 / 用例 | 协作载体 | 发起层 | 一致性 | 失败语义 | 说明 |
+|----------|----------|----------|---------------|----------|--------|--------|----------|------|
+| COL-1 | Order | Inventory | `CreateOrderCommand` | `ProductId` + `InventoryChecker` | 应用层 / 领域端口 | 单聚合写入强一致；跨聚合只做校验 | 库存不足则拒绝下单 | `Order` 不直接修改 `Inventory` |
+| COL-2 | Order | Shipment | `OrderPaidEvent` | 领域事件 + Policy | 提交后策略 | 最终一致 | 重试直到成功 | `Shipment` 不回写 `Order` |
+
+### 5.3 关键协作时序
+
+```mermaid
+sequenceDiagram
+    actor User as 用户
+    participant App as Application Service
+    participant Inventory as InventoryChecker
+    participant Order as Order
+
+    User->>App: createOrder
+    App->>Inventory: checkAvailable(productId)
+    Inventory-->>App: ok
+    App->>Order: handle(CreateOrderCommand)
+    Order-->>App: OrderCreatedEvent
+```
+
+### 5.4 数据拥有权
+
+| 数据 / 规则 | Owner 聚合 | 使用方 | 使用方式 | 说明 |
+|-------------|-----------|--------|----------|------|
+| 库存余额 | Inventory | Order | 通过 `InventoryChecker` 校验 | `Order` 不缓存库存余额 |
+| 订单状态 | Order | Shipment | 通过 `OrderPaidEvent` 感知 | `Shipment` 不直接修改订单状态 |
+
+
+**额外约束**：
+- 必须区分"运行时协作入口"和"事实来源事件"
+- 必须标明协作发生在聚合内 / 应用层 / Policy / Saga 哪一层
+- 必须标明一致性：单事务强一致 / 提交后最终一致 / 长流程
+- 如果结论是"无直接关系"，也要写明为什么无直接关系
 
 **持久化**：将建模结果写入 `docs/ddd/domain-model.md`。
 - 首次建模：创建文件，写入完整建模结果
