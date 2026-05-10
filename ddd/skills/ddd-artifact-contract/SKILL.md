@@ -21,6 +21,40 @@ description: DDD建模文档结构契约。统一维护 `domain-discovery.md`、
 - `docs/ddd/domain-model.md`
 - `docs/ddd/application-model.md`
 
+## 内容归属矩阵
+
+本矩阵用于自动验收建模产物是否写入了正确文档。每类内容只能有一个主归属文档；其他文档如需引用，只能写摘要或引用关系，不重复维护完整定义。
+
+| 内容项 | 必须写入文档 | 必须章节 / 位置 | 不应写入 | 验收规则 |
+|--------|--------------|----------------|----------|----------|
+| 需求澄清问题、用户回答、澄清后的建模结论 | `domain-discovery.md` | `## 0. 需求澄清记录` | `domain-model.md`、`application-model.md` | 每个问题必须有优先级、状态和建模结论 |
+| 业务术语、同义词、上下文含义 | `domain-discovery.md` | `## 1. 业务术语` | `domain-model.md` | 每个术语必须有业务说明，不能只给代码名 |
+| 参与者与外部系统 | `domain-discovery.md` | `## 2. 参与者与外部系统` | `domain-model.md` 的聚合章节 | 必须区分 `Actor` 与 `ExternalSystem` |
+| 领域事件发现清单 | `domain-discovery.md` | `## 3. 领域事件清单` | `application-model.md` | 用完成时态命名，并标注业务含义和前置事件 |
+| 领域命令发现清单 | `domain-discovery.md` | `## 4. 领域命令清单` | `application-model.md` | 必须包含触发者、输入数据、前置条件和产生事件 |
+| 候选 Policy | `domain-discovery.md` | `## 5. 候选 Policy 清单` | `application-model.md` | 标明监听事件、触发命令和是否有状态 |
+| 待确认问题 | 来源文档对应章节 | 各文档 `待确认问题` 章节 | 最终基线正文 | 必须保留编号、来源阶段、影响决策和状态 |
+| 纯领域模型收敛记录 | `domain-decisions.md` | `## 1. 决策摘要` 或 `## 2. 聚合与边界决策` | `application-model.md` | 记录候选业务对象、生命周期、规则归属、状态所有权的决策依据 |
+| 聚合边界决策 | `domain-decisions.md` | `## 2. 聚合与边界决策` | `application-model.md` | 必须包含候选方案、最终结论、决策理由和影响对象 |
+| 规则归属决策 | `domain-decisions.md` | `## 3. 规则归属决策` | `application-model.md` | 必须明确归属为命令前置条件、聚合不变量、Policy 或待确认 |
+| 应用编排决策依据 | `domain-decisions.md` | `## 4. 应用编排决策` | `domain-model.md` | 只记录为什么这样决策，完整用例编排写入 `application-model.md` |
+| 被否决方案和权衡理由 | `domain-decisions.md` | 对应决策条目 | `domain-model.md`、`application-model.md` | 最终基线不得保留被否决方案 |
+| 最终领域事件定义 | `domain-model.md` | `## 1. 领域事件清单` | `domain-discovery.md` 的最终基线之外 | 必须包含类名、所属聚合、业务含义和字段定义 |
+| 最终领域命令定义 | `domain-model.md` | `## 2. 领域命令清单` | `application-model.md` | 必须包含目标聚合、命令类型、输入模型、前置条件和产生事件 |
+| 最终 Policy 定义 | `domain-model.md` | `## 3. Policy 清单` | `application-model.md` | 有状态 Policy 必须标注，普通 Policy 不得承载 Saga 细节 |
+| 聚合设计 | `domain-model.md` | `## 4. 聚合设计` | `application-model.md` | 必须包含聚合根、聚合 ID、状态数据、不变量、领域服务 / 端口 |
+| 并发语义、乐观并发令牌、业务锁规则 | `domain-model.md` | 聚合条目内 | `application-model.md` 的用例字段之外 | 每个可写聚合必须声明并发语义；业务锁不得替代技术并发控制 |
+| 领域协作约束 | `domain-model.md` | `## 5. 聚合协作视图` | `application-model.md` 的运行时编排章节之外 | 只记录聚合间允许的协作方式、禁止事项和领域层约束 |
+| 应用服务清单 | `application-model.md` | `## 2. 应用服务清单` | `domain-model.md` | 每个服务必须关联负责用例和依赖的领域公开入口 |
+| 用例清单与命令编排 | `application-model.md` | `## 3. 用例清单` | `domain-model.md` | 必须包含请求模型、返回模型、领域入口、命令序列和事务边界 |
+| 外部协作类型、执行方式、失败语义 | `application-model.md` | `## 3. 用例清单` 或 `## 6. 应用编排约束` | `domain-model.md` | 每个用例必须声明 `无 / 本地调用 / 远程查询 / 远程写入`、`同步编排 / 提交后事件 / Saga` 和失败语义 |
+| 应用层并发冲突语义 | `application-model.md` | `## 3. 用例清单` | `domain-model.md` 的聚合并发定义之外 | 必须消费 `domain-model.md` 的聚合并发语义，并补充用户可见处理 |
+| 请求模型 Req | `application-model.md` | `## 4. 请求模型` | `domain-model.md` | 字段必须来自用例输入，不从聚合字段反推 |
+| 返回模型 DTO | `application-model.md` | `## 5. 返回模型` | `domain-model.md` | 必须标注字段来源：命令结果、聚合状态或读模型 |
+| 读模型清单 | `application-model.md` | `## 5. 返回模型` 或独立读模型章节 | `domain-model.md` | 必须包含查询场景、数据来源事件、更新时机、存储方式和关键字段 |
+| 技术实现方案、框架注解、MQ / Outbox 具体实现 | 不进入建模基线 | 可在实现设计文档另行维护 | 四份 DDD 建模文档 | DDD 建模文档只记录语义约束，不记录具体技术实现 |
+| 迭代标记（新）（改） | 临时阶段输出 | 不进入最终基线 | `domain-model.md`、`application-model.md` | 最终落盘前必须去除，仅保留最终状态 |
+
 ## 结构约束
 
 ### 多子域文档组织策略
